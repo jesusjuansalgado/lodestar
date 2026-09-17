@@ -28,3 +28,4 @@ build/
 dist/
 .ipynb_checkpoints/
 .DS_Store
+paper/.preview.*
