@@ -1,0 +1,26 @@
+% Minimal stand-ins for the aa.cls commands used by lodestar.tex, so that
+% `make preview` can build the manuscript body with the standard article
+% class. This is for checking that the text and tables compile -- it is NOT
+% the A&A layout. Real submissions use aa.cls.
+\usepackage[margin=25mm]{geometry}
+\usepackage{natbib}
+\makeatletter
+% aa.cls takes \subtitle as a separate command after \title; article has no
+% such hook, so fold it into \@title instead of emitting a line break at top
+% level (which errors with "There's no line here to end").
+\newcommand{\subtitle}[1]{%
+  \expandafter\gdef\expandafter\@title\expandafter{\@title
+    \\[2pt]{\large\itshape #1}}}
+\makeatother
+\newcommand{\institute}[1]{\thanks{#1}}
+\newcommand{\email}[1]{\texttt{#1}}
+\newcommand{\keywords}[1]{\par\medskip\noindent\textbf{Key words:} #1}
+\newcommand{\inst}[1]{\textsuperscript{#1}}
+\renewcommand{\abstract}[5]{%
+  \par\medskip\noindent\textbf{Abstract.}\par
+  \noindent\textit{Context.} #1\par
+  \noindent\textit{Aims.} #2\par
+  \noindent\textit{Methods.} #3\par
+  \noindent\textit{Results.} #4\par
+  \noindent\textit{Conclusions.} #5\par\medskip}
+\newenvironment{acknowledgements}{\par\medskip\noindent\textbf{Acknowledgements.}}{\par}

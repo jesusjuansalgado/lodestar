@@ -1,0 +1,224 @@
+# %ECSV 1.0
+# ---
+# datatype:
+# - name: recno
+#   datatype: int32
+#   description: Record number assigned by the VizieR team. Should Not be used for identification.
+#   meta: !!omap
+#   - {ucd: meta.record}
+# - name: SigMA
+#   datatype: int16
+#   description: '[1/37] Membership label for each source (co-moving cluster identification number)'
+#   meta: !!omap
+#   - {ucd: meta.id;meta.main}
+# - name: Region
+#   datatype: string
+#   description: Subregion (1)
+#   meta: !!omap
+#   - {ucd: obs.field}
+#   - {_votable_string_dtype: char}
+#   - {_votable_arraysize: '*'}
+#   subtype: json
+# - name: Group
+#   datatype: string
+#   description: Group name
+#   meta: !!omap
+#   - {ucd: meta.id}
+#   - {_votable_string_dtype: char}
+#   - {_votable_arraysize: '*'}
+#   subtype: json
+# - name: Bstar
+#   datatype: string
+#   description: Brightest star (2)
+#   meta: !!omap
+#   - {ucd: meta.id}
+#   - {_votable_string_dtype: char}
+#   - {_votable_arraysize: '*'}
+#   subtype: json
+# - name: Nr
+#   datatype: int16
+#   description: Number of stars
+#   meta: !!omap
+#   - {ucd: meta.number}
+# - name: GLON
+#   unit: deg
+#   datatype: float64
+#   description: Median Galactic longitude (3)
+#   meta: !!omap
+#   - {ucd: pos.galactic.lon}
+# - name: E_GLON
+#   unit: deg
+#   datatype: float64
+#   description: Upper 1{sigma} error on GLON
+#   meta: !!omap
+#   - {ucd: stat.error;stat.max}
+# - name: e_GLON
+#   unit: deg
+#   datatype: float64
+#   description: Lower 1{sigma} error on GLON
+#   meta: !!omap
+#   - {ucd: stat.error}
+# - name: GLAT
+#   unit: deg
+#   datatype: float64
+#   description: Median Galactic latitude (3)
+#   meta: !!omap
+#   - {ucd: pos.galactic.lat}
+# - name: E_GLAT
+#   unit: deg
+#   datatype: float64
+#   description: Upper 1{sigma} error on GLAT (4)
+#   meta: !!omap
+#   - {ucd: stat.error;stat.max}
+# - name: e_GLAT
+#   unit: deg
+#   datatype: float64
+#   description: Lower 1{sigma} error on GLAT (4)
+#   meta: !!omap
+#   - {ucd: stat.error}
+# - name: plx
+#   unit: mas
+#   datatype: float64
+#   description: Median parallax (3)
+#   meta: !!omap
+#   - {ucd: pos.parallax;stat.median}
+# - name: E_plx
+#   unit: mas
+#   datatype: float64
+#   description: Upper 1{sigma} error on plx (4)
+#   meta: !!omap
+#   - {ucd: stat.error;stat.max}
+# - name: e_plx
+#   unit: mas
+#   datatype: float64
+#   description: Lower 1{sigma} error on plx (4)
+#   meta: !!omap
+#   - {ucd: stat.error;pos.parallax}
+# - name: Dist
+#   unit: pc
+#   datatype: int16
+#   description: Distance (3)
+#   meta: !!omap
+#   - {ucd: pos.distance}
+# - name: E_Dist
+#   unit: pc
+#   datatype: int16
+#   description: Upper 1{sigma} error on
+#   meta: !!omap
+#   - {ucd: stat.error;stat.max}
+# - name: e_Dist
+#   unit: pc
+#   datatype: int16
+#   description: Lower 1{sigma} error on Dist
+#   meta: !!omap
+#   - {ucd: stat.error}
+# - name: X
+#   unit: pc
+#   datatype: int16
+#   description: Median X position (3)
+#   meta: !!omap
+#   - {ucd: pos.distance;pos.cartesian.x;stat.median}
+# - name: E_X
+#   unit: pc
+#   datatype: int16
+#   description: Upper 1{sigma} error on X (4)
+#   meta: !!omap
+#   - {ucd: stat.error;stat.max}
+# - name: e_X
+#   unit: pc
+#   datatype: int16
+#   description: Lower 1{sigma} error on X (4)
+#   meta: !!omap
+#   - {ucd: stat.error;pos.cartesian.x}
+# - name: Y
+#   unit: pc
+#   datatype: int16
+#   description: Median Y position (3)
+#   meta: !!omap
+#   - {ucd: pos.distance;pos.cartesian.y;stat.median}
+# - name: E_Y
+#   unit: pc
+#   datatype: int16
+#   description: Upper 1{sigma} error on Y (4)
+#   meta: !!omap
+#   - {ucd: stat.error;stat.max}
+# - name: e_Y
+#   unit: pc
+#   datatype: int16
+#   description: Lower 1{sigma} error on Y (4)
+#   meta: !!omap
+#   - {ucd: stat.error;pos.cartesian.y}
+# - name: Z
+#   unit: pc
+#   datatype: int16
+#   description: Median Z position (3)
+#   meta: !!omap
+#   - {ucd: pos.distance;pos.cartesian.z;stat.median}
+# - name: E_Z
+#   unit: pc
+#   datatype: int16
+#   description: Upper 1{sigma} error on Z (4)
+#   meta: !!omap
+#   - {ucd: stat.error;stat.max}
+# - name: e_Z
+#   unit: pc
+#   datatype: int16
+#   description: Lower 1{sigma} error on Z (4)
+#   meta: !!omap
+#   - {ucd: stat.error;src.redshift}
+# - name: _RA_icrs
+#   unit: deg
+#   datatype: float64
+#   description: Right ascension (ICRS) (computed by VizieR, not part of the original data. The format may include more digits than the
+#     original data because of internal accuracy requirements in VizieR and across other CDS services)
+#   meta: !!omap
+#   - {ucd: pos.eq.ra}
+# - name: _DE_icrs
+#   unit: deg
+#   datatype: float64
+#   description: Declination (ICRS) (computed by VizieR, not part of the original data. The format may include more digits than the original
+#     data because of internal accuracy requirements in VizieR and across other CDS services)
+#   meta: !!omap
+#   - {ucd: pos.eq.dec}
+# meta: !!omap
+# - {ID: result_S1789674719555}
+# - {name: result_S1789674719555}
+# schema: astropy-2.0
+recno SigMA Region Group Bstar Nr GLON E_GLON e_GLON GLAT E_GLAT e_GLAT plx E_plx e_plx Dist E_Dist e_Dist X E_X e_X Y E_Y e_Y Z E_Z e_Z _RA_icrs _DE_icrs
+1 1 """US""" """rho Oph/L1688""" """* rho Oph""" 535 353.2 0.57 0.81 17.09 1.24 0.81 7.2 0.23 0.28 139 6 4 132 6 4 -16 1 2 41 3 2 246.55 -24.19
+2 2 """US""" """nu Sco""" """* nu Sco""" 150 354.46 0.81 1.03 22.86 0.85 0.92 7.18 0.16 0.2 139 4 3 128 3 3 -12 2 3 54 2 2 242.78 -19.45
+3 3 """US""" """delta Sco""" """* b Sco""" 691 350.25 2.11 3.66 22.18 1.5 1.91 7.03 0.2 0.25 142 5 4 130 5 4 -22 5 9 54 4 4 240.43 -22.74
+4 4 """US""" """beta Sco""" """HD142883""" 285 353.21 1.48 1.26 23.53 1.54 3.08 6.49 0.19 0.25 154 6 4 141 7 5 -17 4 4 61 5 6 241.42 -19.84
+5 5 """US""" """sigma Sco""" """* c02 Sco""" 544 351.13 1.23 2.34 17.87 1.92 2.31 6.29 0.23 0.26 159 7 6 149 8 7 -24 4 6 49 4 6 244.46 -25.13
+6 6 """US""" """Antares""" """HD146001""" 502 352.79 2.18 2.28 17.22 2.83 2.71 7.21 0.45 0.44 139 9 8 132 9 9 -17 5 6 41 5 6 246.16 -24.4
+7 7 """US""" """rho Sco""" """* rho Sco""" 240 349.31 3.85 4.77 18.29 1.8 2.76 7.21 0.47 0.36 139 7 8 129 8 10 -24 9 11 43 5 6 242.8 -26.1
+8 8 """US""" """Scorpio-Body""" """HD150638""" 373 349.36 3.32 2.49 7.32 4.09 7.01 7.08 0.91 0.58 141 13 16 137 11 15 -26 9 7 17 13 17 252.25 -33.39
+9 9 """US""" """US-foreground""" """HD145964""" 276 348.81 5.68 3.8 21.04 3.35 3.46 9.05 0.67 0.74 110 10 8 102 9 7 -20 9 6 39 8 7 240.27 -24.49
+10 10 """UCL""" """V1062-Sco""" """* mu02 Sco""" 1029 343.11 1.35 4.41 4.69 1.53 1.5 5.66 0.23 0.24 177 8 7 168 7 8 -51 5 14 14 5 4 249.71 -39.82
+11 11 """UCL""" """mu Sco""" """HD151726""" 54 346.19 0.95 0.65 3.9 0.48 0.75 6.07 0.2 0.09 165 3 5 160 3 5 -40 3 1 11 1 2 253.04 -38.0
+12 12 """UCL""" """Libra-South""" """HD138343""" 71 341.77 3.12 4.68 27.8 1.07 1.42 6.34 0.3 0.19 158 5 7 132 6 9 -45 9 8 73 4 6 230.12 -23.61
+13 13 """UCL""" """Lupus 1-4""" """* LL Lup""" 226 339.51 1.15 2.72 9.44 3.59 0.99 6.27 0.16 0.22 160 6 4 147 6 4 -55 3 7 26 11 3 242.07 -39.07
+14 14 """UCL""" """nu Lup""" """* eta Lup""" 769 339.83 6.08 4.45 10.71 3.13 4.5 7.37 1.04 0.46 136 9 17 124 8 13 -47 15 10 25 8 11 241.26 -37.92
+15 15 """UCL""" """phi Lup""" """* phi02 Lup""" 1114 334.17 4.39 4.22 17.69 3.7 3.78 7.65 1.06 0.78 131 15 16 112 12 16 -54 10 9 40 9 10 230.45 -35.9
+16 16 """UCL""" """Norma-North""" """HD143215""" 42 331.12 4.01 2.98 6.39 2.19 6.64 9.44 0.8 0.56 106 7 8 92 6 5 -50 9 9 11 4 12 236.14 -46.79
+17 17 """UCL""" """e Lup""" """* e Lup""" 516 327.4 3.92 6.8 11.48 1.93 2.35 6.89 0.65 0.49 145 11 13 120 13 20 -76 6 9 29 6 7 227.67 -44.68
+18 18 """UCL""" """UPK606""" """HD125777""" 131 320.0 2.17 1.37 13.72 1.36 1.68 5.92 0.27 0.25 169 7 7 125 7 4 -106 9 4 40 3 4 217.06 -45.92
+19 19 """UCL""" """rho Lup""" """* rho Lup""" 246 315.12 6.44 3.47 9.83 3.78 3.09 8.16 0.55 0.57 123 9 8 87 7 8 -82 9 13 21 7 6 212.25 -51.2
+20 20 """UCL""" """nu Cen""" """* nu Cen""" 1737 318.5 9.6 8.02 17.45 4.13 4.08 7.21 0.67 0.69 139 15 12 99 22 19 -87 18 12 41 12 9 213.33 -42.93
+21 21 """LCC""" """sigma Cen""" """* sig Cen""" 1805 301.56 5.56 5.32 8.35 4.99 4.74 8.71 0.87 1.05 115 16 10 60 12 11 -96 10 13 17 11 10 190.52 -54.5
+22 22 """LCC""" """Acrux""" """* zet Crux""" 394 300.27 3.2 1.71 -1.98 2.05 3.53 9.41 0.47 0.37 106 4 5 54 5 3 -91 7 4 -4 4 6 186.62 -64.72
+23 23 """LCC""" """Musca-foreground""" """HD107947""" 95 300.64 1.69 2.18 -10.27 1.81 1.92 9.79 0.3 0.4 102 4 3 52 3 4 -86 3 4 -18 3 4 185.12 -73.0
+24 24 """LCC""" """epsilon Cham""" """* DX Cha""" 39 300.34 0.71 0.27 -15.97 0.68 0.76 9.81 0.18 0.26 102 3 2 50 1 1 -85 3 3 -28 1 2 180.17 -78.59
+25 25 """LCC""" """eta Cham""" """* eta Cha""" 30 292.49 1.56 0.48 -21.6 2.3 0.32 10.14 0.4 0.13 99 1 4 35 2 1 -85 2 1 -36 5 1 130.78 -79.01
+26 26 """Pipe""" """B59""" """Em* AS 218""" 32 357.1 0.38 0.3 7.11 0.59 0.63 6.23 0.12 0.16 160 4 3 159 4 3 -8 1 1 20 2 2 257.87 -27.42
+27 27 """Pipe""" """Pipe-North""" """HD155427""" 42 4.92 1.29 1.15 12.85 2.53 1.98 7.69 0.69 0.3 130 5 11 126 6 12 11 3 3 29 6 5 257.57 -17.82
+28 28 """Pipe""" """theta Oph""" """HD158704""" 98 359.71 1.09 2.75 7.05 2.66 1.95 6.79 0.29 0.2 147 5 6 146 4 6 -1 3 7 19 5 6 259.58 -25.34
+29 29 """CrA""" """CrA-Main""" """HD177076""" 96 359.87 0.38 0.66 -17.65 0.7 0.32 6.46 0.13 0.13 155 3 3 147 3 3 0 1 2 -47 2 1 285.21 -36.94
+30 30 """CrA""" """CrA-North""" """HD172910""" 351 359.02 1.17 1.77 -13.97 2.74 1.91 6.7 0.25 0.29 149 7 5 145 7 5 -2 3 5 -36 8 5 280.58 -36.29
+31 31 """CrA""" """Scorpio-Sting""" """HD157864""" 132 350.59 5.27 3.11 -3.04 4.72 3.77 7.49 0.66 0.52 134 10 11 131 9 11 -22 12 6 -7 11 9 263.49 -38.52
+32 32 """Cham""" """Centaurus-Far""" """HD121808""" 99 310.69 2.02 3.3 -1.18 2.14 2.74 5.25 0.35 0.31 190 12 12 122 15 12 -142 6 15 -4 7 9 210.16 -63.0
+33 33 """Cham""" """Chamaeleon-1""" """V* CR Cha""" 192 297.22 0.21 0.52 -15.52 0.9 0.37 5.25 0.18 0.1 191 4 6 84 2 3 -164 6 4 -50 2 2 167.13 -77.24
+34 34 """Cham""" """Chamaeleon-2""" """V* BF Cha""" 54 303.69 0.23 0.37 -14.72 0.74 0.38 5.08 0.13 0.16 197 6 5 105 4 3 -159 4 5 -50 3 4 196.27 -77.57
+35 35 """NE""" """L134/L183""" """HD141569""" 24 358.4 5.78 3.05 36.84 0.79 2.22 8.76 0.24 0.32 114 4 3 93 4 4 -3 9 5 67 4 1 234.54 -7.49
+36 36 """NE""" """Oph-Southeast""" """HD154922""" 61 4.54 1.49 1.01 13.06 0.68 0.63 4.8 0.19 0.24 208 11 8 202 11 8 16 6 4 48 3 4 257.17 -18.01
+37 37 """NE""" """Oph-NorthFar""" """BD-06 4472""" 28 9.6 2.56 1.57 24.98 1.32 1.33 5.06 0.24 0.37 198 15 9 176 16 8 29 11 5 85 2 6 249.91 -7.29

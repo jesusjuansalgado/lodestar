@@ -1,0 +1,30 @@
+# Large catalogues -- regenerate with scripts/fetch/
+data/orion_*.ecsv
+data/scocen_sigma.ecsv
+data/scocen_lodestar.ecsv
+data/gaia_*.ecsv
+data/carina_ipos_iv.ecsv
+*.npy
+
+# LaTeX build products
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+paper/preview.*
+paper/lodestar-preview.pdf
+paper/lodestar.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+.DS_Store

@@ -1,0 +1,554 @@
+%% LODESTAR -- A&A manuscript
+%%
+%% Requires the A&A class file aa.cls, available from
+%%   https://www.aanda.org/for-authors/latex-issues/latex-tools
+%% Place aa.cls and aa.bst in this directory (or your TEXMF tree) and run
+%%   make
+%% `make preview` builds a rough preview with the standard article class
+%% instead, for when aa.cls is not installed yet.
+\documentclass[a4paper,11pt]{article}\input{aa-compat}
+
+\usepackage{graphicx}
+\usepackage{txfonts}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newcommand{\lodestar}{\textsc{lodestar}}
+\newcommand{\indicate}{\textsc{indicate}}
+\newcommand{\Lam}{\Lambda}
+
+\begin{document}
+
+\title{A local-contrast statistic for stellar clustering, and why the
+       Carina NW/SE difference is a density gradient}
+
+\subtitle{\lodestar: per-object overdensity significance with astrometric
+          resampling}
+
+\author{J. Salgado\inst{1}}
+
+\institute{Affiliation to be completed\\
+           \email{jesusjuansalgado@gmail.com}}
+
+\date{Received ---; accepted ---}
+
+\abstract
+% context
+{Per-object clustering indices are now routinely used to convert a star
+catalogue into a statement about star formation activity. The most widely
+applied of these, \indicate, compares each star to a uniform control lattice
+whose density is set by an area the user draws around the data.}
+% aims
+{We ask what such an index measures in a field with a large-scale density
+gradient, and we re-examine the report by \citet{buckner2019} that the
+north-west and south-east of the Carina Nebula have significantly different
+clustering tendencies.}
+% methods
+{We introduce \lodestar, a per-object statistic that replaces the global
+control field with a local reference built from each object's own
+neighbourhood. Under a locally Poisson null the enclosed volume at the $k$-th
+neighbour is Gamma distributed, which gives an exact one-sided $p$-value per
+object and a contrast $\Lam$ in units of local background density; multiplicity
+is controlled by Benjamini--Hochberg FDR and astrometric errors by resampling.
+We calibrate the statistic on matched Poisson fields and validate it on
+synthetic fields with known truth, then apply both statistics to the same
+catalogues.}
+% results
+{On a synthetic field with a smooth $3.1\times$ density ramp and no
+substructure whatsoever, \indicate\ reports a mean index of 1.66 on the dense
+side against 0.33 on the sparse side and calls 7.2\% of stars clustered;
+\lodestar\ detects 0.0\%. Enlarging the drawn field of view with the data
+untouched multiplies the \indicate\ index by a factor of 5.5 while $\Lam$ is
+unchanged. Reproducing \citet{buckner2019} on their own catalogue, the
+published NW/SE contrast of $+38.7$ percentage points falls to $+2.0$ when NW
+and SE stars are compared at matched local surface density --- 5.3\% of the
+effect survives. The NW is $2.5\times$ denser than the SE in median local
+surface density.}
+% conclusions
+{The NW and SE of Carina differ primarily in stellar surface density. Once that
+is controlled for, the difference in clustering tendency is about a third of
+the published size and plausibly of the opposite sign, and the inference to
+differences in star formation activity is not supported by this measurement.
+We give the depth and velocity precision required to settle the question with
+Gaia DR4, and show that for Carina the decisive gain is in proper motion, not
+parallax.}
+
+\keywords{methods: statistical --
+          open clusters and associations: general --
+          stars: formation --
+          ISM: individual objects: NGC 3372 --
+          astrometry}
+
+\maketitle
+
+%-------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Whether the stars in a region are spatially associated with one another, and
+how strongly, is one of the few things a star catalogue can be asked directly.
+A family of per-object indices has grown up to answer it, of which \indicate\
+\citep{buckner2019} is among the most widely used. The appeal is clear: every
+star receives a number, the numbers can be mapped, and regions can be compared.
+
+The construction matters. \indicate\ assigns star $j$ the index
+$I_j = \bar{N}_r / N$, where $\bar{N}_r$ counts real neighbours within $\bar r$
+and $\bar r$ is the mean distance to the $N$-th nearest point of an evenly
+spaced control lattice. That lattice has a single density for the entire field,
+fixed by the sample size and by an area $A$ that the user draws around the
+data. Two consequences follow, and neither is incidental.
+
+First, $\bar r$ is one global length. In a region denser than the field average
+more stars fall inside $\bar r$ and $I$ rises; in a sparser region it falls.
+The index is therefore proportional to local surface density divided by the
+global mean. That is exactly what is wanted in a homogeneous field and exactly
+what is not wanted in a field with an internal gradient, because the gradient
+alone moves the index with no change in how stars are associated.
+
+Second, because $I$ is normalised to the drawn area, enlarging the field of
+view with the data untouched multiplies every index value. The index is not a
+property of the data alone.
+
+\citet{buckner2019} report, as the first conclusion of their abstract, that
+stars in the north-west and south-east of the Carina Nebula have
+``significantly different clustering tendencies, which is reflective of
+differences in the apparent star formation activity in these regions''. Their
+Sect.~3.1 gives 49.9\% of NW stars above the significance threshold against
+9.1\% in the SE. The same paper describes the NW as heavily sub-structured and
+the SE as comparatively sparsely populated and shaped by radiative winds --
+that is, the two regions are already known to differ in surface density, for
+reasons that are understood. The question this paper asks is whether the index
+is measuring anything beyond that.
+
+Section~\ref{sec:statistic} introduces \lodestar, a statistic built so that the
+reference level is local. Section~\ref{sec:validation} calibrates it.
+Section~\ref{sec:carina} reproduces \citet{buckner2019} and applies the
+density-matched test. Section~\ref{sec:3d} applies the statistic in three
+dimensions to Sco-Cen and Orion, and Sect.~\ref{sec:dr4} sets out what Gaia DR4
+will and will not settle.
+
+%-------------------------------------------------------------------
+\section{The \lodestar\ statistic}
+\label{sec:statistic}
+
+\subsection{Construction}
+
+For object $j$ at neighbour order $k$ in $D$ dimensions, let $r_k(j)$ be the
+distance to its $k$-th nearest neighbour and let $r_{\mathrm{ref},j}(k)$ be the
+$q_{\mathrm{ref}}$ quantile of $r_k$ taken over the object's own $k_{\rm bg}$
+nearest neighbours. Define
+
+\begin{equation}
+u_j(k) = M_k \left( \frac{r_k(j)}{r_{\mathrm{ref},j}(k)} \right)^{D},
+\label{eq:u}
+\end{equation}
+
+where $M_k$ is the $q_{\mathrm{ref}}$ quantile of the $\mathrm{Gamma}(k,1)$
+distribution. The contrast and the $p$-value are
+
+\begin{equation}
+\Lam_j(k) = \log_2 \frac{k}{u_j(k)},
+\qquad
+p_j(k) = P\!\left[\, \mathrm{Gamma}(k,1) \le u_j(k) \,\right].
+\label{eq:lambda}
+\end{equation}
+
+Under a locally Poisson null the enclosed volume $V_D r_k^D$ is
+$\mathrm{Gamma}(k, 1/\lambda)$ distributed by the Slivnyak--Mecke theorem, so
+$u \sim \mathrm{Gamma}(k,1)$ and $p$ is an exact one-sided $p$-value for
+overdensity. The normalisation is chosen so that $\Lam = 0$ means ``as dense as
+the local background'' and $\Lam = 3$ means eight times denser.
+
+The essential point is the reference. It is built from the object's own
+neighbours using the \emph{same} estimator, so the survey footprint, holes,
+gradients and edges affect object and reference identically and cancel. There
+is no bounding box, no lattice and no mask, and consequently no user-drawn area
+for the answer to depend on.
+
+\subsection{Scales and multiplicity}
+
+A single $k$ imposes a single scale. We evaluate a ladder
+$k \in \{4, 8, 16, 32\}$ and assign each object the scale at which it is most
+significant, reporting $\Lam^{*}$ and $r^{*}$ at that $k$. Testing every object
+at every scale is a multiple-comparison problem, which we control with the
+Benjamini--Hochberg procedure \citep{benjamini1995} at a false discovery rate
+$q = 0.01$.
+
+\subsection{Astrometric errors}
+
+Distances derived from parallaxes carry errors that are large compared with the
+structures of interest at all but the nearest distances. \texttt{lodestar\_resampled}
+draws from the astrometric error distribution, re-runs the statistic on each
+draw, and reports the fraction of draws in which an object is a discovery. We
+call this the detection stability; it separates objects detected because there
+is something there from objects detected because of one favourable draw.
+
+\subsection{Choosing the configuration}
+
+The ladder top and $q_{\mathrm{ref}}$ were chosen by measurement, not argument.
+Every candidate was scored on matched 3D Poisson nulls ($n = 13\,103$, five
+realisations, $q = 0.01$) and on synthetic fields with known truth
+(Table~\ref{tab:config}).
+
+\begin{table}
+\caption{Configuration selection. False discoveries on matched Poisson nulls
+         (mean/max over five realisations) against recovery on synthetic fields
+         with known truth.}
+\label{tab:config}
+\centering
+\begin{tabular}{lcccc}
+\hline\hline
+config & false disc. & compl. & purity & $F_1$ \\
+\hline
+$q_{\mathrm{ref}}=0.75$, $k\le32$  & \textbf{0.0 / 0} & \textbf{91.4\%} & 89.5\% & \textbf{90.4\%} \\
+$q_{\mathrm{ref}}=0.75$, $k\le48$  & 1.4 / 6   & 92.8\% & 86.8\% & 89.7\% \\
+$q_{\mathrm{ref}}=0.75$, $k\le64$  & 4.0 / 20  & 93.5\% & 84.5\% & 88.8\% \\
+$q_{\mathrm{ref}}=0.60$, $k\le64$  & 1.4 / 7   & 78.4\% & 90.9\% & 84.2\% \\
+$q_{\mathrm{ref}}=0.50$, $k\le32$  & 0.0 / 0   & 58.1\% & 94.9\% & 72.1\% \\
+$q_{\mathrm{ref}}=0.50$, $k\le128$ & 11.0 / 55 & 69.3\% & 92.2\% & 79.1\% \\
+\hline
+\end{tabular}
+\end{table}
+
+$k \le 32$ with $q_{\mathrm{ref}} = 0.75$ wins on both axes and is the default.
+Every extension of the ladder costs false discoveries \emph{and} $F_1$.
+
+Two results are worth recording because they are easy to get wrong. First, tail
+ratios are not the decision variable: at $q_{\mathrm{ref}} = 0.75$ the tail runs
+$\sim3\times$ hot at $\alpha = 10^{-3}$ for $k = 32$, which looks alarming, yet
+produces zero false discoveries under BH, because BH tests at
+$p \approx q\,i/n \approx 10^{-6}$ where the tail is well behaved. Second, one
+null realisation is not a calibration: a single Poisson field gave zero false
+discoveries for the $k \le 128$ configuration; five realisations gave a mean of
+11 and a worst case of 55.
+
+The one parameter that needs thought is $k_{\rm bg}$. It must comfortably exceed
+the membership of the richest structure, or that cluster becomes its own
+background and its contrast vanishes; $k_{\rm bg} \gtrsim 2.5 N_{\rm richest}$
+is a workable rule.
+
+%-------------------------------------------------------------------
+\section{Calibration and validation}
+\label{sec:validation}
+
+\subsection{Null fields}
+
+On matched Poisson fields at both sample sizes used here ($n = 13\,103$ and
+$n = 5512$), over five realisations, the default configuration returns
+\emph{zero} false discoveries at $q = 0.01$ and a median $\Lam$ within 0.05 of
+zero. In two dimensions, Poisson fields of $n = 8000$ and $n = 20\,000$ likewise
+give zero. \indicate\ on the $n = 8000$ Poisson field flags 61 stars as
+clustered above random.
+
+\subsection{A pure gradient}
+
+The decisive test of the concern raised in Sect.~\ref{sec:intro} is a field
+with a density gradient and no substructure at all. On 8000 points with a
+smooth $3.1\times$ ramp across the field, \indicate\ reports a mean index of
+1.66 on the dense side against 0.33 on the sparse side and calls 7.2\% of stars
+clustered above random. There is nothing there to cluster. \lodestar\ detects
+0.0\%.
+
+We stress that this is not a coding error in \indicate, and the density
+independence demonstrated in Appendix~A.2(ii) of \citet{buckner2019} is correct
+as established --- but it was established on \emph{homogeneous} random fields,
+where the whole field is rescaled together. It does not transfer to a field
+with an internal gradient.
+
+\subsection{Dependence on the drawn area}
+
+Holding the data fixed and enlarging the box drawn around it to $1\times$,
+$3\times$ and $10\times$ the data extent, the mean \indicate\ index inside the
+identical cluster goes $25.8 \rightarrow 67.0 \rightarrow 142.1$. \lodestar's
+$\Lam$ stays at $+0.28$.
+
+\subsection{Recovery of known structure}
+
+On a uniform field seeded with six clusters, completeness and purity are
+93.3\%/82.5\% for \lodestar\ against 91.4\%/84.1\% for \indicate. The two are
+comparable at what \indicate\ is good at; the difference is that \lodestar\
+also returns a per-object scale, an exact $p$-value and an error bar.
+
+%-------------------------------------------------------------------
+\section{Application: the Carina NW/SE difference}
+\label{sec:carina}
+
+\subsection{Reproduction}
+
+Nothing below is a claim about the published code being wrong, so we begin by
+reproducing the published numbers. The sample is recovered exactly:
+\citet{kuhn2014} table 3, Carina, with \texttt{X=1 OR IR=1 OR OB=1} gives 2790
+stars with 2043 X-ray, 815 IR-excess and 134 OB, matching their table 1. The
+cluster apertures are the MWSC $r_1$ radius, which reproduces their Table 2
+totals to within one or two stars.
+
+One parameter had to be recovered by inference. The index depends on the drawn
+area $A$, which is not stated in the paper; solving for it against their Table 2
+gives $A = 0.38\,\mathrm{deg}^2$, i.e. the ``$\sim$0.38$^\circ$'' quoted in
+their Sect.~3.1 is an area, not a length. With that value the significance
+threshold comes out at $I_{\rm sig} = 2.28$ against the published 2.3, and
+37.6\% of the catalogue lies above it against the published 35.2\%
+(Table~\ref{tab:repro}).
+
+\begin{table}
+\caption{Reproduction of Table~2 of \citet{buckner2019}. $N$ above $I_{\rm sig}$,
+         this work against the published value.}
+\label{tab:repro}
+\centering
+\begin{tabular}{lcccc}
+\hline\hline
+cluster & this work & published & $\langle I_5\rangle$ & published \\
+\hline
+Tr14      & 480 (87.0\%) & 470 (85.2\%) & 12.8 & 12.4 \\
+Tr15      & 78 (30.1\%)  & 75 (29.1\%)  & 4.1  & 3.9  \\
+Tr16      & 223 (77.2\%) & 212 (73.4\%) & 3.7  & 3.6  \\
+TC        & 25 (83.3\%)  & 25 (83.3\%)  & 4.4  & 4.3  \\
+Bochum 11 & 14 (8.1\%)   & 10 (5.8\%)   & 2.7  & 2.7  \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{The two regions}
+
+The NW and SE are the two boxes of Fig.~5 of \citet{buckner2019}: the NW
+encloses Tr14, Tr15 and Tr16, the SE encloses the Treasure Chest and
+Bochum~11. The paper draws them but does not give them numerically, so we
+reconstruct them as bounding boxes around those clusters' MWSC $r_1$ discs
+with a common margin fitted to the published percentages. At a margin of
+$0.045^\circ$ this gives NW 51.2\% and SE 12.5\% against the published 49.9\%
+and 9.1\%.
+
+\emph{The two boxes do not tile the field.} 412 stars, 15\% of the catalogue
+and most of it at intermediate density, fall in neither, which is why no single
+dividing line reproduces the published numbers: a straight RA cut gives a raw
+gap of $+34.3$ points against $+38.7$ on the boxes. The published comparison is
+therefore between the densest and the sparsest parts of the field with the
+material in between set aside, which widens the measured contrast in its own
+right.
+
+The reconstruction is close but not exact. The NW figure is stable at 49--54\%
+across every margin tested and brackets the published value throughout; the SE
+never falls below 12.3\%, against the published 9.1\%, so the true SE box is
+probably slightly tighter than any tested here. That direction of error is
+conservative: a tighter SE box lowers the SE percentage, widens the raw gap,
+and leaves \emph{less} of it surviving the test below.
+
+\subsection{Comparison at matched density}
+
+If the NW/SE difference is a difference in clustering tendency it should
+survive when NW and SE stars are compared at the same local surface density.
+If it is a density difference it should close.
+
+We measure local surface density per star from its ten nearest neighbours, bin
+stars in log density, and compute the NW--SE gap inside each bin
+(Table~\ref{tab:matched}). The NW is $2.5\times$ denser in the median, 11.80
+against 4.81 stars pc$^{-2}$.
+
+\begin{table}
+\caption{NW--SE gap in percentage points, raw and at matched local surface
+         density.}
+\label{tab:matched}
+\centering
+\begin{tabular}{lrrrr}
+\hline\hline
+density (pc$^{-2}$) & $N_{\rm NW}$ & $N_{\rm SE}$ & \indicate & \lodestar \\
+\hline
+0.3--4.8    & 338 & 257 & $+0.0$  & $-2.7$  \\
+4.8--9.3    & 426 & 168 & $+0.0$  & $-43.5$ \\
+9.3--20.6   & 526 & 68  & $+15.7$ & $-30.9$ \\
+20.6--948   & 569 & 26  & $-0.2$  & $-2.3$  \\
+\hline
+raw             & 1859 & 519 & $\mathbf{+38.7}$ & $\mathbf{+13.3}$ \\
+density-matched &      &     & $\mathbf{+2.0}$  & $\mathbf{-19.6}$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\indicate's raw NW--SE gap of $+38.7$ percentage points falls to $+2.0$ once
+density is matched: \textbf{5.3\% of it survives}. In three of the four density
+bins the two regions are indistinguishable; the residual comes from a single
+bin near 10--20 pc$^{-2}$ holding 68 SE stars.
+
+That is the signature of a statistic responding to density rather than to
+association. The published NW/SE contrast is, to within a few percent, the
+NW/SE density contrast re-expressed.
+
+\subsection{What survives}
+
+The NW and SE do differ at high significance, and they remain different under
+the contrast statistic (KS $p = 2.6\times10^{-10}$; \indicate\
+$p = 3.6\times10^{-63}$). What changes is what the difference \emph{is} and how
+large it is. Measured as local density contrast rather than absolute density,
+the raw gap drops from $+38.7$ to $+13.3$ percentage points: roughly two thirds
+of the published effect is not about clustering.
+
+Under density matching the contrast-based gap does not merely shrink, it
+reverses: at the same local surface density, SE stars are \emph{more} likely to
+sit in a significant local overdensity than NW stars ($-19.6$ points). Read
+plainly, a star at 8 pc$^{-2}$ in the SE stands out sharply against an emptier
+surround, while the same star in the NW is unremarkable against its own crowded
+background. This is consistent with the description in \citet{buckner2019} of
+the SE as shaped by radiative winds: compact remnant clumps and pillars
+standing in a partly evacuated medium are exactly the structures that produce
+high contrast at modest absolute density.
+
+That reversal should not be over-read. Matching on absolute surface density
+holds fixed the quantity \indicate\ responds to and deliberately not the
+quantity a contrast statistic responds to, so some reversal is expected by
+construction rather than discovered. The density-matched test is a fair test of
+\indicate's own stated density independence, which it fails; it is not by
+itself proof that the SE is more strongly clustered. The defensible statement
+is the weaker and still substantial one:
+
+\begin{quote}
+The NW and SE of Carina differ primarily in stellar surface density. Once that
+is controlled for, the difference in clustering tendency is about a third of
+the published size and plausibly of the opposite sign, and the inference to
+``differences in the apparent star formation activity'' is not supported by
+this measurement.
+\end{quote}
+
+\subsection{Two related findings}
+
+Of the four sub-clusters flagged in \citet{buckner2019} as possible field
+fluctuations, R and F are confirmed --- neither statistic finds anything --- but
+P (151 stars) and S (23 stars) are not: they are significant local
+overdensities, at 47.0\% and 34.8\% of members detected. Both sit in the sparse
+SE, where a globally calibrated threshold sits above a genuine local
+overdensity. Their contrasts are modest, 1.6--2.5$\times$ local, so they are
+overdensities rather than rich bound clusters.
+
+The conclusion that stellar concentrations are more frequent around massive
+stars is fully robust: OB 59.7\% against non-OB 37.2\%, odds ratio 2.50, Fisher
+$p = 3.7\times10^{-7}$, and it holds separately within the NW (65.7\% against
+44.9\%) and within the SE (66.7\% against 31.7\%).
+
+%-------------------------------------------------------------------
+\section{Sco-Cen and Orion in three dimensions}
+\label{sec:3d}
+
+The statistic is defined in $D$ dimensions and the Carina application is
+two-dimensional only because the catalogue is. Two nearby regions allow a 3D
+test.
+
+\textbf{Sco-Cen.} On the SigMA census \citep{ratzenbock2023}, 13\,103 members
+with a median distance uncertainty of 1.01 pc, 54.9\% of stars are significant
+overdensities relative to the association's own envelope. This is a lower
+limit: 63\% of stars are most significant at $k = 32$, the top of the validated
+ladder, so the structures are larger than the calibrated range can test.
+Eighteen of 37 SigMA groups have more than half their members detected
+($\nu$~Sco 96.7\%, $\rho$~Oph/L1688 93.3\%, Cham-I 89.6\%, CrA-Main 89.6\%).
+83.5\% of detections survive the distance-error resampling. \indicate\ in 3D
+flags 93.1\% of all stars, which discriminates nothing.
+
+\textbf{Orion.} On the \citet{zari2018} PMS census re-matched to Gaia DR3, 5512
+stars with a median distance uncertainty of 5.97 pc, 42.3\% are detected, and
+25~Ori/OB1a, the ONC, $\sigma$~Ori and $\lambda$~Ori are recovered from
+positions alone. The depth result is the important one. Line-of-sight alignment
+of neighbourhoods is 0.672 observed against 0.627 for a depth-scrambled
+control: Orion's neighbourhoods are \emph{more} radially aligned than a sample
+with no depth structure at all, which is the signature of parallax smearing
+rather than of physics. Sco-Cen is the opposite, 0.552 observed against 0.582
+control, so its third dimension carries real information and Orion's, at DR3
+precision, largely does not. Deconvolving the distance error from the group
+depths leaves $\sigma$~Ori at 1.7 pc and the small Monoceros group at zero
+measurable intrinsic depth, while the ONC (8.5 pc), 25~Ori (7.1 pc) and
+$\lambda$~Ori (4.8 pc) survive.
+
+%-------------------------------------------------------------------
+\section{What Gaia DR4 will settle}
+\label{sec:dr4}
+
+Depth costs the parallax error and buys separation of chance superpositions.
+Angular positions are essentially exact, so the trade is governed by the depth
+uncertainty $\sigma_d = d^2 \sigma_\varpi / 1000$ (pc, with $d$ in pc and
+$\sigma_\varpi$ in mas) and, for kinematics, by
+$\sigma_v = 4.74 \, d_{\rm kpc} \, \sigma_\mu$.
+
+Two ratios matter and they do not move together. Whether depth helps
+\emph{detection} is governed by $\sigma_d$ against the depth of the field:
+on synthetic fields, 3D still wins at $\sigma_d = 9.7$ pc in a 300 pc deep
+field, while in a 40 pc shell 2D takes over between $\sigma_d = 2.1$ and
+5.4 pc. Whether the recovered depths are \emph{real} is governed by $\sigma_d$
+against the structure size; above unity a group's depth is dominated by its own
+error bar and line-of-sight elongation is instrumental.
+
+Gaia DR4 rests on 66 months of data against DR3's 34. On the mission's own
+scalings --- parallax as $T^{-1/2}$, proper motion as $T^{-3/2}$ --- that is a
+factor 1.39 in parallax and 2.70 in proper motion. Table~\ref{tab:dr4}
+propagates the measured DR3 error bars forward.
+
+\begin{table}
+\caption{Gaia DR4 forecast. $\sigma_d/\mathrm{depth}$ governs whether depth aids
+         detection; $\sigma_d/\mathrm{size}$ whether recovered depths are real.
+         Carina's DR3 $\sigma$ values are representative, not measured.}
+\label{tab:dr4}
+\centering
+\begin{tabular}{llrrrr}
+\hline\hline
+region & rel. & $\sigma_d$ & $\sigma_v$ & $\frac{\sigma_d}{\rm depth}$ & $\frac{\sigma_d}{\rm size}$ \\
+       &      & (pc) & (km/s) & & \\
+\hline
+Sco-Cen & DR3 & 1.01   & 0.02 & 0.005 & 0.25  \\
+        & DR4 & 0.72   & 0.01 & 0.004 & 0.18  \\
+Orion   & DR3 & 6.06   & 0.07 & 0.022 & 1.51  \\
+        & DR4 & 4.35   & 0.03 & 0.016 & 1.09  \\
+Carina  & DR3 & 276    & 1.11 & 9.20  & 92.0  \\
+        & DR4 & 198    & 0.41 & 6.61  & 66.1  \\
+\hline
+\end{tabular}
+\end{table}
+
+Three conclusions follow. Sco-Cen is already 3D and stays 3D; DR4 lets the
+core-splitting seen in eight SigMA groups be tested against SigMA's own
+mode-merging. Orion is the region that changes: its group depths are not
+resolved at DR3 and are marginally resolved at DR4, so the cleanest single DR4
+test in this work is whether the line-of-sight alignment excess persists --- if
+it does, it is not instrumental.
+
+For Carina, depth is out of reach and stays out of reach, and a 3D run should
+not be attempted. The DR4 gain there is kinematic: $\sigma_v$ falls from 1.11
+to 0.41 km s$^{-1}$, sub-km/s for the intermediate-mass population at 2.35 kpc
+\citep{goppl2022}. That makes it possible to repeat the NW/SE comparison in
+tangential-velocity space, which is precisely the question
+\citet{buckner2019} defer when they write that ``in the absence of kinematic
+data we refrain from drawing any conclusions as to the physical origin''. A
+density-matched comparison of the velocity-space statistic between NW and SE
+separates ``the NW is denser'' from ``the NW is kinematically more
+structured'', which no position-space test can do.
+
+%-------------------------------------------------------------------
+\section{Conclusions}
+\label{sec:conclusions}
+
+\begin{enumerate}
+\item A clustering index referenced to a global control field responds to
+      local surface density divided by the field mean. In a field with an
+      internal gradient it reports clustering where there is none: on a
+      synthetic $3.1\times$ ramp with no substructure, \indicate\ calls 7.2\%
+      of stars clustered.
+\item \lodestar\ replaces the global reference with one built from each
+      object's own neighbourhood, giving an exact per-object $p$-value, a
+      contrast in units of the local background, FDR control, and error bars
+      from astrometric resampling. It returns zero false discoveries on matched
+      Poisson fields at $q = 0.01$ and 0.0\% on the pure gradient.
+\item The published NW/SE clustering difference in Carina is almost entirely a
+      restatement of the NW being $2.5\times$ denser than the SE. At matched
+      local surface density, 5.3\% of the $+38.7$ point gap survives.
+\item The defensible statement is that the two regions differ primarily in
+      surface density; the residual clustering difference is about a third of
+      the published size and plausibly of the opposite sign.
+\item Gaia DR4 will not make Carina a three-dimensional problem. It will make
+      it a kinematic one, at 0.41 km s$^{-1}$.
+\end{enumerate}
+
+\begin{acknowledgements}
+This work made use of data from the European Space Agency mission {\it Gaia},
+processed by the {\it Gaia} Data Processing and Analysis Consortium (DPAC).
+\end{acknowledgements}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

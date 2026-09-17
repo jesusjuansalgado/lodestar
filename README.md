@@ -1,0 +1,270 @@
+# LODESTAR
+
+**LO**cal **D**ensity **E**xcess **ST**atistic with **A**strometric **R**esampling
+
+A per-object indicator of spatial association for 2D/3D point sets, built to replace
+INDICATE (Buckner et al. 2019, A&A 622, A184) in applications where the reference
+level, the measurement errors, or the number of objects tested actually matter.
+
+The accompanying manuscript is in [`paper/`](paper/).
+
+## The statistic
+
+For object *j* at neighbour order *k*:
+
+```
+u_j(k)      = M_k · ( r_k(j) / r_ref,j(k) )^D
+Λ_j(k)      = log2( k / u_j(k) )
+p_j(k)      = P( Gamma(k,1) ≤ u_j(k) )
+```
+
+* `r_k(j)` — distance to the *k*-th nearest neighbour
+* `r_ref,j(k)` — the `qref` quantile of `r_k` over *j*'s own `k_bg` nearest neighbours
+* `M_k` — the same quantile of Gamma(k, 1)
+
+Under a locally Poisson null the enclosed volume `V_D·r_k^D` is Gamma(k, 1/λ)
+distributed (Slivnyak/Palm), so `u ~ Gamma(k,1)` and `p` is an exact one-sided
+p-value for overdensity. **Λ = 0** means "as dense as the local background",
+**Λ = 3** means eight times denser.
+
+The reference is built from the object's own neighbours using the *same* estimator,
+so the survey footprint, holes, gradients and edges affect object and reference
+identically and cancel. There is no bounding box, no lattice and no mask.
+
+## What it fixes
+
+| | INDICATE | LODESTAR |
+|---|---|---|
+| reference level | uniform lattice at density `S/A`, **A drawn by the user** | `qref` quantile of the object's own `k_bg` neighbours |
+| reproducibility | index scales with `A`; Carina used A = 0.38 deg², not stated in the paper | Λ is a property of the data |
+| gradients | read as clustering | absorbed into the local background |
+| significance | one global "mean + 3σ vs random" | exact per-object p-value, Benjamini–Hochberg FDR |
+| resolution | quantised in steps of 1/N | continuous |
+| errors | none | full resampling → credible intervals + detection stability |
+| scale | one global `r̄` | ladder of `k`; per-object `k*`, `r*` |
+| 3D artefacts | invisible | `neighbourhood_shape` + `los_alignment_control` |
+
+Measured on synthetic fields (`scripts/validate.py`):
+
+* **Poisson field, n = 8000** — INDICATE flags 61 stars as "clustered above random";
+  LODESTAR returns 0 discoveries at FDR q = 0.01.
+* **Pure density gradient, 3.1× across the field, no substructure** — INDICATE calls
+  7.2% of stars clustered (mean I = 1.66 on the dense side vs 0.33 on the sparse side);
+  LODESTAR detects 0.0%.
+* **Enlarging the drawn field of view** with the data unchanged — INDICATE's mean index
+  in the cluster goes 25.8 → 67.0 → 142.1 for boxes 1×, 3×, 10× the data extent;
+  LODESTAR's Λ stays at +0.28.
+* **Recovery of 6 known clusters on a uniform field** — completeness/purity
+  93.3%/82.5% (LODESTAR) vs 91.4%/84.1% (INDICATE), with a scale per object as a bonus.
+
+## Install
+
+```bash
+pip install -e .
+```
+
+Requires numpy, scipy and astropy. `matplotlib` for the figures (`pip install -e '.[plots]'`).
+
+## Usage
+
+```python
+from lodestar import lodestar, lodestar_resampled, neighbourhood_shape, los_alignment_control
+
+res = lodestar(XYZ, k=(4, 8, 16, 32), k_bg=2500, q=0.01, qref=0.75)   # validated default
+res.Lambda_star      # contrast at each object's most significant scale
+res.detected         # BH-FDR discoveries
+res.k_star, res.r_star  # see limitation 3 before interpreting these
+res.saturated        # ladder truncated? -> counts are lower limits
+
+mc = lodestar_resampled(sampler, n_draws=30, k=(4,8,16,32), k_bg=2500, qref=0.75)
+mc['stability']      # fraction of astrometric draws in which the object is a discovery
+```
+
+## The three regions
+
+`lodestar.regions` holds the astrometric selection, LODESTAR configuration and
+measured DR3 precision for each region, so a run can be rebuilt from the
+definition alone.
+
+```python
+from lodestar import REGIONS, readiness, forecast_table
+print(forecast_table())
+```
+
+| region | d | n | σ_d (DR3) | dimensionality at DR3 |
+|---|---|---|---|---|
+| Sco-Cen | 140 pc | 13 103 | 1.01 pc | 3D, depth real |
+| Orion | 361 pc | 5 512 | 5.97 pc | 3D detection, depths unresolved |
+| Carina | 2.35 kpc | 2 790 | ~276 pc | 2D only |
+
+> Carina's DR3 σ values are **assumed, not measured** — the Gaia crossmatch for that
+> field has not been run. See `lodestar.regions.CARINA.notes`.
+
+## Gaia DR4
+
+```bash
+python scripts/dr4_readiness.py           # all three
+python scripts/dr4_readiness.py orion     # just one
+```
+
+Depth costs the parallax error and buys separation of chance superpositions.
+**Two ratios matter and they do not move together:**
+
+* `σ_d / field_depth` — does depth help *detection*? On synthetic fields 3D still wins
+  at σ_d = 9.7 pc in a 300 pc deep field, while in a 40 pc shell 2D takes over between
+  σ_d = 2.1 and 5.4 pc.
+* `σ_d / structure_size` — are the recovered depths *real*? Above ~1 a group's depth is
+  dominated by its own error bar and line-of-sight elongation is instrumental.
+
+Orion is the case that separates them: detection ratio 0.02, shape ratio 1.51. Reporting
+one verdict would hide exactly the distinction that matters.
+
+DR4 rests on 66 months against DR3's 34 → parallax ×1.39, proper motion ×2.70
+(T^-1/2 and T^-3/2). **These are forecast scalings, not measurements of DR4**; override
+`lodestar.dr4.DR4_PARALLAX_GAIN` / `DR4_PM_GAIN` once real numbers exist.
+
+| region | σ_d DR3→DR4 | σ_v DR3→DR4 | what DR4 changes |
+|---|---|---|---|
+| Sco-Cen | 1.01 → 0.72 pc | 0.02 → 0.01 km/s | core-splitting in 8 SigMA groups becomes testable |
+| Orion | 6.06 → 4.35 pc | 0.07 → 0.03 km/s | **the region that changes** — depths go from unresolved to marginal |
+| Carina | 276 → 198 pc | 1.11 → **0.41** km/s | depth stays hopeless; the gain is **kinematic** |
+
+For Carina, do not attempt a 3D run at DR4. The sub-km/s proper motions instead allow the
+NW/SE comparison to be repeated in velocity space — the question Buckner et al. explicitly
+defer ("in the absence of kinematic data we refrain from drawing any conclusions as to the
+physical origin").
+
+## Results
+
+**Carina** (`scripts/run_carina.py`) — the published NW/SE clustering difference is almost
+entirely a restatement of the NW being 2.5× denser. Reconstructing the Fig. 5 boxes (NW =
+Tr14/15/16, SE = Treasure Chest + Bochum 11; they do **not** tile the field — 412 stars,
+15%, fall in neither):
+
+| | NW | SE | raw gap | density-matched |
+|---|---|---|---|---|
+| INDICATE | 51.2% | 12.5% | +38.7 | **+2.0** (5.3% survives) |
+| LODESTAR | 46.1% | 32.8% | +13.3 | −19.6 |
+
+Also: sub-clusters P (151 stars) and S (23) are **not** field fluctuations as suggested —
+47.0% and 34.8% of members detected; R and F are confirmed as fluctuations. The OB
+result is fully robust (59.7% vs 37.2%, OR 2.50, Fisher p = 3.7e-7), holding separately
+within NW and within SE.
+
+**Sco-Cen** (SigMA, 13 103 members): 54.9% detected — a lower limit, the ladder saturates.
+18/37 SigMA groups have >50% of members detected (ν Sco 96.7%, ρ Oph/L1688 93.3%).
+INDICATE in 3D flags 93.1% of all stars, which discriminates nothing. 83.5% of detections
+survive resampling. los_alignment 0.552 vs 0.582 control → real depth structure.
+
+**Orion** (Zari+2018 on DR3, 5512 stars): 42.3% detected; recovers 25 Ori/OB1a, the ONC,
+σ Ori and λ Ori from positions alone. los_alignment 0.672 vs 0.627 control — *more*
+radially aligned than a depth-scrambled sample, the signature of parallax smearing.
+Deconvolving σ_d leaves σ Ori at 1.7 pc and Monoceros at zero intrinsic depth; the ONC
+(8.5 pc), 25 Ori (7.1) and λ Ori (4.8) survive.
+
+## Choosing the parameters
+
+Chosen by measurement, not by argument. Every candidate was scored on matched 3D
+Poisson nulls (n = 13 103, 5 realisations, q = 0.01) **and** on synthetic fields with
+known truth:
+
+| config | false disc. (mean / max) | completeness | purity | F1 |
+|---|---|---|---|---|
+| **qref = 0.75, k ≤ 32** | **0.0 / 0** | **91.4%** | 89.5% | **90.4%** |
+| qref = 0.75, k ≤ 48 | 1.4 / 6 | 92.8% | 86.8% | 89.7% |
+| qref = 0.75, k ≤ 64 | 4.0 / 20 | 93.5% | 84.5% | 88.8% |
+| qref = 0.60, k ≤ 64 | 1.4 / 7 | 78.4% | 90.9% | 84.2% |
+| qref = 0.50, k ≤ 32 | 0.0 / 0 | 58.1% | 94.9% | 72.1% |
+| qref = 0.50, k ≤ 128 | 11.0 / 55 | 69.3% | 92.2% | 79.1% |
+
+**`k = (4, 8, 16, 32)`, `qref = 0.75` wins on both axes** and is the default.
+Every extension of the ladder costs false discoveries *and* F1.
+
+* **`k_bg`** — the one parameter that needs thought. It must comfortably exceed the
+  membership of the richest structure, or that cluster becomes its own background
+  and its contrast vanishes. Rule of thumb: `k_bg ≳ 2.5 × N_richest`.
+* **`qref`** — 0.75. The median (0.5) is more conservative and gives higher purity,
+  but a rich cluster filling half its own background neighbourhood then suppresses
+  its own contrast: completeness on the *richest* cluster falls from 87.6% to 47.8%.
+
+### Two things this cost me, recorded so they are not repeated
+
+1. **Tail ratios are not the decision variable.** At qref = 0.75 the tail runs ~3×
+   hot at α = 10⁻³ for k = 32, which looks alarming; it produces zero false
+   discoveries under BH, because BH tests at p ≈ q·i/n ≈ 10⁻⁶ where the tail is
+   fine. Judge a configuration on realised FDR and F1, not on a tail ratio at a
+   threshold nobody uses.
+2. **One null realisation is not a calibration.** A single Poisson field said the
+   k ≤ 128 configuration gave 0 false discoveries; five realisations gave a mean of
+   11 and a worst case of 55.
+
+### Ladder truncation
+
+In Sco-Cen 63% of stars are most significant at k = 32, the top of the validated
+ladder. That is real: the structures are larger than anything the calibrated range
+can test, so **the detection counts and `r_star` are lower limits**. Extending the
+ladder is *not* the remedy — it degrades both calibration and recovery. Report the
+saturation (`res.saturated`) and the lower limit instead.
+
+## Limitations, stated plainly
+
+1. **Only the overdensity tail is calibrated.** The upper tail runs 3–19× hot at
+   α < 0.01. Do not use `p > 1-α` to claim voids without separate calibration.
+   The negative gaps in the Carina table mean "no detection", not measured underdensity.
+2. **Λ is a contrast against the local background.** A sample that is one structure
+   with nothing around it has, correctly, no contrast. Feed it the region, not the cluster.
+3. **`k_star` is not a physical scale.** It is the scale of maximum *detectability*,
+   which grows with richness. The interpretable quantity is `r_star` compared *at fixed k*.
+4. **`los_alignment` has no universal baseline.** A uniform box at 400 pc gives 0.47 but a
+   uniform shell around the Sun gives 0.27, because volume grows as r². Always compare
+   against `los_alignment_control`.
+5. **The Carina NW/SE boxes are reconstructed**, not published. See
+   `lodestar.carina` — the error is in the conservative direction.
+
+## Layout
+
+```
+src/lodestar/
+  lodestar.py     the statistic
+  indicate.py     vectorised re-implementation of INDICATE, verified against the
+                  published Appendix A calibration and against Table 2 of the Carina paper
+  regions.py      the three regions: selection, configuration, measured DR3 precision
+  dr4.py          DR4 forecast -- detection vs shape-fidelity ratios
+  carina.py       the Fig. 5 NW/SE box reconstruction (single source of truth)
+  paths.py        data locations (override with $LODESTAR_DATA)
+
+scripts/
+  dr4_readiness.py           DR4 forecast + per-region plan
+  run_carina.py              Buckner+2019 conclusions tested one by one
+  run_scocen.py, run_orion.py   the 3D applications
+  nwse_boxes.py              NW/SE box margin sensitivity
+  fit_boundary.py            the superseded straight-line reconstruction
+  is_3d_worth_it.py          the measured 2D/3D crossover
+  validate.py, power.py, benchmark.py, config_compare.py
+  scocen_followup.py         substructure inside the SigMA groups
+  05_reproduce_table2.py, 06_solve_area.py, 07_table2_final.py   the reproduction
+  08_ipos_iv.py              position vs velocity space (needs the Gaia crossmatch)
+  fetch/                     catalogue retrieval (TAP)
+
+data/       small catalogues, committed; the large ones are fetched
+paper/      the A&A manuscript
+```
+
+### Data
+
+`data/` ships the Carina catalogues, so `scripts/run_carina.py` works from a fresh
+clone. The Sco-Cen and Orion catalogues are several MB and are **not** committed —
+regenerate them with `scripts/fetch/10_fetch_regions.py` and
+`scripts/fetch/11_orion_dr3.py` before running `run_scocen.py` / `run_orion.py`.
+
+Run scripts with the package importable:
+
+```bash
+pip install -e .        # then scripts work from anywhere
+# or
+PYTHONPATH=src python scripts/run_carina.py
+```
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
