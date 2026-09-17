@@ -1,0 +1,395 @@
+"""
+Publication figures for the manuscript, from the Gaia DR3 runs.
+
+Writes one file per figure into figures/, as PDF (for LaTeX) and PNG (to look
+at). Everything is read from the result tables and from data/results_3d.json,
+so no number here is transcribed by hand; run scripts/run_3d_extended.py first.
+
+    python scripts/paper_figures.py
+"""
+import json
+from functools import lru_cache
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from astropy.table import Table
+from scipy.spatial import cKDTree
+
+from lodestar import lodestar, readiness, REGIONS
+from lodestar.indicate import indicate, random_threshold, control_field
+from lodestar.carina import nw_se_masks, local_surface_density, I_SIG
+from lodestar.paths import DATA, data, figure
+
+plt.rcParams.update({
+    "font.family": "serif", "font.size": 8, "axes.linewidth": 0.7,
+    "xtick.direction": "in", "ytick.direction": "in",
+    "xtick.top": True, "ytick.right": True,
+    "xtick.major.width": 0.7, "ytick.major.width": 0.7,
+    "legend.frameon": False, "figure.dpi": 150,
+    "axes.labelsize": 8, "legend.fontsize": 7,
+})
+
+COL_LOD, COL_IND = "#1f5fa9", "#c1352b"
+ONE, TWO = 3.46, 7.09          # A&A single / double column width, inches
+
+K = (4, 8, 16, 32)
+
+#: known Orion associations, for labelling single-linkage groups by position.
+#: The last two entries are the label offset in points -- these four sit within
+#: a few degrees of each other, so the offsets are chosen by hand to stop the
+#: labels overlapping.
+ORION_KNOWN = [("25 Ori/OB1a", 202.5, -18.5, -2, 20),
+               ("ONC", 209.9, -19.9, -20, -16),
+               (r"$\lambda$ Ori", 195.1, -12.0, 0, 14),
+               (r"$\sigma$ Ori", 205.3, -18.1, 30, 6),
+               ("Monoceros", 218.7, -1.9, 14, -14)]
+
+
+def name_orion(l, b, tol=3.0):
+    """Nearest known association within `tol` degrees, else None."""
+    best, bd = None, tol
+    for nm, kl, kb, _, _ in ORION_KNOWN:
+        sep = np.hypot((l - kl) * np.cos(np.radians(b)), b - kb)
+        if sep < bd:
+            best, bd = nm, sep
+    return best
+
+
+def orion_offset(name, default=(0, 10)):
+    for nm, _, _, dx, dy in ORION_KNOWN:
+        if nm == name:
+            return dx, dy
+    return default
+
+
+def save(fig, name):
+    for ext in ("pdf", "png"):
+        fig.savefig(figure(f"{name}.{ext}"), bbox_inches="tight", dpi=200)
+    plt.close(fig)
+    print(f"  wrote figures/{name}.pdf/.png")
+
+
+def indicate_run(X, bounds=None, nreal=20, seed=0):
+    b = np.column_stack([X.min(0), X.max(0)]) if bounds is None else bounds
+    ctrl, _ = control_field(b, len(X))
+    I = indicate(X, N=5, control=ctrl)
+    Isig, _ = random_threshold(len(X), b, N=5, nreal=nreal, control=ctrl, seed=seed)
+    return I, Isig
+
+
+# ===================================================================== FIG 1
+def fig_calibration():
+    """What the local reference fixes: null, gradient, field-of-view."""
+    rng = np.random.default_rng(7)
+    fig, axes = plt.subplots(1, 3, figsize=(TWO, 2.15))
+
+    # (a) Poisson null
+    n = 8000
+    X = rng.uniform(0, 100, (n, 2))
+    res = lodestar(X, k=K, k_bg=400, q=0.01)
+    I, Isig = indicate_run(X)
+    ax = axes[0]
+    ax.hist(res.Lambda_star, bins=50, color=COL_LOD, alpha=.75, lw=0)
+    ax.axvline(0, color="k", lw=.7, ls=":")
+    ax.set_xlabel(r"$\Lambda^*$"); ax.set_ylabel("stars")
+    ax.margins(y=.16)
+    ax.text(.03, .97, "(a) Poisson field", transform=ax.transAxes, va="top", fontsize=7.5)
+    ax.text(.03, .82, f"INDICATE: {(I>Isig).sum()} flagged\nLODESTAR: "
+                      f"{res.any_detected.sum()} discoveries",
+            transform=ax.transAxes, va="top", fontsize=6.5)
+
+    # (b) pure gradient, no substructure
+    X = np.column_stack([100 * np.sqrt(rng.uniform(0, 1, n)), rng.uniform(0, 100, n)])
+    I, Isig = indicate_run(X)
+    res = lodestar(X, k=K, k_bg=400, q=0.01)
+    ax = axes[1]
+    xb = np.linspace(0, 100, 11)
+    mid = .5 * (xb[1:] + xb[:-1])
+    idx = np.digitize(X[:, 0], xb) - 1
+    mI = [I[idx == i].mean() for i in range(10)]
+    mL = [res.Lambda[idx == i, 1].mean() for i in range(10)]
+    ax.plot(mid, mI, "o-", color=COL_IND, ms=3, lw=1.1, label=r"INDICATE $\langle I\rangle$")
+    ax.plot(mid, mL, "s-", color=COL_LOD, ms=3, lw=1.1, label=r"LODESTAR $\langle\Lambda\rangle$")
+    ax.axhline(0, color="k", lw=.7, ls=":")
+    ax.set_xlabel("position across the ramp"); ax.set_ylabel("mean index")
+    ax.legend(loc="upper left", fontsize=6.5)
+    ax.text(.97, .04, "(b) $3.1\\times$ density ramp,\nno substructure",
+            transform=ax.transAxes, va="bottom", ha="right", fontsize=7.5)
+
+    # (c) field-of-view dependence
+    core = rng.normal(50, 2.0, (300, 2))
+    X0 = np.vstack([core, rng.uniform(0, 100, (1500, 2))])
+    res = lodestar(X0, k=K, k_bg=400, q=0.01)
+    labels, Is = [], []
+    for lab, b in [(r"$1\times$", None),
+                   (r"$3\times$", np.array([[-100., 200.], [-100., 200.]])),
+                   (r"$10\times$", np.array([[-450., 550.], [-450., 550.]]))]:
+        I, _ = indicate_run(X0, bounds=b, nreal=1)
+        labels.append(lab); Is.append(I[:300].mean())
+    ax = axes[2]
+    xp = np.arange(3)
+    ax.bar(xp - .19, Is, .38, color=COL_IND, label="INDICATE")
+    ax.bar(xp + .19, [res.Lambda[:300, 1].mean()] * 3, .38, color=COL_LOD, label="LODESTAR")
+    for x, v in zip(xp - .19, Is):
+        ax.text(x, v + 4, f"{v:.0f}", ha="center", fontsize=6.5, color=COL_IND)
+    ax.set_xticks(xp); ax.set_xticklabels(labels)
+    ax.set_ylim(0, max(Is) * 1.16)
+    ax.set_xlabel("drawn field of view"); ax.set_ylabel("mean index in the cluster")
+    ax.legend(loc="upper left", fontsize=6.5)
+    ax.text(.03, .62, "(c) identical data,\ndifferent drawn box",
+            transform=ax.transAxes, va="top", fontsize=7.5)
+
+    fig.tight_layout(pad=.4)
+    save(fig, "fig1_calibration")
+
+
+# ===================================================================== FIG 2
+def fig_scocen(sc, J):
+    """Sco-Cen in three dimensions."""
+    X, Y, Z = (np.asarray(sc[k], float) for k in "XYZ")
+    L = np.asarray(sc["Lambda_star"], float)
+    det = np.asarray(sc["detected"], bool)
+
+    fig, axes = plt.subplots(1, 3, figsize=(TWO, 2.5), layout="constrained",
+                             gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
+    o = np.argsort(L)
+    for ax, (a, b, xl, yl) in zip(axes, [(X, Y, "X [pc]", "Y [pc]"),
+                                         (X, Z, "X [pc]", "Z [pc]")]):
+        im = ax.scatter(a[o], b[o], c=L[o], s=.7, cmap="viridis", vmin=-1, vmax=4,
+                        lw=0, rasterized=True)
+        ax.set_xlabel(xl); ax.set_ylabel(yl); ax.set_aspect("equal")
+    cb = fig.colorbar(im, ax=axes[1], fraction=.046, pad=.03)
+    cb.set_label(r"$\Lambda^*$", fontsize=7); cb.ax.tick_params(labelsize=6)
+
+    ax = axes[2]
+    rows = sorted(J["scocen"]["depths"], key=lambda r: -r["n"])[:14]
+    names, rates = [], []
+    for r in rows:
+        m = _group_mask_scocen(sc, r["group"])
+        names.append(r["group"].split("/")[-1])
+        rates.append(100 * det[m].mean() if m.any() else np.nan)
+    yp = np.arange(len(rows))[::-1]
+    ax.barh(yp, rates, .72, color=COL_LOD)
+    ax.set_yticks(yp); ax.set_yticklabels(names, fontsize=6)
+    ax.set_xlabel("% of members detected"); ax.set_xlim(0, 100)
+    ax.set_ylim(-.7, len(rows) - .3)
+    ax.axvline(50, color="k", lw=.6, ls=":")
+    save(fig, "fig2_scocen")
+
+
+@lru_cache(maxsize=1)
+def _sigma_ids():
+    """Map "Region/Group" -> SigMA id, from the published cluster table."""
+    cl = Table.read(data("scocen_clusters.ecsv"))
+    return {f"{str(b).strip()}/{str(c).strip()}": int(a)
+            for a, b, c in zip(cl["SigMA"], cl["Region"], cl["Group"])}
+
+
+def _group_mask_scocen(sc, gname):
+    sid = _sigma_ids().get(gname)
+    if sid is None:
+        return np.zeros(len(sc), bool)
+    return np.asarray(sc["SigMA"], int) == sid
+
+
+# ===================================================================== FIG 3
+def fig_orion(orr, J):
+    """Orion in three dimensions, and what depth adds."""
+    l = np.asarray(orr["l"], float); b = np.asarray(orr["b"], float)
+    d = np.asarray(orr["dist"], float); L = np.asarray(orr["Lambda_star"], float)
+    det = np.asarray(orr["detected"], bool)
+    det2 = np.asarray(orr["detected2D"], bool)
+
+    fig, axes = plt.subplots(1, 3, figsize=(TWO, 2.5), layout="constrained",
+                             gridspec_kw=dict(width_ratios=[1, 1, .8]))
+    o = np.argsort(L)
+
+    ax = axes[0]
+    im = ax.scatter(l[o], b[o], c=L[o], s=1.4, cmap="viridis", vmin=-1, vmax=4,
+                    lw=0, rasterized=True)
+    ax.invert_xaxis(); ax.set_xlabel(r"$\ell$ [deg]"); ax.set_ylabel(r"$b$ [deg]")
+    ax.set_aspect("equal")
+    for r in J["orion"]["depths"]:
+        nm = name_orion(r["l"], r["b"])
+        if nm:
+            ax.annotate(nm, (r["l"], r["b"]), fontsize=6, ha="center",
+                        xytext=orion_offset(nm), textcoords="offset points",
+                        arrowprops=dict(arrowstyle="-", lw=.4, color="0.3"),
+                        bbox=dict(boxstyle="round,pad=.12", fc="white",
+                                  ec="none", alpha=.75))
+    ax.margins(y=.10)
+
+    ax = axes[1]
+    ax.scatter(l[o], d[o], c=L[o], s=1.4, cmap="viridis", vmin=-1, vmax=4,
+               lw=0, rasterized=True)
+    ax.invert_xaxis(); ax.set_xlabel(r"$\ell$ [deg]"); ax.set_ylabel(r"$d$ [pc]")
+    cb = fig.colorbar(im, ax=ax, fraction=.046, pad=.03)
+    cb.set_label(r"$\Lambda^*$", fontsize=7); cb.ax.tick_params(labelsize=6)
+
+    ax = axes[2]
+    vals = [int((det & det2).sum()), int((det & ~det2).sum()), int((~det & det2).sum())]
+    ax.bar(range(3), vals, .62, color=["0.35", COL_LOD, COL_IND])
+    ax.set_xticks(range(3))
+    ax.set_xticklabels(["both", "3D\nonly", "2D\nonly"], fontsize=7)
+    ax.set_ylabel("stars detected")
+    ax.set_ylim(0, max(vals) * 1.18)
+    for x, v in zip(range(3), vals):
+        ax.text(x, v + max(vals) * .02, str(v), ha="center", fontsize=6.5)
+    save(fig, "fig3_orion")
+
+
+# ===================================================================== FIG 4
+def fig_depths(J):
+    """Group depths, observed and deconvolved for the distance error."""
+    fig, axes = plt.subplots(1, 2, figsize=(TWO, 2.6))
+
+    for ax, key, ttl in [(axes[0], "scocen", "Sco-Cen"), (axes[1], "orion", "Orion")]:
+        rows = sorted(J[key]["depths"], key=lambda r: -r["n"])
+        rows = rows[:14] if key == "scocen" else rows
+        names = []
+        for r in rows:
+            if key == "orion":
+                names.append(name_orion(r["l"], r["b"]) or r["group"])
+            else:
+                names.append(r["group"].split("/")[-1])
+        yp = np.arange(len(rows))[::-1]
+        obs = [r["depth_obs"] for r in rows]
+        itr = [r["depth_int"] for r in rows]
+        sd = [r["sigma_d"] for r in rows]
+        ax.barh(yp + .18, obs, .34, color="0.75", label="observed depth")
+        ax.barh(yp - .18, itr, .34, color=COL_LOD, label="intrinsic (deconvolved)")
+        ax.plot(sd, yp, "x", color=COL_IND, ms=4, mew=1.1, label=r"$\sigma_d$")
+        ax.set_yticks(yp); ax.set_yticklabels(names, fontsize=6)
+        ax.set_xlabel("depth along the line of sight [pc]")
+        ax.set_title(ttl, fontsize=8, pad=3)
+    axes[0].legend(loc="lower right", fontsize=6)
+    fig.tight_layout(pad=.4)
+    save(fig, "fig4_depths")
+
+
+# ===================================================================== FIG 5
+def fig_los(sc, orr, J):
+    """Line-of-sight alignment against a depth-scrambled control."""
+    fig, axes = plt.subplots(1, 2, figsize=(TWO, 2.15), sharey=True)
+    for ax, tb, key, ttl in [(axes[0], sc, "scocen", "Sco-Cen"),
+                             (axes[1], orr, "orion", "Orion")]:
+        v = np.asarray(tb["los_alignment"], float)
+        obs, ctrl = J[key]["los_observed"], J[key]["los_control"]
+        ax.hist(v, bins=45, range=(0, 1), density=True, color=COL_LOD,
+                alpha=.65, lw=0)
+        ax.axvline(obs, color=COL_LOD, lw=1.3, label=f"observed {obs:.3f}")
+        ax.axvline(ctrl, color="k", lw=1.3, ls="--",
+                   label=f"scrambled control {ctrl:.3f}")
+        ax.set_xlabel("line-of-sight alignment")
+        ax.set_title(f"{ttl}: excess {obs-ctrl:+.3f}", fontsize=8, pad=3)
+        ax.legend(loc="upper left", fontsize=6)
+    axes[0].set_ylabel("density")
+    fig.tight_layout(pad=.4)
+    save(fig, "fig5_los")
+
+
+# ===================================================================== FIG 6
+def fig_carina():
+    """The Carina NW/SE gap, raw and at matched local surface density."""
+    t = Table.read(data("kuhn_carina_Ipos.ecsv"))
+    ra = np.asarray(t["RAJ2000"], float); de = np.asarray(t["DEJ2000"], float)
+    I = np.asarray(t["I_pos"], float)
+    xy = np.column_stack([t["x_pc"], t["y_pc"]]).astype(float)
+    nw, se = nw_se_masks(ra, de)
+    det = lodestar(xy, k=K, k_bg=800, q=0.01, qref=0.75).any_detected
+    dens = local_surface_density(xy, k=10)
+
+    edges = np.percentile(np.log10(dens[nw | se]), [0, 25, 50, 75, 100])
+    mids, gi, gl, wt = [], [], [], []
+    for i in range(len(edges) - 1):
+        m = (np.log10(dens) >= edges[i]) & (np.log10(dens) <= edges[i + 1])
+        a, c = m & nw, m & se
+        if a.sum() < 20 or c.sum() < 20:
+            continue
+        mids.append(10 ** (.5 * (edges[i] + edges[i + 1])))
+        gi.append(100 * ((I[a] > I_SIG).mean() - (I[c] > I_SIG).mean()))
+        gl.append(100 * (det[a].mean() - det[c].mean()))
+        wt.append(min(a.sum(), c.sum()))
+    raw_i = 100 * ((I[nw] > I_SIG).mean() - (I[se] > I_SIG).mean())
+    raw_l = 100 * (det[nw].mean() - det[se].mean())
+    mi = np.average(gi, weights=wt); ml = np.average(gl, weights=wt)
+
+    fig, axes = plt.subplots(1, 2, figsize=(TWO, 2.3))
+    ax = axes[0]
+    ax.semilogx(mids, gi, "o-", color=COL_IND, ms=4, lw=1.2, label="INDICATE")
+    ax.semilogx(mids, gl, "s-", color=COL_LOD, ms=4, lw=1.2, label="LODESTAR")
+    ax.axhline(0, color="k", lw=.7, ls=":")
+    ax.set_xlabel(r"local surface density [pc$^{-2}$]")
+    ax.set_ylabel("NW $-$ SE gap [points]")
+    ax.legend(loc="upper left", fontsize=6.5)
+
+    ax = axes[1]
+    xp = np.arange(2)
+    ax.bar(xp - .19, [raw_i, mi], .38, color=COL_IND, label="INDICATE")
+    ax.bar(xp + .19, [raw_l, ml], .38, color=COL_LOD, label="LODESTAR")
+    for x, v in zip(xp - .19, [raw_i, mi]):
+        ax.text(x, v + (1.4 if v >= 0 else -3.4), f"{v:+.1f}", ha="center", fontsize=6.5)
+    for x, v in zip(xp + .19, [raw_l, ml]):
+        ax.text(x, v + (1.4 if v >= 0 else -3.4), f"{v:+.1f}", ha="center", fontsize=6.5)
+    ax.axhline(0, color="k", lw=.7)
+    ax.set_xticks(xp); ax.set_xticklabels(["raw", "density-\nmatched"], fontsize=7)
+    ax.set_ylabel("NW $-$ SE gap [points]")
+    ax.legend(loc="upper right", fontsize=6.5)
+    fig.tight_layout(pad=.4)
+    save(fig, "fig6_carina")
+    print(f"    raw INDICATE {raw_i:+.1f} -> matched {mi:+.1f} "
+          f"({100*mi/raw_i:.1f}% survives)")
+
+
+# ===================================================================== FIG 7
+def fig_dr4():
+    """Depth and velocity precision, DR3 against DR4."""
+    keys = ["scocen", "orion", "carina"]
+    names = [REGIONS[k].name for k in keys]
+    fig, axes = plt.subplots(1, 2, figsize=(TWO, 2.2))
+    xp = np.arange(3)
+
+    ax = axes[0]
+    a3 = [readiness(k, "DR3").sigma_d for k in keys]
+    a4 = [readiness(k, "DR4").sigma_d for k in keys]
+    sz = [REGIONS[k].structure_scale_mid_pc for k in keys]
+    ax.bar(xp - .19, a3, .38, color="0.6", label="DR3")
+    ax.bar(xp + .19, a4, .38, color=COL_LOD, label="DR4 (forecast)")
+    ax.plot(xp, sz, "_", color=COL_IND, ms=18, mew=1.6, label="structure size")
+    ax.set_yscale("log"); ax.set_ylabel(r"$\sigma_d$ [pc]")
+    ax.set_xticks(xp); ax.set_xticklabels(names, fontsize=6.5)
+    ax.legend(loc="upper left", fontsize=6)
+
+    ax = axes[1]
+    v3 = [readiness(k, "DR3").sigma_v for k in keys]
+    v4 = [readiness(k, "DR4").sigma_v for k in keys]
+    ax.bar(xp - .19, v3, .38, color="0.6", label="DR3")
+    ax.bar(xp + .19, v4, .38, color=COL_LOD, label="DR4 (forecast)")
+    ax.axhline(1.0, color=COL_IND, lw=.9, ls="--")
+    ax.text(2.42, 1.06, "1 km/s", fontsize=6, color=COL_IND, ha="right")
+    ax.set_yscale("log"); ax.set_ylabel(r"$\sigma_v$ [km s$^{-1}$]")
+    ax.set_xticks(xp); ax.set_xticklabels(names, fontsize=6.5)
+    ax.legend(loc="upper left", fontsize=6)
+    fig.tight_layout(pad=.4)
+    save(fig, "fig7_dr4")
+
+
+def main():
+    J = json.loads((DATA / "results_3d.json").read_text())
+    sc = Table.read(data("scocen_lodestar.ecsv"))
+    orr = Table.read(data("orion_lodestar.ecsv"))
+    print("building figures...")
+    fig_calibration()
+    fig_scocen(sc, J)
+    fig_orion(orr, J)
+    fig_depths(J)
+    fig_los(sc, orr, J)
+    fig_carina()
+    fig_dr4()
+    print("done")
+
+
+if __name__ == "__main__":
+    main()

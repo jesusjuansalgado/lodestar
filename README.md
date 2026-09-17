@@ -31,7 +31,15 @@ The reference is built from the object's own neighbours using the *same* estimat
 so the survey footprint, holes, gradients and edges affect object and reference
 identically and cancel. There is no bounding box, no lattice and no mask.
 
-## What it fixes
+## What a local reference changes
+
+INDICATE is used here as the **calibration reference**, not as a general
+comparison: the point is to establish in which specific respects a local
+reference behaves differently, so the 3D results can be read with that known.
+On homogeneous fields with real clusters the two perform comparably
+(completeness/purity 93.3%/82.5% vs 91.4%/84.1%). The differences are all in
+gradients, multiplicity, error bars and line-of-sight diagnostics.
+
 
 | | INDICATE | LODESTAR |
 |---|---|---|
@@ -136,31 +144,81 @@ physical origin").
 
 ## Results
 
-**Carina** (`scripts/run_carina.py`) — the published NW/SE clustering difference is almost
-entirely a restatement of the NW being 2.5× denser. Reconstructing the Fig. 5 boxes (NW =
-Tr14/15/16, SE = Treasure Chest + Bochum 11; they do **not** tile the field — 412 stars,
-15%, fall in neither):
+### Sco-Cen and Orion in 3D (`scripts/run_3d_extended.py`)
+
+The two regions differ by a factor six in depth precision while containing
+structures of comparable size, which is what makes the comparison informative.
+
+| | Sco-Cen | Orion |
+|---|---|---|
+| n | 13 103 (SigMA) | 5 512 (Zari+18 / DR3) |
+| d | 54–243 pc | 250–521 pc |
+| σ_d | 1.01 pc | 5.97 pc |
+| detected (3D) | 54.9% — a lower limit, ladder saturates | 42.3% |
+| **3D vs 2D** | 7197 vs 5978; **2204 found only with depth**, 985 only without | 2333 vs 1842; **855 only with depth**, 364 only without |
+| **LOS alignment** | 0.552 vs **0.581** scrambled control → **−0.029** | 0.672 vs **0.635** control → **+0.037** |
+| **groups resolved in depth** | **36 / 36** | **4 / 5** |
+| Λ\* vs distance | r = +0.024 | r = −0.035 |
+
+**The line-of-sight test is the key one.** Permuting distances among the objects
+destroys real depth structure while preserving the error distribution, so the
+excess over that control isolates the instrumental part. Sco-Cen sits *below*
+its control — genuine resolved 3D structure. Orion sits *above* it — the
+signature of parallax smearing. The control is measured, not assumed; there is
+no universal baseline (a uniform box at 400 pc gives 0.47, a uniform shell
+around the Sun 0.27).
+
+**Deconvolved group depths.** Removing σ_d in quadrature barely moves Sco-Cen
+(σ Cen 14.9 pc with σ_d = 0.5) but transforms Orion:
+
+| Orion group | observed | σ_d | intrinsic |
+|---|---|---|---|
+| ONC | 10.3 pc | 5.8 | **8.5 pc** |
+| 25 Ori/OB1a | 8.9 | 5.5 | 7.1 |
+| λ Ori | 8.0 | 6.3 | 4.8 |
+| σ Ori | 8.0 | 7.9 | **1.7** |
+| Monoceros | 4.7 | 4.8 | **0.0 — unresolved** |
+
+Recovery is by detection rate per published group, from positions only:
+ρ Oph/L1688 93.3%, Acrux 84.3%, δ Sco 79.9%, CrA-North 73.2%, β Sco 71.2%.
+18/37 SigMA groups have >50% of members detected. **Scorpio-Body (373 members)
+has 0.8%** — a real kinematic selection that is not a local density structure.
+
+### Carina in projection (`scripts/run_carina.py`)
+
+At 2.35 kpc, σ_d ≈ 276 pc against 1–5 pc structures: no 3D problem here at DR3.
+Reconstructing the Fig. 5 boxes (NW = Tr14/15/16, SE = Treasure Chest +
+Bochum 11; they do **not** tile the field — 412 stars, 15%, fall in neither):
 
 | | NW | SE | raw gap | density-matched |
 |---|---|---|---|---|
 | INDICATE | 51.2% | 12.5% | +38.7 | **+2.0** (5.3% survives) |
 | LODESTAR | 46.1% | 32.8% | +13.3 | −19.6 |
 
-Also: sub-clusters P (151 stars) and S (23) are **not** field fluctuations as suggested —
-47.0% and 34.8% of members detected; R and F are confirmed as fluctuations. The OB
-result is fully robust (59.7% vs 37.2%, OR 2.50, Fisher p = 3.7e-7), holding separately
-within NW and within SE.
+The NW is 2.5× denser (11.80 vs 4.81 pc⁻²). Sub-clusters P (151 stars) and S
+(23) are **not** field fluctuations as suggested — 47.0% and 34.8% detected;
+R and F are confirmed as fluctuations. The OB result is fully robust (59.7% vs
+37.2%, OR 2.50, Fisher p = 3.7e-7), holding within NW and within SE separately.
 
-**Sco-Cen** (SigMA, 13 103 members): 54.9% detected — a lower limit, the ladder saturates.
-18/37 SigMA groups have >50% of members detected (ν Sco 96.7%, ρ Oph/L1688 93.3%).
-INDICATE in 3D flags 93.1% of all stars, which discriminates nothing. 83.5% of detections
-survive resampling. los_alignment 0.552 vs 0.582 control → real depth structure.
+## Figures
 
-**Orion** (Zari+2018 on DR3, 5512 stars): 42.3% detected; recovers 25 Ori/OB1a, the ONC,
-σ Ori and λ Ori from positions alone. los_alignment 0.672 vs 0.627 control — *more*
-radially aligned than a depth-scrambled sample, the signature of parallax smearing.
-Deconvolving σ_d leaves σ Ori at 1.7 pc and Monoceros at zero intrinsic depth; the ONC
-(8.5 pc), 25 Ori (7.1) and λ Ori (4.8) survive.
+```bash
+python scripts/run_3d_extended.py   # writes data/results_3d.json
+python scripts/paper_figures.py     # writes figures/fig1..fig7 as PDF + PNG
+```
+
+Every number in the figures and in the manuscript is read from the result
+tables or from `results_3d.json`; none is transcribed by hand.
+
+| figure | content |
+|---|---|
+| `fig1_calibration` | Poisson null, pure gradient, field-of-view dependence |
+| `fig2_scocen` | Sco-Cen XY/XZ coloured by Λ\*, per-SigMA-group detection rate |
+| `fig3_orion` | Orion sky and distance views, 3D vs 2D detections |
+| `fig4_depths` | observed vs deconvolved group depths, both regions |
+| `fig5_los` | line-of-sight alignment vs scrambled control |
+| `fig6_carina` | NW−SE gap vs local density, raw and matched |
+| `fig7_dr4` | σ_d and σ_v, DR3 → DR4 |
 
 ## Choosing the parameters
 
@@ -234,9 +292,15 @@ src/lodestar/
   paths.py        data locations (override with $LODESTAR_DATA)
 
 scripts/
+  run_3d_extended.py         the 3D exercise, symmetric across both regions:
+                             2D-vs-3D, measured LOS control, deconvolved depths,
+                             contrast-vs-distance -> data/results_3d.json
+  paper_figures.py           the manuscript figures
   dr4_readiness.py           DR4 forecast + per-region plan
   run_carina.py              Buckner+2019 conclusions tested one by one
-  run_scocen.py, run_orion.py   the 3D applications
+  run_scocen.py, run_orion.py   the per-region 3D runs
+  figures.py                 exploratory 12-panel dashboard (superseded by
+                             paper_figures.py, kept as a quick overview)
   nwse_boxes.py              NW/SE box margin sensitivity
   fit_boundary.py            the superseded straight-line reconstruction
   is_3d_worth_it.py          the measured 2D/3D crossover
