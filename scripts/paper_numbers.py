@@ -15,6 +15,7 @@ Sources, all under data/:
   results_why3d.json      why_indicate_wins.py  (3D benchmark diagnosis)
   results_kbg.json        kbg_dial.py           (k_bg as a local/global dial)
   results_kbg_real.json   kbg_sensitivity.py    (real regions against k_bg)
+  results_bench_indicate.json  bench_vs_indicate.py  (speed and memory)
 
 The two independent routes to the same quantities are cross-checked, so the
 paper cannot quote a number the pipeline no longer produces.
@@ -62,6 +63,7 @@ def main():
     W3 = load("results_why3d.json")
     Kd = load("results_kbg.json")
     KR = load("results_kbg_real.json")
+    BI = load("results_bench_indicate.json")
     m = {}
 
     # ---------------------------------------------------------- cross-checks
@@ -314,6 +316,22 @@ def main():
     sig = [v["groups"][r"$\sigma$ Ori"]["intrinsic"] for v in stable.values()]
     m["OriSigmaMin"] = f1(min(sig)); m["OriSigmaMax"] = f1(max(sig))
 
+    # ---------------------------------------------------------- implementation and cost
+    bv, bo, plat = BI["vectorised"], BI["carina_original"], BI["platform"]
+    big = max(bv.values(), key=lambda d: d["n"])
+    two = lambda x: f"{x:.2f}"
+    m["PerfCPU"] = plat["cpu"]; m["PerfCores"] = i0(plat["cores"])
+    m["PerfLodCarina"] = two(bv["Carina"]["lodestar_s"]); m["PerfLodSco"] = two(bv["Sco-Cen"]["lodestar_s"])
+    m["PerfLodBig"] = f1(big["lodestar_s"]); m["PerfBigN"] = f"{big['n']:,}".replace(",", "\\,")
+    m["PerfLodMemMax"] = two(max(d["lodestar_gb"] for d in bv.values()))
+    m["PerfIndSco"] = f1(bv["Sco-Cen"]["indicate_s"]); m["PerfIndBig"] = i0(big["indicate_s"])
+    m["PerfIndIdxSco"] = two(bv["Sco-Cen"]["indicate_index_only_s"])
+    speed = [d["indicate_s"] / d["lodestar_s"] for d in bv.values()]
+    m["PerfSpeedMin"] = i0(min(speed)); m["PerfSpeedMax"] = i0(max(speed))
+    m["PerfOrigRun"] = i0(bo["one_index_s"]); m["PerfOrigTotalMin"] = i0(bo["total_with_threshold_s"] / 60)
+    m["PerfResampSco"] = i0(BI["scocen_resampling_30_s"])
+    mems = sorted(((d["n"], d["lodestar_gb"]) for d in bv.values() if d["n"] >= 50000))
+
     # ---------------------------------------------------------- claims the prose makes
     # If a re-run (DR4, a method change) breaks one of these, the text around
     # the macro has to be rewritten, not just re-typeset.
@@ -366,6 +384,13 @@ def main():
         "Orion: Monoceros has no measurable depth at every k_bg":
             all(v["groups"].get("Monoceros", {}).get("intrinsic", 0.0) == 0.0 for v in ko.values()),
         "Orion: the used k_bg is inside the stable range": used["orion"] in stable,
+        "LODESTAR is faster than INDICATE with its threshold on every sample": min(speed) > 1,
+        "LODESTAR's memory does not grow with n (200k within 25% of 50k)":
+            mems[-1][1] < 1.25 * mems[0][1],
+        "INDICATE's index alone is cheaper than LODESTAR": all(
+            d["indicate_index_only_s"] < d["lodestar_s"] for d in bv.values()),
+        "the original INDICATE code agrees exactly with the vectorised one":
+            bo["identical_to_vectorised"] == 1.0,
         "Sco-Cen: L1688 > sigma Cen > Scorpio-Body at every k_bg":
             all(v["named"]["US/rho Oph/L1688"] > v["named"]["LCC/sigma Cen"] > v["named"]["US/Scorpio-Body"]
                 for v in ksc.values()),

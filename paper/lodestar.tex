@@ -199,6 +199,7 @@ method on a matched Poisson field, behaves like the Bonferroni rule on every
 test here and is provided as an alternative.
 
 \subsection{Astrometric resampling}
+\label{sec:resampling}
 
 Distances derived from parallaxes carry errors comparable to the structures of
 interest at all but the nearest distances. We draw from the astrometric error
@@ -257,6 +258,31 @@ smooth background favours a larger value and one that varies on the scale of
 the structures a smaller one (Sect.~\ref{sec:compare}). We use 4000 for Sco-Cen
 (richest group 1805), 2500 for Orion and 800 for Carina;
 Appendix~\ref{app:kbg} shows how the results depend on that choice.
+
+\subsection{Implementation and cost}
+\label{sec:cost}
+
+The cost is set by two steps, both in compiled code: finding each object's
+$k_{\rm bg}$ nearest neighbours in a KD-tree, and taking the $q_{\rm ref}$
+quantile of their $k$-NN radii --- $O(n\,k_{\rm bg})$ in all. Processing the
+objects in chunks on a thread pool keeps the memory independent of $n$, and
+the result is identical for any chunk size or number of threads. On an
+\PerfCPU{} with \PerfCores{} cores a run takes \PerfLodCarina~s for Carina,
+\PerfLodSco~s for Sco-Cen and \PerfLodBig~s for \PerfBigN{} stars in three
+dimensions, in under \PerfLodMemMax~GB; the 30-draw astrometric resampling of
+Sect.~\ref{sec:resampling} takes \PerfResampSco~s for Sco-Cen.
+
+The significance comes from the Gamma null in the same call, whereas
+\indicate\ calibrates its threshold on random fields --- 100 realisations in
+\citet{buckner2019}. With that threshold a vectorised implementation of
+\indicate\ is \PerfSpeedMin--\PerfSpeedMax{} times slower than \lodestar\ on
+the same samples (\PerfIndSco~s for Sco-Cen, \PerfIndBig~s for \PerfBigN{}
+stars); its index alone is cheaper (\PerfIndIdxSco~s for Sco-Cen) but carries
+no significance. The published \indicate\ code, which builds full distance
+matrices and sorts them in pure Python, takes \PerfOrigRun~s per index run on
+Carina and about \PerfOrigTotalMin~min with its threshold. Its index values
+agree exactly with those of the vectorised implementation used throughout
+this paper.
 
 %-------------------------------------------------------------------
 \section{Calibration}

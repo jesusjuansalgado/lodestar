@@ -60,5 +60,12 @@
       "lodestar_gb": 0.20170866
     }
   },
-  "scocen_resampling_30_s": 32.635784958009026
+  "scocen_resampling_30_s": 32.635784958009026,
+  "platform": {
+    "cpu": "Apple M3 Pro",
+    "cores": 11,
+    "python": "3.13.13",
+    "numpy": "2.4.6",
+    "scipy": "1.18.1"
+  }
 }

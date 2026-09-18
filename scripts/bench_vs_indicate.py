@@ -130,7 +130,21 @@ def compare(name, X, k_bg, control=None):
           f"LODESTAR {t_lod:7.2f} s {m_lod:5.2f} GB | ratio {t_lod/t_ind:5.2f}x", flush=True)
 
 
+def platform_info():
+    """Where the timings were measured -- they mean nothing without it."""
+    import os, platform, subprocess
+    import scipy
+    try:
+        cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"],
+                             capture_output=True, text=True).stdout.strip()
+    except Exception:
+        cpu = ""
+    return dict(cpu=cpu or platform.processor(), cores=os.cpu_count(),
+                python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__)
+
+
 if __name__ == "__main__":
+    OUT["platform"] = platform_info()
     xy, ctrl = carina_original()
     print("\n2. VECTORISED INDICATE (index + 100-realisation threshold) against LODESTAR", flush=True)
     compare("Carina", xy, 800, control=ctrl)
