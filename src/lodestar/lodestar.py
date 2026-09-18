@@ -50,7 +50,10 @@ edge bias is removed by calibration against a matched reference process (see
 """
 from __future__ import annotations
 
+import os
 import warnings
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.special import gammainc, gamma as _gamma_fn
@@ -144,6 +147,61 @@ def _local_reference(r_k, idx_bg, qref=0.75):
     return np.quantile(r_k[idx_bg], qref, axis=1)
 
 
+def _quantile_linear(a, q):
+    """np.quantile(a, q, axis=-1) with method 'linear', via one np.partition.
+
+    Reproduces numpy's own virtual index and _lerp formula, so the result is
+    bit-identical to np.quantile, without its generic overhead.
+    """
+    n = a.shape[-1]
+    vi = (n - 1) * q                         # numpy's 'linear' get_virtual_index, verbatim
+    lo = int(np.floor(vi))
+    t = vi - lo
+    hi = min(lo + 1, n - 1)
+    part = np.partition(a, [lo, hi], axis=-1)
+    x, y = part[..., lo], part[..., hi]
+    d = y - x
+    return y - d * (1 - t) if t >= 0.5 else x + d * t
+
+
+def _reference(tree, X, r_k, k_bg, qref, chunk=128, workers=None):
+    """The local reference for every object: what _local_reference computes,
+    in row chunks on a thread pool.
+
+    Memory is O(workers * chunk * k_bg) instead of O(n * k_bg), so the sample
+    size is no longer bounded by RAM; each scale is gathered into contiguous
+    rows and the quantile taken with one partition. scipy's query and numpy's
+    partition and fancy indexing release the GIL, so the chunks run in
+    parallel. Every row is computed independently from the same neighbours
+    with the same arithmetic, so the result does not depend on chunk or
+    workers and is bit-identical to the unchunked computation.
+
+    Returns (r_ref of shape (n, n_k), r_bg = distance to the k_bg-th neighbour).
+    """
+    n = len(X)
+    workers = os.cpu_count() if workers is None else max(1, int(workers))
+    r_kT = np.ascontiguousarray(r_k.T)       # (n_k, n)
+    r_ref = np.empty_like(r_k)
+    r_bg = np.empty(n)
+
+    def one(start):
+        end = min(start + chunk, n)
+        d, idx = tree.query(X[start:end], k=k_bg + 1, workers=1)
+        r_bg[start:end] = d[:, k_bg]
+        idx = idx[:, 1:]                     # drop the object itself
+        for i in range(r_kT.shape[0]):
+            r_ref[start:end, i] = _quantile_linear(r_kT[i][idx], qref)
+
+    starts = range(0, n, chunk)
+    if workers == 1:
+        for start in starts:
+            one(start)
+    else:
+        with ThreadPoolExecutor(workers) as ex:
+            list(ex.map(one, starts))
+    return r_ref, r_bg
+
+
 # --------------------------------------------------------------- the tool
 @dataclass
 class LodestarResult:
@@ -197,7 +255,7 @@ class LodestarResult:
 
 
 def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
-             combine="bonferroni") -> LodestarResult:
+             combine="bonferroni", *, workers=None, chunk=128) -> LodestarResult:
     """
     Run LODESTAR on positions X of shape (n, D).
 
@@ -209,6 +267,9 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
     combine  how the scales become one decision per object: "bonferroni"
            (default; controls the per-object FDR across the ladder) or "or"
            (the v0.1 rule, kept for comparison) -- see decide()
+    workers, chunk  threads and rows per chunk for the reference computation;
+           they change speed and memory, never the result (default: all cores,
+           128 rows)
     qref   quantile of the background neighbourhood used as the reference level.
            0.5 (the median) is the only value calibrated across the full ladder.
            0.75 resists a rich structure raising its own reference, but its tail
@@ -234,12 +295,7 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
     tree = cKDTree(X)
     # only the ladder columns are needed, not the whole (n, k_bg) distance block
     r_k = tree.query(X, k=[int(v) + 1 for v in ks], workers=-1)[0]      # (n, nk)
-    d_bg, idx_bg = tree.query(X, k=k_bg + 1, workers=-1)
-    r_bg_col = d_bg[:, k_bg].copy()
-    idx_bg = idx_bg[:, 1:].astype(np.int32)
-    del d_bg
-    r_ref = np.column_stack([_local_reference(r_k[:, i], idx_bg, qref)
-                             for i in range(len(ks))])
+    r_ref, r_bg_col = _reference(tree, X, r_k, k_bg, qref, chunk=chunk, workers=workers)
 
     # under a local Poisson null, lambda*V_D*r_k^D ~ Gamma(k,1); matching the
     # local MEDIAN of that quantity fixes the local intensity with no reference
@@ -271,7 +327,7 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
 # --------------------------------------------- astrometric error resampling
 def lodestar_resampled(sampler, n_draws=100, k=(4, 8, 16, 32), k_bg=400,
                        q=0.01, qref=0.75, seed=0, progress=False,
-                       combine="bonferroni"):
+                       combine="bonferroni", *, workers=None, chunk=128):
     """
     Propagate positional uncertainty.  `sampler(rng)` returns one (n, D)
     realisation of the positions drawn from their posterior.  In 3D with Gaia
@@ -285,7 +341,8 @@ def lodestar_resampled(sampler, n_draws=100, k=(4, 8, 16, 32), k_bg=400,
     rng = np.random.default_rng(seed)
     Lam, det = [], []
     for i in range(n_draws):
-        res = lodestar(sampler(rng), k=k, k_bg=k_bg, q=q, qref=qref, combine=combine)
+        res = lodestar(sampler(rng), k=k, k_bg=k_bg, q=q, qref=qref, combine=combine,
+                       workers=workers, chunk=chunk)
         Lam.append(res.Lambda_star)
         det.append(res.any_detected)
         if progress and (i + 1) % 10 == 0:

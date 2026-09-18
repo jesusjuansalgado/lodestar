@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lodestar"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local Density Excess Statistic with Astrometric Resampling"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,6 +23,7 @@ dependencies = ["numpy>=1.24", "scipy>=1.10", "astropy>=5.0"]
 plots = ["matplotlib>=3.6"]
 # scripts/compare_methods.py -- plus a clone of github.com/martaGG/S2D2 on S2D2_PATH
 compare = ["scikit-learn>=1.3", "pyyaml"]
+test = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

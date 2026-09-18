@@ -66,7 +66,9 @@ def orion_offset(name, default=(0, 10)):
 
 def save(fig, name):
     for ext in ("pdf", "png"):
-        fig.savefig(figure(f"{name}.{ext}"), bbox_inches="tight", dpi=200)
+        # no creation timestamp in the PDF, so re-running reproduces the file exactly
+        meta = {"CreationDate": None} if ext == "pdf" else None
+        fig.savefig(figure(f"{name}.{ext}"), bbox_inches="tight", dpi=200, metadata=meta)
     plt.close(fig)
     print(f"  wrote figures/{name}.pdf/.png")
 

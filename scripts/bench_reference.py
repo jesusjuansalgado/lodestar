@@ -89,7 +89,7 @@ def _quantile_linear(a, q):
     bit-identical, without np.quantile's generic overhead.
     """
     n = a.shape[-1]
-    vi = n * q + (1 - q) - 1                      # numpy's _compute_virtual_index, alpha=beta=1
+    vi = (n - 1) * q                              # numpy's 'linear' virtual index
     lo = int(np.floor(vi)); t = vi - lo
     hi = min(lo + 1, n - 1)
     part = np.partition(a, [lo, hi], axis=-1)

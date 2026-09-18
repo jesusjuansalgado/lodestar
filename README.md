@@ -90,6 +90,26 @@ mc = lodestar_resampled(sampler, n_draws=30, k=(4,8,16,32), k_bg=2500, qref=0.75
 mc['stability']      # fraction of astrometric draws in which the object is a discovery
 ```
 
+## Performance
+
+Two steps take essentially all the time, both already in compiled code: finding each
+object's `k_bg` nearest neighbours (scipy) and taking a quantile of their k-NN radii (numpy).
+Python itself is under 2% (`scripts/profile_lodestar.py`), so a rewrite in another language
+would buy little. What did matter was memory: v0.2 materialised `n × k_bg` arrays.
+
+Since v0.2.1 the reference is computed in row chunks on a thread pool, each scale gathered
+into contiguous rows and the quantile taken with a single partition:
+
+| sample | v0.2 | v0.2.1 |
+|---|---|---|
+| Sco-Cen, 13 103 stars, `k_bg` 4000 | 3.4 s, 1.05 GB | **0.8 s, 0.18 GB** |
+| 50 000 stars, 3D | 14.6 s, 4.0 GB | **3.8 s, 0.37 GB** |
+| 200 000 stars, 3D | ~16 GB — out of reach | **17.5 s, 0.37 GB** |
+
+Memory no longer grows with the sample, which is what DR4-scale catalogues need. The results
+are **bit-identical** to v0.2 and independent of `workers` and `chunk`
+(`lodestar(..., workers=None, chunk=128)`); `tests/test_reference.py` pins both.
+
 ## The three regions
 
 `lodestar.regions` holds the astrometric selection, LODESTAR configuration and
@@ -390,6 +410,12 @@ scripts/
   reference_fix.py           qref 0.85, clipped reference, Lambda >= 1 cut, with guards
   kbg_dial.py                k_bg as the local/global dial on both benchmarks
   kbg_sensitivity.py         real-region results against k_bg (paper Appendix B)
+  profile_lodestar.py        where lodestar() spends time and memory, and how it scales
+  bench_reference.py         the chunked, threaded reference against the v0.2 one
+
+tests/
+  test_reference.py          the fast reference is bit-identical to the plain one,
+                             whatever the chunk size or thread count (`pytest tests/`)
   dr4_readiness.py           DR4 forecast + per-region plan
   run_carina.py              Buckner+2019 conclusions tested one by one
   run_scocen.py, run_orion.py   the per-region 3D runs

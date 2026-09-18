@@ -30,7 +30,7 @@ from .dr4 import (
     forecast_table,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 __all__ = [
     "lodestar", "lodestar_resampled", "neighbourhood_shape",
