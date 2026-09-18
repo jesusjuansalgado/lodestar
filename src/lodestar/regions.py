@@ -14,6 +14,8 @@ reading the git history.
 from dataclasses import dataclass, field
 from typing import Optional, Tuple
 
+from .gaia_perf import sigma_plx as _esa_plx, sigma_pm as _esa_pm
+
 # km/s per mas/yr at 1 kpc
 KMS_PER_MASYR_KPC = 4.74047
 
@@ -35,6 +37,8 @@ class Region:
     selection: str = ""            # human-readable astrometric cut
     richest_structure: Optional[int] = None
     notes: str = ""
+    assumed_G: Optional[float] = None  # set when the sigmas come from the
+                                       # ESA performance model, not the data
 
     @property
     def distance_kpc(self) -> float:
@@ -100,19 +104,22 @@ CARINA = Region(
     structure_scale_pc=(1.0, 5.0),
     field_depth_pc=30.0,    # assumed: no depth information in the catalogue
     k_bg=800,
-    sigma_plx_dr3=0.050,
-    sigma_pm_dr3=0.100,
+    sigma_plx_dr3=float(_esa_plx(17.0, "DR3")),   # 0.0793 mas
+    sigma_pm_dr3=float(_esa_pm(17.0, "DR3")),     # 0.0761 mas/yr
     dim_dr3=2,
     measured=False,
+    assumed_G=17.0,
     selection="Kuhn et al. (2014) table 3, Carina, X=1 OR IR=1 OR OB=1; "
               "Gaia DR3 counterparts within 1 arcsec of the back-propagated "
               "J2000 positions",
     richest_structure=552,
     notes="provenance: ASSUMED, not measured -- the Gaia DR3 crossmatch for "
-          "this field has not been run here. The values are representative "
-          "of Gaia DR3 performance at G ~ 17-18, which is where this "
-          "X-ray/IR-selected population sits (Orion's sample measures "
-          "0.0465 mas at G = 16.0 for comparison). Re-measure with "
+          "this field has not been run here. The sigmas are ESA's published "
+          "performance model (lodestar.gaia_perf) evaluated at G = 17, the "
+          "bright end of the intermediate-mass population the DR4 velocity "
+          "test targets. The same model reproduces Orion's measured median "
+          "sigma_plx to 2% (47.3 vs 46.5 uas at G = 16.0). Fainter members "
+          "(G = 18) have errors 1.8x larger. Re-measure with "
           "scripts/08_ipos_iv.py once the crossmatch exists; readiness() "
           "takes the sigmas as arguments so nothing downstream is hard-wired. "
           "Structure scale from the MWSC r1 radii (0.024-0.122 deg) at "

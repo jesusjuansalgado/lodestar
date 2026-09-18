@@ -103,10 +103,12 @@ print(forecast_table())
 |---|---|---|---|---|
 | Sco-Cen | 140 pc | 13 103 | 1.01 pc | 3D, depth real |
 | Orion | 361 pc | 5 512 | 5.97 pc | 3D detection, depths unresolved |
-| Carina | 2.35 kpc | 2 790 | ~276 pc | 2D only |
+| Carina | 2.35 kpc | 2 790 | ~440 pc (G = 17) | 2D only |
 
 > Carina's DR3 σ values are **assumed, not measured** — the Gaia crossmatch for that
-> field has not been run. See `lodestar.regions.CARINA.notes`.
+> field has not been run. They come from ESA's performance model at G = 17
+> (`lodestar.gaia_perf`), which reproduces Orion's measured σ_ϖ to 2%.
+> See `lodestar.regions.CARINA.notes`.
 
 ## Gaia DR4
 
@@ -127,20 +129,31 @@ Depth costs the parallax error and buys separation of chance superpositions.
 Orion is the case that separates them: detection ratio 0.02, shape ratio 1.51. Reporting
 one verdict would hide exactly the distinction that matters.
 
-DR4 rests on 66 months against DR3's 34 → parallax ×1.39, proper motion ×2.70
-(T^-1/2 and T^-3/2). **These are forecast scalings, not measurements of DR4**; override
-`lodestar.dr4.DR4_PARALLAX_GAIN` / `DR4_PM_GAIN` once real numbers exist.
+DR4 is due **2 December 2026** and rests on 66 months against DR3's 34. The gains come
+from [ESA's published performance model](https://www.cosmos.esa.int/web/gaia/science-performance)
+(`lodestar.gaia_perf`): parallax ×1.34 (T-factor 0.749), proper motion ×2.37
+(0.96 / (0.54 × 0.749)). The naive T^-1/2 and T^-3/2 scalings would give 1.39 and 2.70,
+the proper-motion one ~14% optimistic. Override `lodestar.dr4.DR4_PARALLAX_GAIN` /
+`DR4_PM_GAIN` once DR4 error bars can be measured.
+
+These are statistical errors only. The parallax zero-point (Lindegren et al. 2021) varies
+by a few tens of µas with magnitude and colour; 10 µas is 1.3 pc at Orion's distance,
+comparable to the smallest deconvolved depths. At DR4 that systematic, not the noise,
+sets the floor on differential depth.
 
 | region | σ_d DR3→DR4 | σ_v DR3→DR4 | what DR4 changes |
 |---|---|---|---|
-| Sco-Cen | 1.01 → 0.72 pc | 0.02 → 0.01 km/s | core-splitting in 8 SigMA groups becomes testable |
-| Orion | 6.06 → 4.35 pc | 0.07 → 0.03 km/s | **the region that changes** — depths go from unresolved to marginal |
-| Carina | 276 → 198 pc | 1.11 → **0.41** km/s | depth stays hopeless; the gain is **kinematic** |
+| Sco-Cen | 1.01 → 0.76 pc | 0.02 → 0.01 km/s | core-splitting in 8 SigMA groups becomes testable |
+| Orion | 6.06 → 4.54 pc | 0.07 → 0.03 km/s | **the region that changes most** — σ_d/size 1.51 → 1.13: closer to resolved, not there |
+| Carina (G = 17) | 438 → 328 pc | 0.85 → **0.36** km/s | depth stays hopeless; the gain is **kinematic** |
 
 For Carina, do not attempt a 3D run at DR4. The sub-km/s proper motions instead allow the
 NW/SE comparison to be repeated in velocity space — the question Buckner et al. explicitly
 defer ("in the absence of kinematic data we refrain from drawing any conclusions as to the
-physical origin").
+physical origin"). Two cautions: young clusters typically expand at ~0.5 km/s with a
+radial gradient (Kuhn et al. 2019) — a bulk velocity gradient is to a velocity-space
+statistic what the density gradient was to INDICATE, and must be modelled out first; and
+the membership should start from the Gaia DR3 census of Göppl & Preibisch (2025).
 
 ## Results
 
@@ -186,7 +199,7 @@ has 0.8%** — a real kinematic selection that is not a local density structure.
 
 ### Carina in projection (`scripts/run_carina.py`)
 
-At 2.35 kpc, σ_d ≈ 276 pc against 1–5 pc structures: no 3D problem here at DR3.
+At 2.35 kpc, σ_d ≈ 440 pc at G = 17 against 1–5 pc structures: no 3D problem here at DR3.
 Reconstructing the Fig. 5 boxes (NW = Tr14/15/16, SE = Treasure Chest +
 Bochum 11; they do **not** tile the field — 412 stars, 15%, fall in neither):
 
@@ -288,6 +301,7 @@ src/lodestar/
                   published Appendix A calibration and against Table 2 of the Carina paper
   regions.py      the three regions: selection, configuration, measured DR3 precision
   dr4.py          DR4 forecast -- detection vs shape-fidelity ratios
+  gaia_perf.py    ESA's published Gaia performance model, sigma(G, release)
   carina.py       the Fig. 5 NW/SE box reconstruction (single source of truth)
   paths.py        data locations (override with $LODESTAR_DATA)
 

@@ -31,22 +31,26 @@ Orion is the case that separates them: detection ratio 0.02 (depth helps find
 clusters) but shape ratio 1.5 (their depths are not measured, only bounded).
 Reporting a single verdict would hide exactly the distinction that matters.
 
-Gaia DR4 is built on 66 months of data against DR3's 34.  On the mission's own
-scalings -- parallax as T^-1/2, proper motion as T^-3/2 -- that is a factor
-1.39 in parallax and 2.70 in proper motion.  Those are forecast scalings, not
-a measurement of DR4, so both are module-level constants you can override.
+Gaia DR4 (release 2 December 2026) is built on 66 months of data against DR3's
+34.  The gains come from ESA's published performance model (see `gaia_perf`):
+the parallax error shrinks by 1/0.749 = 1.34 and the proper-motion error by
+0.96 / (0.54 x 0.749) = 2.37.  The naive photon-noise scalings T^-1/2 and
+T^-3/2 would give 1.39 and 2.70 -- the proper-motion one ~14% optimistic --
+so the ESA values are used.  Both remain module-level constants to override
+once DR4 itself can be measured.
 """
 from dataclasses import dataclass
 from typing import Optional
 
+from .gaia_perf import plx_gain, pm_gain
 from .regions import REGIONS, Region, get_region, KMS_PER_MASYR_KPC
 
 # Mission integration times (months) -- Gaia DR3 vs DR4
 T_DR3_MONTHS = 34.0
 T_DR4_MONTHS = 66.0
 
-DR4_PARALLAX_GAIN = (T_DR4_MONTHS / T_DR3_MONTHS) ** 0.5   # ~1.39
-DR4_PM_GAIN = (T_DR4_MONTHS / T_DR3_MONTHS) ** 1.5         # ~2.70
+DR4_PARALLAX_GAIN = plx_gain("DR3", "DR4")   # 1.335, ESA Tfactor 0.749
+DR4_PM_GAIN = pm_gain("DR3", "DR4")          # 2.374
 
 # sigma_d / field_depth, bracketing the measured 2D->3D crossover
 DETECT_GOOD = 0.05          # 3D clearly wins below this
@@ -144,7 +148,7 @@ def forecast_table(regions=None) -> str:
            "GAIA DR4 3D READINESS".center(w),
            (f"parallax gain x{DR4_PARALLAX_GAIN:.2f}   "
             f"proper-motion gain x{DR4_PM_GAIN:.2f}   "
-            f"({T_DR3_MONTHS:.0f} -> {T_DR4_MONTHS:.0f} months)").center(w),
+            f"(ESA model; {T_DR3_MONTHS:.0f} -> {T_DR4_MONTHS:.0f} months)").center(w),
            "=" * w,
            f"  {'region':<14s} {'rel':>4s} {'sigma_d':>9s} {'sigma_v':>8s} "
            f"{'sd/depth':>9s}  {'detection':<22s} {'sd/size':>8s}  {'shape':<18s}",
@@ -161,8 +165,8 @@ def forecast_table(regions=None) -> str:
         tail = [f"d = {r.distance_pc:.0f} pc, field depth {r.field_depth_pc:.0f} pc, "
                 f"structures {r.structure_scale_pc[0]:.0f}-{r.structure_scale_pc[1]:.0f} pc"]
         if not r.measured:
-            tail.append("DR3 sigmas ASSUMED -- see regions."
-                        f"{k.upper()}.notes")
+            tail.append(f"DR3 sigmas ASSUMED: ESA model at G = {r.assumed_G:g} "
+                        f"-- see regions.{k.upper()}.notes")
         for t in tail:
             out.append(f"  {'':14s} -> {t}")
         out.append("-" * w)

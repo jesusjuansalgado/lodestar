@@ -109,9 +109,26 @@ how stars are associated. And because the index is normalised to the drawn area,
 enlarging the field of view with the data untouched changes every value.
 
 Neither behaviour is a defect of the implementation; both follow from choosing a
-global reference. The alternative pursued here is to build the reference from
-each object's own neighbourhood, so that the footprint, holes, gradients and
-edges affect object and reference identically and cancel.
+global reference. The first has been found independently:
+\citet{blaylock2022} showed on synthetic star-forming regions that the index
+tracks stellar surface density and is degenerate between regions of different
+geometry, and \citet{blaylock2024} follow its behaviour through the dynamical
+evolution of N-body models. What has not been established is how much of a
+published observational result that sensitivity accounts for, nor what should
+replace the global reference.
+
+The alternative pursued here is to build the reference from each object's own
+neighbourhood, so that the footprint, holes, gradients and edges affect object
+and reference identically and cancel. Other approaches draw the line between
+gradient and substructure differently. The $\mathcal{Q}$ parameter of
+\citet{cartwright2004} was built specifically to distinguish a smooth radial
+gradient from fractal substructure, but characterises a region as a whole
+rather than each star. S2D2 \citep{gonzalez2021,gonzalez2026} tests DBSCAN
+groups against complete spatial randomness, and HDBSCAN has become the standard
+group finder in \textit{Gaia}-era searches \citep{kerr2021,hunt2023}. Those
+methods return groups. The statistic developed here returns a per-object
+significance and contrast, which is what a region-by-region comparison of the
+kind made by \citet{buckner2019} requires.
 
 Making the reference local matters most in three dimensions, which is where
 this paper puts its weight. Angular positions are essentially exact, but depth
@@ -172,7 +189,7 @@ $k \in \{4, 8, 16, 32\}$ and assign each object the scale at which it is most
 significant, reporting $\Lam^{*}$ and $r^{*}$ there. Testing every object at
 every scale is a multiple-comparison problem, controlled with the
 Benjamini--Hochberg procedure \citep{benjamini1995} at a false discovery rate
-$q = 0.01$.
+$q = 0.01$; \citet{miller2001} introduced the procedure to astronomy.
 
 \subsection{Astrometric resampling}
 
@@ -266,7 +283,9 @@ unchanged at $+0.28$.
 We stress that the density independence demonstrated in Appendix~A.2(ii) of
 \citet{buckner2019} is correct as established; it was established on
 \emph{homogeneous} random fields, where the whole field is rescaled together,
-and does not transfer to a field with an internal gradient. Where the two
+and does not transfer to a field with an internal gradient. That is consistent
+with \citet{blaylock2022}; what Fig.~\ref{fig:calib}b adds is that a gradient
+alone, with no substructure of any kind, is sufficient. Where the two
 statistics are asked to do the same thing on a homogeneous field they perform
 comparably: on a uniform field seeded with six clusters, completeness and
 purity are 93.3\%/82.5\% for \lodestar\ against 91.4\%/84.1\% for \indicate.
@@ -288,8 +307,10 @@ $\sigd = 1.01$ pc. For Orion we use the \citet{zari2018} pre-main-sequence
 census re-matched to \textit{Gaia} DR3 \citep{gaiadr3}, selecting
 $1.8 < \varpi < 4.0$ mas, $\mathrm{RUWE} < 1.4$ and
 $\varpi/\sigma_\varpi > 20$: 5512 stars spanning 250--521 pc with a median
-distance of 361 pc and $\sigd = 5.97$ pc. The two samples therefore differ by a
-factor six in depth precision while containing structures of comparable
+distance of 361 pc and $\sigd = 5.97$ pc. At $\varpi/\sigma_\varpi > 20$ the
+bias from inverting the parallax is below 0.3\%, so we invert directly rather
+than adopt Bayesian distances \citep{bailerjones2021}. The two samples therefore
+differ by a factor six in depth precision while containing structures of comparable
 physical size, a few pc, which is what makes the comparison informative.
 
 Both are run with the default configuration of Sect.~\ref{sec:config}. In
@@ -452,9 +473,13 @@ not a distance-dependent bias in the statistic.
 \label{fig:carina}
 \end{figure}
 
-The Carina Nebula is 2.35 kpc away \citep{goppl2022}, so its parallaxes carry
-$\sigd \approx 276$ pc against structures of 1--5 pc: there is no
-three-dimensional problem here at DR3, and the analysis is in projection. It is
+The Carina Nebula is 2.35 kpc away \citep{goppl2022}, so at $G = 17$ its
+parallaxes carry $\sigd \approx 440$ pc against structures of 1--5 pc:
+there is no three-dimensional problem here at DR3, and the analysis is in
+projection. \citet{goppl2025} have since mapped the wider complex and Car~OB1
+with \textit{Gaia} DR3 using DBSCAN, identifying 15 clusters of which four are
+new; the present analysis instead uses the X-ray and infrared census on which
+the published region comparison was made. It is
 included because it is the case where a projected, globally referenced index
 has been used to draw a physical conclusion, and the local reference gives a
 direct test of it.
@@ -537,15 +562,29 @@ Fig.~\ref{fig:depths} make concrete, and the reason Orion can gain 855
 detections from depth while four of its five group depths still need
 deconvolving.
 
-\textit{Gaia} DR4 rests on 66 months of data against DR3's 34. On the mission's
-scalings --- parallax as $T^{-1/2}$, proper motion as $T^{-3/2}$ --- that is a
-factor 1.39 in parallax and 2.70 in proper motion. Table~\ref{tab:dr4} and
-Fig.~\ref{fig:dr4} propagate the measured DR3 error bars forward.
+\textit{Gaia} DR4, due on 2 December 2026, rests on 66 months of data against
+DR3's 34. We take the gains from ESA's published performance model
+\citep{esaperf}: the parallax error shrinks by $1/0.749 = 1.34$ and the
+proper-motion error by $0.96/(0.54 \times 0.749) = 2.37$. The photon-noise
+scalings $T^{-1/2}$ and $T^{-3/2}$ would give 1.39 and 2.70, the latter
+noticeably optimistic. The same model reproduces the median parallax error of
+the Orion sample to 2\% (47.3 against 46.5~$\mu$as at $G = 16.0$), which is why
+we also use it for Carina, where no crossmatch is yet in hand: Carina's DR3
+values below are the model evaluated at $G = 17$. Table~\ref{tab:dr4} and
+Fig.~\ref{fig:dr4} propagate the DR3 error bars forward.
+
+These are statistical errors only. The parallax zero-point varies with
+magnitude, colour and position at the level of a few tens of $\mu$as
+\citep{lindegren2021}. It is a calibration systematic rather than a noise term
+and need not follow the same scaling. A 10~$\mu$as variation across a group's
+members corresponds to 1.3~pc at Orion's distance, comparable to the smallest
+intrinsic depths in Fig.~\ref{fig:depths}. As the statistical error falls, the
+zero-point rather than the noise will set the limit on differential depth.
 
 \begin{table}
-\caption{\textit{Gaia} DR4 forecast. Carina's DR3 $\sigma$ values are
-         representative of DR3 performance at $G \approx 17$--18 rather than
-         measured, since that crossmatch is not yet in hand.}
+\caption{\textit{Gaia} DR4 forecast from ESA's performance model. Carina's DR3
+         $\sigma$ values are that model at $G = 17$ rather than measured, since
+         the crossmatch is not yet in hand.}
 \label{tab:dr4}
 \centering
 \begin{tabular}{llrrrr}
@@ -553,38 +592,50 @@ Fig.~\ref{fig:dr4} propagate the measured DR3 error bars forward.
 region & rel. & $\sigd$ & $\sigma_v$ & $\sigd/\mathrm{depth}$ & $\sigd/\mathrm{size}$ \\
        &      & (pc) & (km/s) & & \\
 \hline
-Sco-Cen & DR3 & 1.01   & 0.02 & 0.005 & 0.25  \\
-        & DR4 & 0.72   & 0.01 & 0.004 & 0.18  \\
-Orion   & DR3 & 6.06   & 0.07 & 0.022 & 1.51  \\
-        & DR4 & 4.35   & 0.03 & 0.016 & 1.09  \\
-Carina  & DR3 & 276    & 1.11 & 9.20  & 92.0  \\
-        & DR4 & 198    & 0.41 & 6.61  & 66.1  \\
+Sco-Cen & DR3 &   1.01 & 0.02 & 0.005 &  0.25 \\
+        & DR4 &   0.76 & 0.01 & 0.004 &  0.19 \\
+Orion   & DR3 &   6.06 & 0.07 & 0.022 &  1.51 \\
+        & DR4 &   4.54 & 0.03 & 0.017 &  1.13 \\
+Carina  & DR3 &    438 & 0.85 &  14.6 &   146 \\
+        & DR4 &    328 & 0.36 &  10.9 &   109 \\
 \hline
 \end{tabular}
 \end{table}
 
 Sco-Cen is already three-dimensional and stays so; DR4 tightens $\sigd$ to
-0.72 pc, enough to test whether the eight SigMA groups that split into multiple
+0.76 pc, enough to test whether the eight SigMA groups that split into multiple
 cores under this statistic are genuinely multiple or are SigMA's own
 mode-merging.
 
-Orion is the region that changes. Its group depths are unresolved to marginal
-at DR3 and marginal at DR4, and the cleanest single test available is whether
-the line-of-sight excess of Sect.~\ref{sec:los} survives. If the $+0.037$
-persists once $\sigd$ falls to 4.35 pc, it is not instrumental and Orion has
+Orion is the region that changes most, though DR4 alone does not finish the
+job: $\sigd/\mathrm{size}$ falls from 1.51 to 1.13, closer to unity but not
+below it, while the variance the deconvolution has to remove falls by 44\%.
+The cleanest single test available is whether the line-of-sight excess of
+Sect.~\ref{sec:los} survives. If the $+0.037$ persists once $\sigd$ falls to
+4.54 pc, it is not instrumental and Orion has
 real radial structure; if it collapses towards the Sco-Cen sign, the DR3 excess
 was smearing. Either outcome is informative, and the measurement is already
 specified.
 
 For Carina, depth is out of reach and stays out of reach; a 3D run should not be
-attempted at DR4. The gain there is kinematic: $\sigma_v$ falls from 1.11 to
-0.41 km s$^{-1}$, sub-km/s for the intermediate-mass population at 2.35 kpc.
+attempted at DR4. The gain there is kinematic: at $G = 17$, $\sigma_v$ falls
+from 0.85 to 0.36 km s$^{-1}$, sub-km/s for the intermediate-mass
+population at 2.35 kpc.
 That allows the NW/SE comparison of Sect.~\ref{sec:carina} to be repeated in
 tangential-velocity space --- precisely the question \citet{buckner2019} defer
 when they write that ``in the absence of kinematic data we refrain from drawing
 any conclusions as to the physical origin''. A density-matched comparison in
 velocity space separates ``the NW is denser'' from ``the NW is kinematically
 more structured'', which no position-space test can do.
+
+Two cautions carry over from the position-space analysis. Young clusters are
+commonly expanding at $\sim$0.5 km s$^{-1}$, often with a radial gradient in
+expansion velocity \citep{kuhn2019}; a bulk velocity gradient is to a
+velocity-space statistic what the density gradient was to a projected one, and
+has to be modelled out before kinematic substructure is compared. And
+spatial-autocorrelation statistics such as Moran's $I$ \citep{arnold2022}
+offer an independent test of whether velocity structure tracks position, which
+is the natural cross-check for the result.
 
 %-------------------------------------------------------------------
 \section{Conclusions}
@@ -611,7 +662,7 @@ more structured'', which no position-space test can do.
       difference in clustering is $+2.0$ at matched local surface density. The
       two regions differ primarily in density.
 \item \textit{Gaia} DR4 will not make Carina a three-dimensional problem. It
-      will make it a kinematic one, at 0.41 km s$^{-1}$.
+      will make it a kinematic one, at 0.36 km s$^{-1}$.
 \end{enumerate}
 
 \begin{acknowledgements}

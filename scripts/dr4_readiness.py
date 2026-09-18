@@ -15,7 +15,7 @@ from lodestar.dr4 import DR4_PARALLAX_GAIN, DR4_PM_GAIN
 
 PLAN = {
     "scocen": """\
-Already 3D at DR3 and stays 3D. DR4 tightens sigma_d from 1.01 to 0.72 pc, so
+Already 3D at DR3 and stays 3D. DR4 tightens sigma_d from {d3:.2f} to {d4:.2f} pc, so
 the eight groups that split into multiple cores (sigma Cen into 4, phi Lup into
 5) can be re-tested with the cores better separated than the error bar.
   RUN  scripts/run_scocen.py, scripts/scocen_followup.py
@@ -26,8 +26,10 @@ the eight groups that split into multiple cores (sigma Cen into 4, phi Lup into
     "orion": """\
 The region that changes. Detection already benefits from depth (sigma_d is small
 against a 271 pc deep field), but individual group depths are NOT resolved at
-DR3: sigma_d = 6.06 pc against 3-5 pc structures. DR4 brings that to 4.35 pc,
-which is the crossover, not a clean win.
+DR3: sigma_d = {d3:.2f} pc against 3-5 pc structures (sigma_d/size {s3:.2f}).
+DR4 brings that to {d4:.2f} pc ({s4:.2f}) -- closer to unity but still above it,
+so DR4 alone does not resolve Orion's group depths, though it cuts the
+variance the deconvolution has to remove by 44% (1 - 0.749^2).
   RUN  scripts/run_orion.py
   NEW  the deconvolved intrinsic depths (ONC 8.5 pc, 25 Ori 7.1, lambda Ori 4.8,
        sigma Ori 1.7, Monoceros consistent with zero) can be remeasured with the
@@ -39,10 +41,10 @@ which is the crossover, not a clean win.
        structure. That single number is the cleanest DR4 test in this work.""",
 
     "carina": """\
-Depth is out of reach and stays out of reach: sigma_d = 276 pc at DR3, 198 pc at
-DR4, against structures of 1-5 pc. Do not attempt a 3D run.
-  The DR4 gain here is VELOCITY, not depth. sigma_v falls from 1.11 to 0.41 km/s
-  -- sub-km/s for the intermediate-mass population at 2.35 kpc.
+Depth is out of reach and stays out of reach: sigma_d = {d3:.0f} pc at DR3, {d4:.0f} pc
+at DR4, against structures of 1-5 pc. Do not attempt a 3D run.
+  The DR4 gain here is VELOCITY, not depth. sigma_v falls from {v3:.2f} to {v4:.2f}
+  km/s at G = 17 -- sub-km/s for the intermediate-mass population at 2.35 kpc.
   RUN  scripts/08_ipos_iv.py (needs the Gaia crossmatch; see WATCH)
   NEW  the NW/SE comparison can be repeated in tangential-velocity space. This is
        the question Buckner et al. explicitly defer: "in the absence of kinematic
@@ -65,10 +67,11 @@ def main(argv):
 
     print(forecast_table(keys))
     print()
-    print(f"Assumed DR4 gains: parallax x{DR4_PARALLAX_GAIN:.2f}, "
-          f"proper motion x{DR4_PM_GAIN:.2f} (T^-1/2 and T^-3/2 on 34 -> 66 months).")
-    print("These are forecast scalings, not measurements of DR4. Override with")
-    print("lodestar.dr4.DR4_PARALLAX_GAIN / DR4_PM_GAIN once the real numbers exist.")
+    print(f"DR4 gains: parallax x{DR4_PARALLAX_GAIN:.2f}, proper motion "
+          f"x{DR4_PM_GAIN:.2f}, from ESA's published performance model")
+    print("(https://www.cosmos.esa.int/web/gaia/science-performance). DR4 is due")
+    print("2 December 2026; override lodestar.dr4.DR4_PARALLAX_GAIN / DR4_PM_GAIN")
+    print("once DR4 error bars can be measured directly.")
     print()
 
     for k in keys:
@@ -81,7 +84,8 @@ def main(argv):
         print(f"  sigma_v  {a3.sigma_v:8.2f} -> {a4.sigma_v:8.2f} km/s")
         print(f"  selection: {r.selection}")
         print()
-        print(PLAN[k])
+        print(PLAN[k].format(d3=a3.sigma_d, d4=a4.sigma_d, v3=a3.sigma_v,
+                             v4=a4.sigma_v, s3=a3.shape_ratio, s4=a4.shape_ratio))
         print()
 
 
