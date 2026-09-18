@@ -41,6 +41,7 @@ def f1(X, truth, kbg):
     c = tp/truth.sum(); p = tp/max(tp+fp, 1)
     return 2*c*p/max(c+p, 1e-9), c, p
 
+OUT = {}
 for depth, tag in [(300.0, "DEEP field (+/-150 pc: Orion's Zari sample spans 250-550 pc)"),
                    ( 40.0, "THIN shell (+/-20 pc: a membership-selected catalogue)")]:
     print("="*78); print(tag); print("="*78)
@@ -55,9 +56,16 @@ for depth, tag in [(300.0, "DEEP field (+/-150 pc: Orion's Zari sample spans 250
         c3 = np.mean([x[1] for x in a3]); p3 = np.mean([x[2] for x in a3])
         c2 = np.mean([x[1] for x in a2]); p2 = np.mean([x[2] for x in a2])
         w = "3D" if m3 > m2+0.01 else ("2D" if m2 > m3+0.01 else "tie")
+        OUT.setdefault(f"{depth:.0f}", []).append(dict(
+            sig_plx=sig_plx, sigma_d=float(np.mean(sd)), f1_3d=float(m3), f1_2d=float(m2),
+            winner=w))
         print(f"  {sig_plx:9.2f} {np.mean(sd):7.1f}pc | {100*m3:7.1f}% {100*c3:6.1f}% {100*p3:6.1f}% "
               f"| {100*m2:7.1f}% {100*c2:6.1f}% {100*p2:6.1f}% | {w:>8s}")
     print()
+
+import json
+from lodestar.paths import DATA
+(DATA / "results_crossover.json").write_text(json.dumps(OUT, indent=2))
 
 print("Where the two real samples sit:")
 print(f"  Sco-Cen : sigma_d ~ 1.0 pc, structures ~3-5 pc  -> sigma_d/size ~ 0.2-0.3")

@@ -53,6 +53,11 @@ for c, n_, nd, sz in sorted(multi, key=lambda r: -r[1])[:10]:
     print(f"    {name[c]:24s} {n_:5d} {nd:5d} {len(sz):6d}  {sz}")
 print(f"    -> {len(multi)} of 37 SigMA groups split into 2+ distinct cores "
       f"(single-linkage at 2 pc on stable detections)")
+import json
+(DATA / "results_followup.json").write_text(json.dumps(dict(
+    n_split=len(multi), n_groups=len(set(lab)), link_pc=2.0, min_core=15,
+    groups=[dict(name=name[c], n=int(n_), n_det=int(nd), cores=len(sz), sizes=sz)
+            for c, n_, nd, sz in sorted(multi, key=lambda r: -r[1])]), indent=2))
 
 print("\n#3  are the compact groups kinematically colder?")
 vra = np.asarray(t['VtRA'], float); vde = np.asarray(t['VtDE'], float)

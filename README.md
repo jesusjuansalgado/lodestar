@@ -37,7 +37,7 @@ INDICATE is used here as the **calibration reference**, not as a general
 comparison: the point is to establish in which specific respects a local
 reference behaves differently, so the 3D results can be read with that known.
 On homogeneous fields with real clusters the two perform comparably
-(completeness/purity 93.3%/82.5% vs 91.4%/84.1%). The differences are all in
+(completeness/purity 96.9%/81.1% vs 91.4%/84.1%). The differences are all in
 gradients, multiplicity, error bars and line-of-sight diagnostics.
 
 
@@ -61,9 +61,9 @@ Measured on synthetic fields (`scripts/validate.py`):
   LODESTAR detects 0.0%.
 * **Enlarging the drawn field of view** with the data unchanged — INDICATE's mean index
   in the cluster goes 25.8 → 67.0 → 142.1 for boxes 1×, 3×, 10× the data extent;
-  LODESTAR's Λ stays at +0.28.
+  LODESTAR's Λ stays at +2.4.
 * **Recovery of 6 known clusters on a uniform field** — completeness/purity
-  93.3%/82.5% (LODESTAR) vs 91.4%/84.1% (INDICATE), with a scale per object as a bonus.
+  96.9%/81.1% (LODESTAR) vs 91.4%/84.1% (INDICATE), with a scale per object as a bonus.
 
 ## Install
 
@@ -80,7 +80,9 @@ from lodestar import lodestar, lodestar_resampled, neighbourhood_shape, los_alig
 
 res = lodestar(XYZ, k=(4, 8, 16, 32), k_bg=2500, q=0.01, qref=0.75)   # validated default
 res.Lambda_star      # contrast at each object's most significant scale
-res.detected         # BH-FDR discoveries
+res.any_detected     # per-object detection: Bonferroni across scales, then BH-FDR
+res.p_object         # the p-value that decision used
+# lodestar(..., combine="or") reproduces the v0.1 per-scale rule
 res.k_star, res.r_star  # see limitation 3 before interpreting these
 res.saturated        # ladder truncated? -> counts are lower limits
 
@@ -167,8 +169,8 @@ structures of comparable size, which is what makes the comparison informative.
 | n | 13 103 (SigMA) | 5 512 (Zari+18 / DR3) |
 | d | 54–243 pc | 250–521 pc |
 | σ_d | 1.01 pc | 5.97 pc |
-| detected (3D) | 54.9% — a lower limit, ladder saturates | 42.3% |
-| **3D vs 2D** | 7197 vs 5978; **2204 found only with depth**, 985 only without | 2333 vs 1842; **855 only with depth**, 364 only without |
+| detected (3D) | 51.9% — a lower limit, ladder saturates | 40.1% |
+| **3D vs 2D** | 6796 vs 5409; **2299 found only with depth**, 912 only without | 2208 vs 1609; **925 only with depth**, 326 only without |
 | **LOS alignment** | 0.552 vs **0.581** scrambled control → **−0.029** | 0.672 vs **0.635** control → **+0.037** |
 | **groups resolved in depth** | **36 / 36** | **4 / 5** |
 | Λ\* vs distance | r = +0.024 | r = −0.035 |
@@ -186,16 +188,16 @@ around the Sun 0.27).
 
 | Orion group | observed | σ_d | intrinsic |
 |---|---|---|---|
-| ONC | 10.3 pc | 5.8 | **8.5 pc** |
-| 25 Ori/OB1a | 8.9 | 5.5 | 7.1 |
-| λ Ori | 8.0 | 6.3 | 4.8 |
-| σ Ori | 8.0 | 7.9 | **1.7** |
-| Monoceros | 4.7 | 4.8 | **0.0 — unresolved** |
+| ONC | 10.2 pc | 5.8 | **8.3 pc** |
+| 25 Ori/OB1a | 8.5 | 5.5 | 6.5 |
+| λ Ori | 7.8 | 6.4 | 4.5 |
+| σ Ori | 8.1 | 7.9 | **1.8** |
+| Monoceros | 4.4 | 4.8 | **0.0 — unresolved** |
 
 Recovery is by detection rate per published group, from positions only:
-ρ Oph/L1688 93.3%, Acrux 84.3%, δ Sco 79.9%, CrA-North 73.2%, β Sco 71.2%.
+ρ Oph/L1688 92.5%, Acrux 81.5%, δ Sco 78.1%, CrA-North 70.9%, β Sco 68.8%.
 18/37 SigMA groups have >50% of members detected. **Scorpio-Body (373 members)
-has 0.8%** — a real kinematic selection that is not a local density structure.
+has 0.5%** — a real kinematic selection that is not a local density structure.
 
 ### Carina in projection (`scripts/run_carina.py`)
 
@@ -206,12 +208,12 @@ Bochum 11; they do **not** tile the field — 412 stars, 15%, fall in neither):
 | | NW | SE | raw gap | density-matched |
 |---|---|---|---|---|
 | INDICATE | 51.2% | 12.5% | +38.7 | **+2.0** (5.3% survives) |
-| LODESTAR | 46.1% | 32.8% | +13.3 | −19.6 |
+| LODESTAR | 43.0% | 25.6% | +17.4 | −14.1 |
 
 The NW is 2.5× denser (11.80 vs 4.81 pc⁻²). Sub-clusters P (151 stars) and S
-(23) are **not** field fluctuations as suggested — 47.0% and 34.8% detected;
-R and F are confirmed as fluctuations. The OB result is fully robust (59.7% vs
-37.2%, OR 2.50, Fisher p = 3.7e-7), holding within NW and within SE separately.
+(23) are **not** field fluctuations as suggested — 33.8% and 21.7% detected;
+R and F are confirmed as fluctuations. The OB result is fully robust (56.0% vs
+33.7%, OR 2.50, Fisher p = 3.5e-7), holding within NW and within SE separately.
 
 ## Figures
 
@@ -242,6 +244,7 @@ export S2D2_PATH=/somewhere/S2D2
 python scripts/validate_s2d2.py        # our S2D2 driver == S2D2's own classes, to machine precision
 python scripts/compare_methods.py      # -> data/results_compare.json   (~2 min)
 python scripts/scale_combination.py    # -> data/results_scales.json
+python scripts/rule_comparison.py      # both rules, every paper number -> data/results_rules.json
 ```
 
 `scripts/baselines.py` implements every comparator once: the naive k-NN contrast
@@ -251,12 +254,12 @@ not public) and its global 1×1 limit, HDBSCAN (scikit-learn), S2D2 (González e
 driven through S2D2's own `auxFuncts`, with only its O(N³) MST replaced), and the region-level
 Q, Λ_MSR and Σ_LDR.
 
-What it shows (current default, `any_detected`):
+What it shows:
 
 * **Pure 3.1× ramp, no structure** — LODESTAR 0.00%; INDICATE 7.4% (15% of the dense
   quarter); HDBSCAN 88–96%. S2D2 declines to run (Q = 0.73 ≥ 0.7), which is correct.
-* **Clusters on a ramp** — LODESTAR has the best F1 (85.9%; INDICATE 74.6%).
-* **3D Sco-Cen-like benchmark** — **INDICATE wins** (F1 93.3% vs 90.3%): with very
+* **Clusters on a ramp** — LODESTAR has the best F1 (87.2%; INDICATE 74.6%).
+* **3D Sco-Cen-like benchmark** — **INDICATE wins** (F1 93.3% vs 90.6%): with very
   high-contrast clusters over a mild gradient a global reference works well.
 * **Carina** — *every* method's raw NW/SE gap vanishes or reverses at matched density,
   including S2D2 (+11.8 → +0.5), whose significance also uses one global density. The Carina
@@ -266,11 +269,14 @@ What it shows (current default, `any_detected`):
 * **S2D2's Q gate** also declines a field that is 10% clusters (Q ≈ 0.71); forced past it,
   its completeness is 24–30%.
 
-**Scale combination.** `any_detected` ORs four separately BH-controlled scales, so the
-per-object multiplicity across the ladder is not controlled: realised, ~3 of 59 Poisson
-fields had discoveries (2–5 stars) against a nominal 1%. Bonferroni across scales before
-BH, or `combine_scales`, gives 0 of 55 at equal or slightly better F1
-(`scripts/scale_combination.py`).
+**Scale combination (v0.2).** Up to v0.1, `any_detected` ORed four separately
+BH-controlled scales, which does not correct for the four looks per object: on
+69 Poisson fields (2D and 3D, n = 2000–32 000) it returned discoveries in
+3 (up to 5 stars). The default is now **Bonferroni across scales, then one
+BH over objects** (`lodestar(..., combine="bonferroni")`): **0 of 69** fields, at equal or
+slightly better F1. `combine="or"` reproduces v0.1 exactly. `scripts/rule_comparison.py`
+applies both rules to the same p-values for every number in the paper
+(→ `data/results_rules.json`, and Appendix A); no conclusion changes.
 
 ## Choosing the parameters
 
@@ -280,41 +286,48 @@ known truth:
 
 | config | false disc. (mean / max) | completeness | purity | F1 |
 |---|---|---|---|---|
-| **qref = 0.75, k ≤ 32** | **0.0 / 0** | **91.4%** | 89.5% | **90.4%** |
-| qref = 0.75, k ≤ 48 | 1.4 / 6 | 92.8% | 86.8% | 89.7% |
-| qref = 0.75, k ≤ 64 | 4.0 / 20 | 93.5% | 84.5% | 88.8% |
-| qref = 0.60, k ≤ 64 | 1.4 / 7 | 78.4% | 90.9% | 84.2% |
-| qref = 0.50, k ≤ 32 | 0.0 / 0 | 58.1% | 94.9% | 72.1% |
-| qref = 0.50, k ≤ 128 | 11.0 / 55 | 69.3% | 92.2% | 79.1% |
+| **qref = 0.75, k ≤ 32** | **0.0 / 0** | **90.1%** | 91.4% | **90.7%** |
+| qref = 0.75, k ≤ 48 | 0.0 / 0 | 91.7% | 89.4% | 90.6% |
+| qref = 0.75, k ≤ 64 | 1.4 / 7 | 92.6% | 87.6% | 90.0% |
+| qref = 0.60, k ≤ 64 | 1.0 / 5 | 76.6% | 92.0% | 83.6% |
+| qref = 0.50, k ≤ 32 | 0.0 / 0 | 54.7% | 95.4% | 69.6% |
+| qref = 0.50, k ≤ 128 | 4.0 / 20 | 67.3% | 92.9% | 78.1% |
 
-**`k = (4, 8, 16, 32)`, `qref = 0.75` wins on both axes** and is the default.
-Every extension of the ladder costs false discoveries *and* F1.
+**`k = (4, 8, 16, 32)`, `qref = 0.75` has the best F1 with no false discoveries** and is
+the default. With the per-object rule `k ≤ 48` is equally clean and essentially tied;
+from `k ≤ 64` false discoveries return even with the correction, so at large k they come
+from the tail of the reference estimate, not only from multiplicity.
+(`scripts/rule_comparison.py` regenerates this table; under `combine="or"` it reproduces the
+v0.1 table exactly.)
 
 * **`k_bg`** — the one parameter that needs thought. It must comfortably exceed the
   membership of the richest structure, or that cluster becomes its own background
   and its contrast vanishes. Rule of thumb: `k_bg ≳ 2.5 × N_richest`.
 * **`qref`** — 0.75. The median (0.5) is more conservative and gives higher purity,
   but a rich cluster filling half its own background neighbourhood then suppresses
-  its own contrast: completeness on the *richest* cluster falls from 87.6% to 47.8%.
+  its own contrast: completeness on the *richest* cluster falls from 85.9% to 44.0%.
 
-### Two things this cost me, recorded so they are not repeated
+### Things this cost me, recorded so they are not repeated
 
 1. **Tail ratios are not the decision variable.** At qref = 0.75 the tail runs ~3×
-   hot at α = 10⁻³ for k = 32, which looks alarming; it produces zero false
+   hot at α = 10⁻³ for k = 32, which looks alarming; it produces no false
    discoveries under BH, because BH tests at p ≈ q·i/n ≈ 10⁻⁶ where the tail is
    fine. Judge a configuration on realised FDR and F1, not on a tail ratio at a
    threshold nobody uses.
 2. **One null realisation is not a calibration.** A single Poisson field said the
    k ≤ 128 configuration gave 0 false discoveries; five realisations gave a mean of
-   11 and a worst case of 55.
+   11 and a worst case of 55 (v0.1 rule). The same mistake hid the scale-combination
+   problem: one 2D field of 8000 points showed nothing under the v0.1 rule, which on
+   69 fields returned discoveries in 3.
 
 ### Ladder truncation
 
-In Sco-Cen 63% of stars are most significant at k = 32, the top of the validated
+In Sco-Cen 63% of stars are most significant at k = 32, the top of the
 ladder. That is real: the structures are larger than anything the calibrated range
-can test, so **the detection counts and `r_star` are lower limits**. Extending the
-ladder is *not* the remedy — it degrades both calibration and recovery. Report the
-saturation (`res.saturated`) and the lower limit instead.
+can test, so **the detection counts and `r_star` are lower limits**. Extending to
+k ≤ 48 — calibrated under the per-object rule — lowers the saturation only to
+60% (detected 51.9% → 55.4%); beyond 48 false discoveries return. Report the
+saturation (`res.saturated`) and the lower limit.
 
 ## Limitations, stated plainly
 
@@ -353,6 +366,8 @@ scripts/
   compare_methods.py         LODESTAR vs INDICATE, k-NN, grid, HDBSCAN, S2D2; Q/MSR/LDR
   validate_s2d2.py           checks our S2D2 driver against S2D2's own classes
   scale_combination.py       how the four scales should be combined
+  rule_comparison.py         the v0.1 and v0.2 rules side by side on every paper number
+  paper_numbers.py           writes paper/numbers.tex; asserts the claims the text makes
   dr4_readiness.py           DR4 forecast + per-region plan
   run_carina.py              Buckner+2019 conclusions tested one by one
   run_scocen.py, run_orion.py   the per-region 3D runs

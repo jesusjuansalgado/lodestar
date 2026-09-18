@@ -24,3 +24,6 @@
   \noindent\textit{Results.} #4\par
   \noindent\textit{Conclusions.} #5\par\medskip}
 \newenvironment{acknowledgements}{\par\medskip\noindent\textbf{Acknowledgements.}}{\par}
+% aa.cls provides an appendix *environment*; article only has \appendix,
+% so \begin{appendix} works once \endappendix exists (\newcommand refuses \end...)
+\let\endappendix\relax

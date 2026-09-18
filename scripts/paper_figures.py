@@ -423,7 +423,8 @@ def fig_comparison():
     ax.set_xlabel("% of stars flagged (should be 0)")
     from matplotlib.patches import Patch
     y_s2d2 = yp[[m for m, _, _ in METHOD_STYLE].index("S2D2")]
-    ax.text(FLOOR * 1.4, y_s2d2 + .19, "declines (Q $\\geq$ 0.7)", va="center", fontsize=5.5)
+    ax.text(FLOOR * 1.4, y_s2d2 + .19, "0 (declines if Q $\\geq$ 0.7, else finds none)",
+            va="center", fontsize=5.2)
     ax.legend(handles=[Patch(color="0.45", label="Poisson null, $n=8000$"),
                        Patch(facecolor="0.45", hatch="////", edgecolor="white",
                              label="ramp, dense quarter"),

@@ -16,6 +16,8 @@ from .lodestar import (
     discoveries,
     ball_volume,
     LodestarResult,
+    decide,
+    COMBINE_RULES,
 )
 from . import indicate
 from .regions import REGIONS, Region, get_region
@@ -28,12 +30,13 @@ from .dr4 import (
     forecast_table,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "lodestar", "lodestar_resampled", "neighbourhood_shape",
     "los_alignment_control", "combine_scales", "benjamini_hochberg",
     "storey_pi0", "discoveries", "ball_volume", "LodestarResult",
+    "decide", "COMBINE_RULES",
     "indicate", "REGIONS", "Region", "get_region",
     "DR4_PARALLAX_GAIN", "DR4_PM_GAIN", "depth_uncertainty",
     "velocity_precision", "readiness", "forecast_table",

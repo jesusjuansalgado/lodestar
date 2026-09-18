@@ -1,0 +1,93 @@
+{
+  "n_split": 8,
+  "n_groups": 37,
+  "link_pc": 2.0,
+  "min_core": 15,
+  "groups": [
+    {
+      "name": "LCC/sigma Cen",
+      "n": 1805,
+      "n_det": 1008,
+      "cores": 4,
+      "sizes": [
+        453,
+        37,
+        18,
+        16
+      ]
+    },
+    {
+      "name": "UCL/nu Cen",
+      "n": 1737,
+      "n_det": 674,
+      "cores": 2,
+      "sizes": [
+        199,
+        18
+      ]
+    },
+    {
+      "name": "UCL/phi Lup",
+      "n": 1114,
+      "n_det": 452,
+      "cores": 5,
+      "sizes": [
+        44,
+        34,
+        26,
+        23,
+        15
+      ]
+    },
+    {
+      "name": "US/delta Sco",
+      "n": 691,
+      "n_det": 533,
+      "cores": 2,
+      "sizes": [
+        434,
+        16
+      ]
+    },
+    {
+      "name": "LCC/Acrux",
+      "n": 394,
+      "n_det": 320,
+      "cores": 2,
+      "sizes": [
+        151,
+        31
+      ]
+    },
+    {
+      "name": "CrA/CrA-North",
+      "n": 351,
+      "n_det": 243,
+      "cores": 2,
+      "sizes": [
+        129,
+        19
+      ]
+    },
+    {
+      "name": "US/beta Sco",
+      "n": 285,
+      "n_det": 192,
+      "cores": 2,
+      "sizes": [
+        130,
+        25
+      ]
+    },
+    {
+      "name": "UCL/Lupus 1-4",
+      "n": 226,
+      "n_det": 109,
+      "cores": 2,
+      "sizes": [
+        79,
+        18
+      ]
+    }
+  ]
+}

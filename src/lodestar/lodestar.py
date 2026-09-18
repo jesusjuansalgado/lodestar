@@ -81,6 +81,36 @@ def benjamini_hochberg(p: np.ndarray, q: float = 0.01) -> np.ndarray:
     return out
 
 
+COMBINE_RULES = ("bonferroni", "or")
+
+
+def decide(p, q=0.01, combine="bonferroni"):
+    """One detection decision per object from its (n, n_k) per-scale p-values.
+
+    "bonferroni" (default)  p_obj = min(1, n_k * min_k p), then one BH over the
+                            objects.  Valid under any dependence between the
+                            scales, so the per-object FDR is controlled at q.
+    "or"                    BH separately at each scale, detected if any scale
+                            is.  The rule used up to v0.1; it does not correct
+                            for the n_k looks per object, and on Poisson nulls
+                            it returned discoveries in ~5% of fields against a
+                            nominal 1% (scripts/scale_combination.py).
+
+    Returns (detected, p_obj).  For "or", p_obj is the uncorrected min_k p.
+    """
+    p = np.asarray(p, float)
+    if p.ndim == 1:
+        p = p[:, None]
+    nk = p.shape[1]
+    if combine == "bonferroni":
+        p_obj = np.minimum(1.0, nk * p.min(axis=1))
+        return benjamini_hochberg(p_obj, q), p_obj
+    if combine == "or":
+        det = np.column_stack([benjamini_hochberg(p[:, i], q) for i in range(nk)])
+        return det.any(axis=1), p.min(axis=1)
+    raise ValueError(f"combine must be one of {COMBINE_RULES}, got {combine!r}")
+
+
 def _contrast(X, ks, k_bg, VD, D):
     """Lambda, u, lambda_0, r_bg, r_k for one point set."""
     tree = cKDTree(X)
@@ -122,10 +152,12 @@ class LodestarResult:
     p: np.ndarray                 # (n, nk) p-values
     r_k: np.ndarray               # (n, nk) k-NN radii
     r_ref: np.ndarray             # (n, nk) local reference radii
-    detected: np.ndarray          # (n, nk) BH-FDR discoveries
+    detected: np.ndarray          # (n, nk) BH-FDR discoveries, per scale separately
     k_star: np.ndarray            # (n,) scale of maximum significance (see note)
     Lambda_star: np.ndarray       # (n,) contrast at that scale
     r_star: np.ndarray            # (n,) radius at that scale
+    object_detected: np.ndarray = None   # (n,) the per-object decision
+    p_object: np.ndarray = None          # (n,) the p-value that decision used
     q: float = 0.01
     meta: dict = field(default_factory=dict)
 
@@ -140,7 +172,12 @@ class LodestarResult:
 
     @property
     def any_detected(self):
-        return self.detected.any(axis=1)
+        """The per-object detection, under the rule in meta['combine'].
+
+        Kept under this name for compatibility: with combine="or" it is exactly
+        the old OR over the per-scale BH tests.
+        """
+        return self.object_detected
 
     def summary(self) -> str:
         out = [f"LODESTAR  n={self.r_k.shape[0]}  D={self.meta.get('D')}  "
@@ -150,15 +187,17 @@ class LodestarResult:
                        f"({100*self.detected[:, i].mean():5.1f}%)   "
                        f"median Lambda {np.median(self.Lambda[:, i]):+6.2f}   "
                        f"max {self.Lambda[:, i].max():+6.2f}")
-        out.append(f"   any scale: {self.any_detected.sum()} "
-                   f"({100*self.any_detected.mean():.1f}%)")
+        out.append(f"   objects detected ({self.meta.get('combine')}): "
+                   f"{self.any_detected.sum()} ({100*self.any_detected.mean():.1f}%)")
         if self.saturated > 0.15:
             out.append(f"   ** {100*self.saturated:.0f}% of objects prefer the largest k "
-                       f"({self.k.max()}): the ladder is TRUNCATED, extend it **")
+                       f"({self.k.max()}): the ladder is TRUNCATED -- report the counts "
+                       f"and r_star as lower limits (extending it is not the remedy) **")
         return "\n".join(out)
 
 
-def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75) -> LodestarResult:
+def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
+             combine="bonferroni") -> LodestarResult:
     """
     Run LODESTAR on positions X of shape (n, D).
 
@@ -167,6 +206,9 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75) -> LodestarResult
            what is being looked for; anything smoother is the reference level.
            Keep k_bg >~ 8*max(k).
     q      false-discovery rate for the per-object detections
+    combine  how the scales become one decision per object: "bonferroni"
+           (default; controls the per-object FDR across the ladder) or "or"
+           (the v0.1 rule, kept for comparison) -- see decide()
     qref   quantile of the background neighbourhood used as the reference level.
            0.5 (the median) is the only value calibrated across the full ladder.
            0.75 resists a rich structure raising its own reference, but its tail
@@ -208,6 +250,7 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75) -> LodestarResult
     p = gammainc(ks[None, :].astype(float), u)
 
     det = np.column_stack([benjamini_hochberg(p[:, i], q) for i in range(len(ks))])
+    obj_det, p_obj = decide(p, q, combine)
     i_star = np.argmin(p, axis=1)
     rows = np.arange(n)
     sat = float((ks[i_star] == ks.max()).mean())
@@ -220,13 +263,15 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75) -> LodestarResult
     return LodestarResult(k=ks, Lambda=Lam, p=p, r_k=r_k, r_ref=r_ref,
                           detected=det, k_star=ks[i_star],
                           Lambda_star=Lam[rows, i_star], r_star=r_k[rows, i_star],
+                          object_detected=obj_det, p_object=p_obj,
                           q=q, meta=dict(D=D, k_bg=k_bg, n=n, qref=qref,
-                                         r_bg=r_bg_col))
+                                         r_bg=r_bg_col, combine=combine))
 
 
 # --------------------------------------------- astrometric error resampling
 def lodestar_resampled(sampler, n_draws=100, k=(4, 8, 16, 32), k_bg=400,
-                       q=0.01, qref=0.75, seed=0, progress=False):
+                       q=0.01, qref=0.75, seed=0, progress=False,
+                       combine="bonferroni"):
     """
     Propagate positional uncertainty.  `sampler(rng)` returns one (n, D)
     realisation of the positions drawn from their posterior.  In 3D with Gaia
@@ -240,7 +285,7 @@ def lodestar_resampled(sampler, n_draws=100, k=(4, 8, 16, 32), k_bg=400,
     rng = np.random.default_rng(seed)
     Lam, det = [], []
     for i in range(n_draws):
-        res = lodestar(sampler(rng), k=k, k_bg=k_bg, q=q, qref=qref)
+        res = lodestar(sampler(rng), k=k, k_bg=k_bg, q=q, qref=qref, combine=combine)
         Lam.append(res.Lambda_star)
         det.append(res.any_detected)
         if progress and (i + 1) % 10 == 0:
