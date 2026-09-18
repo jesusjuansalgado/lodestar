@@ -2,10 +2,10 @@
   "carina_original": {
     "n": 2790,
     "control_points": 17568,
-    "one_index_s": 22.35554379200039,
-    "peak_gb": 0.455156502,
-    "random_run_s": 22.90235933299603,
-    "total_with_threshold_s": 2312.5914770916033,
+    "one_index_s": 21.776544958003797,
+    "peak_gb": 0.455156262,
+    "random_run_s": 22.061296361333614,
+    "total_with_threshold_s": 2227.9061810913654,
     "identical_to_vectorised": 1.0
   },
   "vectorised": {
@@ -13,42 +13,52 @@
       "n": 2790,
       "D": 2,
       "k_bg": 800,
-      "indicate_s": 0.6682337920065038,
-      "indicate_gb": 0.004581524,
-      "lodestar_s": 0.04155170799640473,
-      "lodestar_gb": 0.034916889
+      "indicate_s": 0.6668130829930305,
+      "indicate_gb": 0.004557176,
+      "indicate_index_only_s": 0.006922250002389774,
+      "lodestar_s": 0.040757458002190106,
+      "lodestar_gb": 0.035031312
     },
     "Orion": {
       "n": 5512,
       "D": 3,
       "k_bg": 2500,
-      "indicate_s": 1.991394249998848,
-      "indicate_gb": 0.010011484,
-      "lodestar_s": 0.26625870799762197,
-      "lodestar_gb": 0.113469684
+      "indicate_s": 1.9647799580125138,
+      "indicate_gb": 0.010016139,
+      "indicate_index_only_s": 0.02923104200453963,
+      "lodestar_s": 0.2448514159914339,
+      "lodestar_gb": 0.110969493
     },
     "Sco-Cen": {
       "n": 13103,
       "D": 3,
       "k_bg": 4000,
-      "indicate_s": 5.157312790994183,
-      "indicate_gb": 0.023815325,
-      "lodestar_s": 0.9412189589929767,
-      "lodestar_gb": 0.177978932
+      "indicate_s": 5.171986291999929,
+      "indicate_gb": 0.023816039,
+      "indicate_index_only_s": 0.07020858398755081,
+      "lodestar_s": 0.9222499579918804,
+      "lodestar_gb": 0.182021636
     },
-    "synthetic 3D": {
+    "synthetic 50k": {
+      "n": 50000,
+      "D": 3,
+      "k_bg": 4000,
+      "indicate_s": 21.888301749990205,
+      "indicate_gb": 0.090965577,
+      "indicate_index_only_s": 0.21719866700004786,
+      "lodestar_s": 4.537452499993378,
+      "lodestar_gb": 0.186687998
+    },
+    "synthetic 200k": {
       "n": 200000,
       "D": 3,
       "k_bg": 4000,
-      "indicate_s": 101.40950508299284,
-      "indicate_gb": 0.363891849,
-      "lodestar_s": 19.050873542000772,
-      "lodestar_gb": 0.19768214
+      "indicate_s": 99.20495145799941,
+      "indicate_gb": 0.36389474,
+      "indicate_index_only_s": 1.042629792005755,
+      "lodestar_s": 18.214716916991165,
+      "lodestar_gb": 0.20170866
     }
   },
-  "scocen_resampling_30_s": 34.61872845800826,
-  "indicate_index_only_s": {
-    "Sco-Cen": 0.07042870800069068,
-    "synthetic 200k": 0.9369609160057735
-  }
+  "scocen_resampling_30_s": 32.635784958009026
 }

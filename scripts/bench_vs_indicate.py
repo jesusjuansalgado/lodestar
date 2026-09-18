@@ -110,11 +110,21 @@ def carina_original():
     return xy, ctrl
 
 
+def index_only(X, control=None):
+    """INDICATE's index with no significance threshold -- not a result on its own."""
+    b = np.column_stack([X.min(0), X.max(0)])
+    if control is None:
+        control, _ = control_field(b, len(X))
+    return indicate(X, N=5, control=control)
+
+
 def compare(name, X, k_bg, control=None):
+    _, t_idx, _ = measure(index_only, X, control)
     _, t_ind, m_ind = measure(indicate_full, X, control)
     _, t_lod, m_lod = measure(lodestar, X, k_bg=k_bg)
     OUT.setdefault("vectorised", {})[name] = dict(n=len(X), D=X.shape[1], k_bg=k_bg,
                                                   indicate_s=t_ind, indicate_gb=m_ind,
+                                                  indicate_index_only_s=t_idx,
                                                   lodestar_s=t_lod, lodestar_gb=m_lod)
     print(f"   {name:18s} n={len(X):7d} {X.shape[1]}D | INDICATE {t_ind:7.2f} s {m_ind:5.2f} GB | "
           f"LODESTAR {t_lod:7.2f} s {m_lod:5.2f} GB | ratio {t_lod/t_ind:5.2f}x", flush=True)
@@ -129,7 +139,7 @@ if __name__ == "__main__":
     s = Table.read(data("scocen_sigma.ecsv"))
     compare("Sco-Cen", np.column_stack([s[c] for c in "XYZ"]).astype(float), 4000)
     for n in (50000, 200000):
-        compare(f"synthetic 3D", np.random.default_rng(1).uniform(0, 100, (n, 3)), 4000)
+        compare(f"synthetic {n // 1000}k", np.random.default_rng(1).uniform(0, 100, (n, 3)), 4000)
     unit_draws = 30
     s3 = np.column_stack([s[c] for c in "XYZ"]).astype(float)
     t0 = time.perf_counter()

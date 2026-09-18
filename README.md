@@ -116,18 +116,19 @@ For a complete result — every star with a significance statement — INDICATE 
 plus a threshold calibrated on random fields (100 realisations in Buckner et al. 2019);
 LODESTAR's significance is analytic, from one call.
 
-| sample | INDICATE, vectorised (index + 100 realisations) | LODESTAR | LODESTAR faster by |
-|---|---|---|---|
-| Carina (2 790 stars  2D) | 0.67 s | **0.04 s** | 16× |
-| Orion (5 512 stars  3D) | 1.99 s | **0.27 s** | 7× |
-| Sco-Cen (13 103 stars  3D) | 5.16 s | **0.94 s** | 5× |
-| synthetic (200 000 stars  3D) | 101.41 s | **19.05 s** | 5× |
+| sample | INDICATE, vectorised (index + 100 realisations) | LODESTAR | LODESTAR faster by | INDICATE index alone |
+|---|---|---|---|---|
+| Carina — 2 790 stars, 2D | 0.67 s | **0.04 s** | 16× | 0.007 s |
+| Orion — 5 512 stars, 3D | 1.96 s | **0.24 s** | 8× | 0.029 s |
+| Sco-Cen — 13 103 stars, 3D | 5.17 s | **0.92 s** | 6× | 0.070 s |
+| synthetic, 50k — 50 000 stars, 3D | 21.89 s | **4.54 s** | 5× | 0.217 s |
+| synthetic, 200k — 200 000 stars, 3D | 99.20 s | **18.21 s** | 5× | 1.043 s |
 
-The original INDICATE code (the 2019 reference implementation) builds full distance matrices
-and sorts every row in pure Python: on Carina one index run takes 22 s, and with its
-100-realisation threshold about 39 minutes, against 0.04 s for LODESTAR. Its index
-values are identical to the vectorised version's for every star. INDICATE's index *alone* is
-cheaper than LODESTAR (Sco-Cen 0.07 s), but carries no significance.
+The last column is INDICATE with no significance threshold: cheaper than LODESTAR, but not a
+result on its own. The original INDICATE code (the 2019 reference implementation) builds full
+distance matrices and sorts every row in pure Python: on Carina one index run takes
+22 s, and with its 100-realisation threshold about 37 minutes, against
+0.04 s for LODESTAR. Its index values are identical to the vectorised version's for every star.
 
 ## The three regions
 
