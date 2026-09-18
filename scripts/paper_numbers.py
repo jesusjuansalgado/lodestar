@@ -12,6 +12,9 @@ Sources, all under data/:
   results_compare.json    compare_methods.py
   results_followup.json   scocen_followup.py
   results_crossover.json  is_3d_worth_it.py
+  results_why3d.json      why_indicate_wins.py  (3D benchmark diagnosis)
+  results_kbg.json        kbg_dial.py           (k_bg as a local/global dial)
+  results_kbg_real.json   kbg_sensitivity.py    (real regions against k_bg)
 
 The two independent routes to the same quantities are cross-checked, so the
 paper cannot quote a number the pipeline no longer produces.
@@ -56,6 +59,9 @@ def main():
     C = load("results_compare.json")
     Fu = load("results_followup.json")
     Xo = load("results_crossover.json")
+    W3 = load("results_why3d.json")
+    Kd = load("results_kbg.json")
+    KR = load("results_kbg_real.json")
     m = {}
 
     # ---------------------------------------------------------- cross-checks
@@ -219,6 +225,95 @@ def main():
     matched = {k: v["matched"] for k, v in C["carina"]["methods"].items() if "forced" not in k}
     m["CmpMaxMatched"] = sg1(max(matched.values()))
 
+    # ---------------------------------------------------------- why INDICATE wins the 3D benchmark
+    bias = W3["reference_bias"]
+    mem = list(bias["member"].values())
+    m["BiasBgPct"] = i0(100 * abs(bias["background"] - 1))
+    m["BiasMemMin"] = f1(min(mem)); m["BiasMemMax"] = f1(max(mem))
+    b3 = W3["bench3d"]
+    m["RadialLodTwo"] = i0(100 * b3["LODESTAR"]["radial"]["2-2.5"])
+    m["RadialIndTwo"] = i0(100 * b3["INDICATE"]["radial"]["2-2.5"])
+    m["OracleCompl"] = f1(100 * b3["oracle reference"]["completeness"])
+    m["OracleFone"] = f1(100 * b3["oracle reference"]["f1"])
+    k3 = {int(k): v for k, v in Kd["3d"].items() if k != "INDICATE"}
+    k2 = {int(k): v for k, v in Kd["2d"].items() if k != "INDICATE"}
+    best3 = max(k3, key=lambda k: k3[k]["f1"])
+    m["KbgThreeBest"] = f1(100 * k3[best3]["f1"]); m["KbgThreeBestK"] = i0(best3)
+    m["KbgTwoDefault"] = f1(100 * k2[400]["f1"])
+    worst2 = max(k2)
+    m["KbgTwoWorst"] = f1(100 * k2[worst2]["f1"]); m["KbgTwoWorstFrac"] = f2(k2[worst2]["frac"])
+    m["KbgTwoDrop"] = i0(100 * (k2[400]["f1"] - k2[worst2]["f1"]))
+    rows = [r"\multicolumn{6}{l}{\textit{3D benchmark, smooth background} ($N = 11\,170$)} \\"]
+    for kb, v in sorted(k3.items()):
+        mark = (lambda x: f"\\textbf{{{x}}}") if kb == 4000 else (lambda x: x)
+        rows.append(f"{mark(kb)} & {v['frac']:.2f} & {100*v['completeness']:.1f} & {100*v['purity']:.1f} "
+                    f"& {100*v['f1']:.1f} & -- \\\\")
+    iv = Kd["3d"]["INDICATE"]
+    rows.append(f"\\indicate & -- & {100*iv['completeness']:.1f} & {100*iv['purity']:.1f} & {100*iv['f1']:.1f} & -- \\\\")
+    rows.append(r"\hline")
+    rows.append(r"\multicolumn{6}{l}{\textit{2D benchmark, clusters on a ramp} ($N = 6720$)} \\")
+    for kb, v in sorted(k2.items()):
+        mark = (lambda x: f"\\textbf{{{x}}}") if kb == 400 else (lambda x: x)
+        rows.append(f"{mark(kb)} & {v['frac']:.2f} & {100*v['completeness']:.1f} & {100*v['purity']:.1f} "
+                    f"& {100*v['f1']:.1f} & {v['ramp_fields_any']}/10 \\\\")
+    iv = Kd["2d"]["INDICATE"]
+    rows.append(f"\\indicate & -- & {100*iv['completeness']:.1f} & {100*iv['purity']:.1f} & {100*iv['f1']:.1f} "
+                f"& {iv['ramp_pct']:.1f}\\% \\\\")
+    m["TableKbgRows"] = "\n".join(rows)
+
+    # ---------------------------------------------------------- real regions against k_bg
+    def dash(x, fmt=f1):
+        return "--" if x is None else fmt(x)
+    kc = {int(k): v for k, v in KR["carina"].items()}
+    ksc = {int(k): v for k, v in KR["scocen"].items()}
+    ko = {int(k): v for k, v in KR["orion"].items()}
+    used = KR["used"]
+    ncar, nsco, nori = 2790, 13103, 5512
+    rows = []
+    for kb, v in sorted(kc.items()):
+        b = (lambda x: f"\\textbf{{{x}}}") if kb == used["carina"] else (lambda x: x)
+        rows.append(f"{b(kb)} & {kb/ncar:.2f} & {v['detected']:.1f} & ${v['raw']:+.1f}$ & ${v['matched']:+.1f}$ "
+                    f"& {v['P']:.1f} & {v['S']:.1f} & {v['odds']:.2f} \\\\")
+    m["TableKbgCarina"] = "\n".join(rows)
+    rows = []
+    for kb, v in sorted(ksc.items()):
+        b = (lambda x: f"\\textbf{{{x}}}") if kb == used["scocen"] else (lambda x: x)
+        n = v["named"]
+        rows.append(f"{b(kb)} & {kb/nsco:.2f} & {v['detected']:.1f} & {v['groups_over_50']} & {v['only3d']} "
+                    f"& {n['US/rho Oph/L1688']:.1f} & {n['LCC/sigma Cen']:.1f} & {n['US/Scorpio-Body']:.1f} \\\\")
+    m["TableKbgScoCen"] = "\n".join(rows)
+    rows = []
+    onames = ["ONC", "25 Ori/OB1a", r"$\lambda$ Ori", r"$\sigma$ Ori", "Monoceros"]
+    for kb, v in sorted(ko.items()):
+        b = (lambda x: f"\\textbf{{{x}}}") if kb == used["orion"] else (lambda x: x)
+        g = v["groups"]
+        rows.append(f"{b(kb)} & {kb/nori:.2f} & {v['detected']:.1f} & {v['only3d']} & "
+                    + " & ".join(dash(g[o]["intrinsic"] if o in g else None) for o in onames) + " \\\\")
+    m["TableKbgOrion"] = "\n".join(rows)
+
+    mc = [v["matched"] for v in kc.values()]; rc = [v["raw"] for v in kc.values()]
+    m["CarKbgLo"] = i0(min(kc)); m["CarKbgHi"] = i0(max(kc))
+    m["CarMatchedMin"] = sg1(min(mc)); m["CarMatchedMax"] = sg1(max(mc))
+    m["CarRawMin"] = sg1(min(rc)); m["CarRawMax"] = sg1(max(rc))
+    m["CarPMin"] = f1(min(v["P"] for v in kc.values())); m["CarPMax"] = f1(max(v["P"] for v in kc.values()))
+    m["CarOddsMin"] = f2(min(v["odds"] for v in kc.values())); m["CarOddsMax"] = f2(max(v["odds"] for v in kc.values()))
+    m["CarMatchedMaxAll"] = sg1(max(max(mc), max(matched.values())))
+    m["ScoKbgLo"] = i0(min(ksc)); m["ScoKbgHi"] = i0(max(ksc))
+    m["ScoDetMin"] = f1(min(v["detected"] for v in ksc.values())); m["ScoDetMax"] = f1(max(v["detected"] for v in ksc.values()))
+    m["ScoGroupsMin"] = i0(min(v["groups_over_50"] for v in ksc.values()))
+    m["ScoGroupsMax"] = i0(max(v["groups_over_50"] for v in ksc.values()))
+    m["ScoOnlyThreeMin"] = i0(min(v["only3d"] for v in ksc.values()))
+    m["ScoOnlyThreeMax"] = i0(max(v["only3d"] for v in ksc.values()))
+    m["OriKbgLo"] = i0(min(ko)); m["OriKbgHi"] = i0(max(ko))
+    m["OriOnlyThreeMin"] = i0(min(v["only3d"] for v in ko.values()))
+    m["OriOnlyThreeMax"] = i0(max(v["only3d"] for v in ko.values()))
+    stable = {kb: v for kb, v in ko.items() if all(o in v["groups"] for o in onames)
+              and all(v["groups"][o]["intrinsic"] > 0 for o in onames[:3])}
+    m["OriStableLo"] = i0(min(stable)); m["OriStableHi"] = i0(max(stable))
+    m["OriStableFracLo"] = f2(min(stable) / nori); m["OriStableFracHi"] = f2(max(stable) / nori)
+    sig = [v["groups"][r"$\sigma$ Ori"]["intrinsic"] for v in stable.values()]
+    m["OriSigmaMin"] = f1(min(sig)); m["OriSigmaMax"] = f1(max(sig))
+
     # ---------------------------------------------------------- claims the prose makes
     # If a re-run (DR4, a method change) breaks one of these, the text around
     # the macro has to be rewritten, not just re-typeset.
@@ -246,6 +341,34 @@ def main():
             all(C["regions"][r]["msr"]["lo"] > 1 and C["regions"][r]["ldr"]["ldr"] > 1
                 for r in C["regions"] if "msr" in C["regions"][r]),
         "3D wins at the largest sigma_d in the deep field": deep[-1]["winner"] == "3D",
+        "the reference is inflated for every cluster's members": min(mem) > 1.3,
+        "the reference is close to right for background stars": abs(bias["background"] - 1) < 0.15,
+        "the oracle recovers more members than INDICATE": b3["oracle reference"]["completeness"] > b3["INDICATE"]["completeness"],
+        "yet the oracle's F1 is below INDICATE's": b3["oracle reference"]["f1"] < b3["INDICATE"]["f1"],
+        "LODESTAR matches INDICATE on the 3D benchmark at larger k_bg":
+            k3[best3]["f1"] >= Kd["3d"]["INDICATE"]["f1"] - 0.005 and best3 > 4000,
+        "the same move costs F1 on the gradient benchmark": k2[worst2]["f1"] < k2[400]["f1"] - 0.05,
+        "and produces false detections on a bare ramp": k2[worst2]["ramp_fields_any"] > 0,
+        "Carina: at matched density at most 15% of the published gap survives at any k_bg":
+            max(mc) < 0.15 * C["carina"]["methods"]["INDICATE"]["raw"],
+        "Carina: R and F are never detected at any k_bg":
+            all(v["R"] == 0 and v["F"] == 0 for v in kc.values()),
+        "Carina: P is detected at every k_bg": all(v["P"] > 10 for v in kc.values()),
+        "Carina: S vanishes at the most global k_bg (the text calls it marginal)":
+            min(v["S"] for v in kc.values()) == 0,
+        "Carina: the OB result holds at every k_bg":
+            all(v["odds"] > 2 and v["fisher_p"] < 1e-5 for v in kc.values()),
+        "Carina: the raw LODESTAR gap grows with k_bg": rc == sorted(rc),
+        "Sco-Cen: depth adds more than 2000 detections at every k_bg":
+            all(v["only3d"] > 2000 for v in ksc.values()),
+        "Orion: depth adds more than 500 detections at every k_bg":
+            all(v["only3d"] > 500 for v in ko.values()),
+        "Orion: Monoceros has no measurable depth at every k_bg":
+            all(v["groups"].get("Monoceros", {}).get("intrinsic", 0.0) == 0.0 for v in ko.values()),
+        "Orion: the used k_bg is inside the stable range": used["orion"] in stable,
+        "Sco-Cen: L1688 > sigma Cen > Scorpio-Body at every k_bg":
+            all(v["named"]["US/rho Oph/L1688"] > v["named"]["LCC/sigma Cen"] > v["named"]["US/Scorpio-Body"]
+                for v in ksc.values()),
     }
     failed = [k for k, ok in claims.items() if not ok]
     assert not failed, "claims in the text no longer hold: " + "; ".join(failed)

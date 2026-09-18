@@ -210,10 +210,17 @@ Bochum 11; they do **not** tile the field — 412 stars, 15%, fall in neither):
 | INDICATE | 51.2% | 12.5% | +38.7 | **+2.0** (5.3% survives) |
 | LODESTAR | 43.0% | 25.6% | +17.4 | −14.1 |
 
-The NW is 2.5× denser (11.80 vs 4.81 pc⁻²). Sub-clusters P (151 stars) and S
-(23) are **not** field fluctuations as suggested — 33.8% and 21.7% detected;
-R and F are confirmed as fluctuations. The OB result is fully robust (56.0% vs
-33.7%, OR 2.50, Fisher p = 3.5e-7), holding within NW and within SE separately.
+**The raw LODESTAR gap depends on `k_bg`** — +0.6 at k_bg 400 up to +42.7 at
+2400, where a near-global reference reproduces INDICATE's — so it measures the reference
+scale. **The density-matched gap is the robust quantity: between −14.9 and +5.7
+at every k_bg tested**, against +38.7 published.
+
+The NW is 2.5× denser (11.80 vs 4.81 pc⁻²). Sub-cluster P (151 stars) is **not** a field
+fluctuation as suggested — detected at every k_bg (16.6–33.8%); S (23) is marginal, vanishing
+with the most global reference (at the k_bg used, 33.8% of P and 21.7% of S are detected).
+R and F are confirmed as fluctuations at every k_bg. The OB result is fully robust (56.0% vs
+33.7%, OR 2.50, Fisher p = 3.5e-7; OR 2.37–2.82 across k_bg), holding within NW and within
+SE separately.
 
 ## Figures
 
@@ -259,8 +266,15 @@ What it shows:
 * **Pure 3.1× ramp, no structure** — LODESTAR 0.00%; INDICATE 7.4% (15% of the dense
   quarter); HDBSCAN 88–96%. S2D2 declines to run (Q = 0.73 ≥ 0.7), which is correct.
 * **Clusters on a ramp** — LODESTAR has the best F1 (87.2%; INDICATE 74.6%).
-* **3D Sco-Cen-like benchmark** — **INDICATE wins** (F1 93.3% vs 90.6%): with very
-  high-contrast clusters over a mild gradient a global reference works well.
+* **3D Sco-Cen-like benchmark** — **INDICATE wins at the k_bg used** (F1 93.3% vs 90.6%): with very
+  high-contrast clusters over a smooth background a global reference is near-ideal. The
+  cause is measured (`scripts/why_indicate_wins.py`): LODESTAR's reference is right for
+  background stars but 1.4–5.7× too high for cluster members, whose neighbours' radii
+  are shortened by the same cluster, so outskirts at 2–2.5σ are missed (78% vs 98%).
+  With the true background it recovers 99.4% of members. Raising `k_bg` to
+  8000 gives F1 93.6%, level with INDICATE, nulls still clean — but the same move
+  costs 8 points on the 2D gradient benchmark and makes a bare ramp produce false
+  detections. INDICATE has no setting that recovers the gradient case.
 * **Carina** — *every* method's raw NW/SE gap vanishes or reverses at matched density,
   including S2D2 (+11.8 → +0.5), whose significance also uses one global density. The Carina
   conclusion does not depend on LODESTAR.
@@ -300,9 +314,13 @@ from the tail of the reference estimate, not only from multiplicity.
 (`scripts/rule_comparison.py` regenerates this table; under `combine="or"` it reproduces the
 v0.1 table exactly.)
 
-* **`k_bg`** — the one parameter that needs thought. It must comfortably exceed the
-  membership of the richest structure, or that cluster becomes its own background
-  and its contrast vanishes. Rule of thumb: `k_bg ≳ 2.5 × N_richest`.
+* **`k_bg`** — the one parameter that needs thought: it sets **how local the reference is**.
+  It must comfortably exceed the *combined* membership of the structures that share an
+  object's neighbourhood — not only the richest (the old `2.5 × N_richest` rule is too weak
+  when several rich groups sit together). Beyond that it is a dial: a smooth background
+  favours a larger, more global value; one that varies on the scale of the structures, a
+  smaller one (`scripts/kbg_dial.py`). How much the real-region results move with it is
+  in `scripts/kbg_sensitivity.py` and Appendix B of the paper.
 * **`qref`** — 0.75. The median (0.5) is more conservative and gives higher purity,
   but a rich cluster filling half its own background neighbourhood then suppresses
   its own contrast: completeness on the *richest* cluster falls from 85.9% to 44.0%.
@@ -368,6 +386,10 @@ scripts/
   scale_combination.py       how the four scales should be combined
   rule_comparison.py         the v0.1 and v0.2 rules side by side on every paper number
   paper_numbers.py           writes paper/numbers.tex; asserts the claims the text makes
+  why_indicate_wins.py       3D benchmark: reference bias, oracle, candidate fixes
+  reference_fix.py           qref 0.85, clipped reference, Lambda >= 1 cut, with guards
+  kbg_dial.py                k_bg as the local/global dial on both benchmarks
+  kbg_sensitivity.py         real-region results against k_bg (paper Appendix B)
   dr4_readiness.py           DR4 forecast + per-region plan
   run_carina.py              Buckner+2019 conclusions tested one by one
   run_scocen.py, run_orion.py   the per-region 3D runs

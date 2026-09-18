@@ -39,8 +39,7 @@
 
 \abstract
 % context
-{Per-object clustering indices turn a star catalogue into a statement about
-spatial association. The most widely used compare each star with a global
+{Per-object clustering indices measure spatial association star by star. The most widely used compare each star with a global
 reference whose density depends on an area drawn around the data, and so cannot
 tell a local overdensity from a large-scale density gradient.}
 % aims
@@ -57,14 +56,16 @@ apply it to Sco-Cen and Orion in 3D and to the Carina Nebula in projection.}
 % results
 {It returns no false discoveries on \NullFields{} Poisson fields or on a density
 ramp without substructure, and has the highest $F_1$ where clusters sit on a
-gradient; \indicate\ does better for high-contrast clusters in 3D. Depth adds
+gradient; over a smooth background it matches \indicate\ only with a more
+global reference. Depth adds
 \ScoOnlyThree{} detections in Sco-Cen and \OriOnlyThree{} in Orion but is not
 equally trustworthy: Sco-Cen's neighbourhoods are less radially aligned than a
-depth-scrambled control and every SigMA group is resolved in depth, whereas
+depth-scrambled control, whereas
 Orion's are more aligned and deconvolution reduces $\sigma$~Ori from
 \OriSigmaObs{} to \OriSigmaInt{} pc. In Carina, a published NW/SE clustering
 difference of $\CmpIndCarRaw$ points falls to $\CmpIndCarMatched$ at matched
-local surface density, and no method finds more.}
+local surface density, and no method or reference scale tested finds
+more than $\CarMatchedMaxAll$.}
 % conclusions
 {A globally referenced index measures density relative to the field mean, not
 association. A local reference separates the two and makes depth testable.
@@ -248,11 +249,14 @@ mistake: one field of 8000 points showed no discoveries under the per-scale
 rule, which on the \NullFields{} fields of Sect.~\ref{sec:calib} returned some in
 \NullFieldsAnyOld{}.
 
-The parameter that needs thought is $k_{\rm bg}$. It must comfortably exceed
-the membership of the richest structure, or that cluster becomes its own
-background and its contrast vanishes; $k_{\rm bg} \gtrsim 2.5 N_{\rm richest}$
-is a workable rule. We use 4000 for Sco-Cen (richest group 1805), 2500 for
-Orion and 800 for Carina.
+The parameter that needs thought is $k_{\rm bg}$, which sets how local the
+reference is. It must comfortably exceed the combined membership of the
+structures that share an object's neighbourhood --- not only the richest --- or
+they raise their own reference and their contrast is lost; beyond that, a
+smooth background favours a larger value and one that varies on the scale of
+the structures a smaller one (Sect.~\ref{sec:compare}). We use 4000 for Sco-Cen
+(richest group 1805), 2500 for Orion and 800 for Carina;
+Appendix~\ref{app:kbg} shows how the results depend on that choice.
 
 %-------------------------------------------------------------------
 \section{Calibration}
@@ -371,12 +375,51 @@ side of the background, and \lodestar\ has the highest $F_1$ of any method,
 \CmpGlobOnRampFone\% for the global background. The fixed grid loses
 completeness wherever a cluster makes up much of its cell --- the failure that
 rules out $q_{\mathrm{ref}} = 0.5$ in Sect.~\ref{sec:config}, a rich structure
-raising its own background. In the 3D Sco-Cen-like benchmark, however,
-\indicate\ is the better statistic: $F_1$ of \CmpIndThreeFone\% against
-\CmpLodThreeFone\% for \lodestar\ and \CmpHdbThreeFone\% for HDBSCAN. Its
-clusters are far denser than a background that varies by only a factor three,
-the regime in which a single global reference separates them cleanly and a
-local reference, estimated from a finite neighbourhood, adds noise of its own.
+raising its own background.
+
+\begin{table}
+\caption{The reference as a dial between local and global: recovery against
+         $k_{\rm bg}$ on the 3D benchmark, whose background is smooth and
+         everywhere below the cluster densities, and on the 2D benchmark with
+         clusters on a ramp. The last column counts bare ramps, of ten, with
+         any false detection. The value used in this paper is in bold.}
+\label{tab:kbg}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\hline\hline
+$k_{\rm bg}$ & $k_{\rm bg}/N$ & compl. & purity & $F_1$ & ramp \\
+\hline
+\TableKbgRows
+\hline
+\end{tabular}
+\end{table}
+
+In the 3D Sco-Cen-like benchmark, however, \indicate\ is the better statistic
+at the setting used throughout: $F_1$ of \CmpIndThreeFone\% against
+\CmpLodThreeFone\% for \lodestar\ and \CmpHdbThreeFone\% for HDBSCAN. Because
+the benchmark's background is known exactly, the cause can be measured. For
+background stars \lodestar's reference is within \BiasBgPct\% of the true
+density, but for cluster members it is \BiasMemMin--\BiasMemMax{} times too
+high: eight clusters hold 37\% of the stars, and the neighbours from which a
+member's reference is built have their own radii shortened by the same cluster.
+The outskirts pay for it --- between 2 and $2.5\sigma$ from a cluster centre
+\lodestar\ recovers \RadialLodTwo\% of members and \indicate\ \RadialIndTwo\%.
+The test itself is sound: given the true background as its reference, it
+recovers \OracleCompl\% of members. Its $F_1$ would still be only
+\OracleFone\%, because a correct density test also flags the background stars
+that sit inside a cluster, which the benchmark counts as false; on this
+benchmark no local reference, however accurate, beats the global one.
+
+$k_{\rm bg}$ is the dial between the two (Table~\ref{tab:kbg}). On the 3D
+benchmark $F_1$ rises with it and reaches \KbgThreeBest\% at
+$k_{\rm bg} = \KbgThreeBestK$, level with \indicate, with no false discoveries
+on the 3D Poisson fields. On the 2D benchmark the same move costs \KbgTwoDrop{}
+points of $F_1$ and, at $k_{\rm bg}/N = \KbgTwoWorstFrac$, produces false
+detections on a bare ramp. A global reference is the right one when the
+background is smooth and well below the structures, a local one when it is
+not; \lodestar\ can be moved towards the first by $k_{\rm bg}$, while \indicate\
+has no setting that recovers the second.
 S2D2 declines both 2D fields ($\mathcal{Q} \approx \CmpQSix$), its gate being set
 for strongly substructured regions; in 3D, where it applies no gate, it reaches
 $F_1 = \CmpStwoThreeFone\%$ at \CmpStwoThreePur\% purity. The Carina comparison
@@ -439,13 +482,17 @@ larger than any calibrated scale.
 Given positions only, the statistic recovers the published structure in both
 regions. In Sco-Cen, \ScoDet\% of stars are significant overdensities relative
 to the association's own envelope, and \ScoGroupsOver{} of the \ScoNGroups{}
-SigMA groups have more than half their members detected
+SigMA groups have more than half their members detected. Both numbers are
+relative to the scale of that envelope: for $k_{\rm bg}$ from \ScoKbgLo{} to
+\ScoKbgHi{} they run from \ScoDetMin\% to \ScoDetMax\% and from \ScoGroupsMin{}
+to \ScoGroupsMax{} groups (Appendix~\ref{app:kbg}). At the value used
 (Fig.~\ref{fig:scocen}): $\rho$~Oph/L1688 \ScoRateLOph\%, Acrux
 \ScoRateAcrux\%, $\delta$~Sco \ScoRateDeltaSco\%, CrA-North
 \ScoRateCrANorth\%, $\beta$~Sco \ScoRateBetaSco\%, Antares \ScoRateAntares\%.
 Detection fraction is not simply richness --- $\sigma$~Cen, the richest group at
 1805 members, sits at \ScoRateSigmaCen\%, while among the fourteen richest
-groups the 535-member $\rho$~Oph/L1688 is the most strongly detected.
+groups the 535-member $\rho$~Oph/L1688 is the most strongly detected; those
+three keep that order at every reference scale tested.
 
 One group stands out in the other direction. Scorpio-Body, with 373 published
 members, has \ScoRateScorpioBody\% of them detected. It is a real kinematic selection but not a
@@ -465,7 +512,10 @@ depth discarded --- and compare detections star by star. In Sco-Cen, 3D detects
 \ScoOnlyThree{} stars are found only with depth and \ScoOnlyTwo{} only without
 it, an agreement of \ScoAgree\%. In Orion the figures are \OriNThree{} against
 \OriNTwo, with \OriBoth{} in common, \OriOnlyThree{} found only in 3D and
-\OriOnlyTwo{} only in projection, an agreement of \OriAgree\%.
+\OriOnlyTwo{} only in projection, an agreement of \OriAgree\%. The gain from
+depth does not depend on the reference scale: it is between \ScoOnlyThreeMin{}
+and \ScoOnlyThreeMax{} stars in Sco-Cen and between \OriOnlyThreeMin{} and
+\OriOnlyThreeMax{} in Orion for every $k_{\rm bg}$ tested.
 
 Depth therefore adds substantially in both regions --- and also removes
 detections, since a group that is compact on the sky but extended along the
@@ -543,7 +593,11 @@ $\sigd = \OriSigmaSd$ pc is removed, and the \OriMonN-star Monoceros group, with
 an observed depth of \OriMonObs{} pc and $\sigd = \OriMonSd$ pc, has no
 measurable intrinsic depth at all. \OriGroupsRes{} of the \OriNGroups{} Orion
 groups are resolved in depth; in Sco-Cen the figure is \ScoGroupsRes{} of
-\ScoGroupsDepth.
+\ScoGroupsDepth. The Orion depths hold for $k_{\rm bg}$ between \OriStableLo{}
+and \OriStableHi{} ($\sigma$~Ori between \OriSigmaMin{} and \OriSigmaMax{} pc),
+and the Monoceros group has no measurable depth at every setting; with a much
+more local or an almost global reference it is the single-linkage grouping, not
+the depths, that breaks down (Appendix~\ref{app:kbg}).
 
 \subsection{Contrast against distance}
 
@@ -611,7 +665,13 @@ percentage points falls to $+2.0$: 5.3\% of it survives. In three of the four
 density bins the two regions are indistinguishable. Under the locally
 referenced statistic the raw gap is $\CarLodRaw$ points and the
 density-matched gap is $\CarLodMatched$, i.e. at the same local surface density
-SE stars are \emph{more} likely to sit in a significant local overdensity.
+SE stars are \emph{more} likely to sit in a significant local overdensity. Both
+depend on how local the reference is. As $k_{\rm bg}$ grows from \CarKbgLo{} to
+\CarKbgHi{} stars the raw gap rises from $\CarRawMin$ to $\CarRawMax$ --- a
+near-global reference reproduces the globally referenced result --- while the
+matched gap stays between $\CarMatchedMin$ and $\CarMatchedMax$
+(Appendix~\ref{app:kbg}). The raw contrast gap measures the scale of the
+reference; the density-matched gap is the robust quantity.
 
 The same test gives the same answer for every method of Sect.~\ref{sec:compare}
 (Fig.~\ref{fig:compare}c). S2D2, which runs here ($\mathcal{Q} = \CmpQCarina$)
@@ -627,20 +687,24 @@ holds fixed the quantity the global index responds to and deliberately not the
 quantity a contrast responds to, so some reversal is expected by construction.
 The density-matched test is a fair test of the global index's own stated
 density independence, which it fails; it is not by itself proof that the SE is
-more strongly clustered. The defensible statement is that the two regions
-differ primarily in surface density, that the residual difference in clustering
-is less than half of the published size and plausibly of the opposite sign, and
-that the inference to differences in star formation activity is not supported
-by this measurement.
+more strongly clustered, and its sign depends on the reference scale. The
+defensible statement is that the two regions differ primarily in surface
+density: at matched density the difference in clustering lies between
+$\CarMatchedMin$ and $\CarMatchedMax$ points for every reference scale tested,
+against $\CmpIndCarRaw$ as published, and the inference to differences in star
+formation activity is not supported by this measurement.
 
 Two related results follow from the same run. Of the four sub-clusters flagged
 in \citet{buckner2019} as possible field fluctuations, R and F are confirmed ---
-neither statistic finds anything --- but P (151 stars) and S (23 stars) are
-significant local overdensities, at \CarSubP\% and \CarSubS\% of members detected; both
-sit in the sparse SE, where a globally calibrated threshold sits above a genuine
-local overdensity. And the conclusion that stellar concentrations are more
-frequent around massive stars is fully robust: OB \CarOB\% against non-OB
-\CarNonOB\%, odds ratio \CarOdds, Fisher $p = \CarFisherP$, holding separately
+neither statistic finds anything at any reference scale --- but P (151 stars)
+is a significant local overdensity, with \CarSubP\% of its members detected and
+between \CarPMin\% and \CarPMax\% at every scale tested. S (23 stars) is detected
+at \CarSubS\% here but not at all with the most global reference, so it is at
+best marginal. Both sit in the sparse SE, where a globally calibrated threshold
+sits above a genuine local overdensity. And the conclusion that stellar
+concentrations are more frequent around massive stars is fully robust: OB
+\CarOB\% against non-OB \CarNonOB\%, odds ratio \CarOdds{} (\CarOddsMin--\CarOddsMax{}
+across reference scales), Fisher $p = \CarFisherP$, holding separately
 within the NW (\CarOBNW\% against \CarNonOBNW\%) and within the SE (\CarOBSE\%
 against \CarNonOBSE\%).
 
@@ -779,8 +843,11 @@ is the natural cross-check for the result.
       $3.1\times$ ramp with no substructure.
 \item Against six other approaches on the same fields it has the highest
       $F_1$ where clusters sit on a gradient. \indicate\ does better for
-      high-contrast clusters over a mild gradient in 3D, and HDBSCAN, having no
-      significance test, assigns about half of a Poisson field to clusters.
+      high-contrast clusters over a smooth background, where a global reference
+      is the right one; \lodestar\ matches it there once $k_{\rm bg}$ makes its
+      reference comparably global, while \indicate\ has no setting that
+      recovers the gradient case. HDBSCAN, having no significance test,
+      assigns about half of a Poisson field to clusters.
 \item In three dimensions it recovers the SigMA groups in Sco-Cen and the Orion
       associations from positions alone, and depth adds \ScoOnlyThree{} and
       \OriOnlyThree{} detections respectively over the projected view of the
@@ -795,8 +862,9 @@ is the natural cross-check for the result.
       support.
 \item In Carina, a projected region comparison reported as a
       $\CmpIndCarRaw$ point difference in clustering is $\CmpIndCarMatched$ at
-      matched local surface density, and no method compared finds a larger
-      matched difference. The two regions differ primarily in density.
+      matched local surface density; no method compared, and \lodestar\ at no
+      reference scale tested, finds more than $\CarMatchedMaxAll$. The two
+      regions differ primarily in density.
 \item \textit{Gaia} DR4 will not make Carina a three-dimensional problem. It
       will make it a kinematic one, at 0.36 km s$^{-1}$.
 \end{enumerate}
@@ -834,6 +902,74 @@ the small sub-clusters P and S were detected more completely.
 quantity & per-scale OR & per-object \\
 \hline
 \TableRuleRows
+\hline
+\end{tabular}
+\end{table}
+
+\section{Sensitivity to $k_{\rm bg}$}
+\label{app:kbg}
+
+$k_{\rm bg}$ sets how local the reference is (Sect.~\ref{sec:compare}), so every
+number above that depends on the detection decision was recomputed from about
+half to about twice the value used (Tables~\ref{tab:kbgcar}--\ref{tab:kbgori};
+\texttt{kbg\_sensitivity.py}). The line-of-sight diagnostics and the Sco-Cen
+group depths do not use the reference and do not change.
+
+What holds at every scale: at matched density the Carina NW/SE difference is
+at most $\CarMatchedMax$ points against $\CmpIndCarRaw$ published; R and F are
+never detected and P always is; the OB result holds; depth adds more than two
+thousand detections in Sco-Cen and several hundred in Orion; and the Monoceros
+group has no measurable depth. What depends on the scale: the raw contrast gap in
+Carina, which grows until a near-global reference reproduces the published one,
+and with it the sign of the matched gap; sub-cluster S; the detected fractions
+in Sco-Cen and Orion, which are relative to the scale of the background they
+are measured against; and, outside the middle of the range, the single-linkage
+groups from which the Orion depths are measured.
+
+\begin{table}
+\caption{Carina against $k_{\rm bg}$ ($N = 2790$): detected fraction,
+         NW$-$SE gap raw and at matched density, members of P and S detected,
+         and the OB odds ratio. The value used is in bold.}
+\label{tab:kbgcar}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrrrr}
+\hline\hline
+$k_{\rm bg}$ & $/N$ & det.\% & raw & matched & P\% & S\% & OB OR \\
+\hline
+\TableKbgCarina
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}
+\caption{Sco-Cen against $k_{\rm bg}$ ($N = 13\,103$): detected fraction,
+         SigMA groups with more than half their members detected, stars
+         detected only with depth, and three groups' detection fractions.}
+\label{tab:kbgsco}
+\centering
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{rrrrrrrr}
+\hline\hline
+$k_{\rm bg}$ & $/N$ & det.\% & $>$50\% & 3D only & L1688 & $\sigma$~Cen & Sco-Body \\
+\hline
+\TableKbgScoCen
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}
+\caption{Orion against $k_{\rm bg}$ ($N = 5512$): detected fraction, stars
+         detected only with depth, and the deconvolved intrinsic depth (pc) of
+         each group; a dash means the group was not recovered as a unit.}
+\label{tab:kbgori}
+\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{rrrrrrrrr}
+\hline\hline
+$k_{\rm bg}$ & $/N$ & det.\% & 3D only & ONC & 25~Ori & $\lambda$~Ori & $\sigma$~Ori & Mon \\
+\hline
+\TableKbgOrion
 \hline
 \end{tabular}
 \end{table}
