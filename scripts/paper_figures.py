@@ -376,6 +376,104 @@ def fig_dr4():
     save(fig, "fig7_dr4")
 
 
+# ===================================================================== FIG 8
+METHOD_STYLE = [  # (key in results_compare.json, label, colour)
+    ("LODESTAR", "LODESTAR", COL_LOD),
+    ("INDICATE", "INDICATE", COL_IND),
+    ("naive k-NN (x2)", "naive k-NN", "#8c6d31"),
+    ("grid 4x4 (5sig)", "grid 4x4 (CANDiSC-style)", "#7b4173"),
+    ("global (5sig)", "global 5$\\sigma$", "#969696"),
+    ("HDBSCAN (40,10)", "HDBSCAN", "#31a354"),
+    ("S2D2", "S2D2", "#e6550d"),
+]
+
+
+def fig_comparison():
+    """LODESTAR against the other methods: nulls, recovery, and Carina."""
+    C = json.loads((DATA / "results_compare.json").read_text())
+    fig, axes = plt.subplots(1, 3, figsize=(TWO, 3.4), layout="constrained",
+                             gridspec_kw=dict(width_ratios=[1.05, 1.15, 1.0]))
+    labels = [lab for _, lab, _ in METHOD_STYLE]
+    yp = np.arange(len(METHOD_STYLE))[::-1]
+    FLOOR = 3e-3
+
+    # (a) false positives: Poisson null n=8000, and the dense quarter of the ramp
+    ax = axes[0]
+    for j, (key, off, hatch, lab) in enumerate([("null", .19, None, "Poisson null"),
+                                               ("ramp", -.19, "////", "ramp, dense quarter")]):
+        for y, (m, _, col) in zip(yp, METHOD_STYLE):
+            declined = m == "S2D2"
+            if key == "null":
+                v = C["nulls"]["8000"]["methods"][m]["pct"]["mean"]
+            else:
+                v = C["ramp"]["methods"][m]["dense"]["mean"]
+            if declined:     # the Q gate refused; show what forcing it gives, hollow
+                vf = (C["nulls"]["8000"]["methods"].get("S2D2 (forced)", {}).get("pct", {}).get("mean")
+                      if key == "null" else C["ramp"]["methods"]["S2D2 (forced)"]["dense"]["mean"])
+                if vf is not None:
+                    ax.barh(y + off, max(vf, FLOOR), .36, facecolor="none", edgecolor=col,
+                            hatch=hatch, lw=.8)
+                continue
+            ax.barh(y + off, max(v, FLOOR), .36, color=col, hatch=hatch,
+                    edgecolor="white" if hatch else col, lw=0)
+            if v == 0:
+                ax.text(FLOOR * 1.4, y + off, "0", va="center", fontsize=5.5)
+    ax.set_xscale("log"); ax.set_xlim(FLOOR, 150)
+    ax.set_yticks(yp); ax.set_yticklabels(labels, fontsize=6.5)
+    ax.set_xlabel("% of stars flagged (should be 0)")
+    from matplotlib.patches import Patch
+    y_s2d2 = yp[[m for m, _, _ in METHOD_STYLE].index("S2D2")]
+    ax.text(FLOOR * 1.4, y_s2d2 + .19, "declines (Q $\\geq$ 0.7)", va="center", fontsize=5.5)
+    ax.legend(handles=[Patch(color="0.45", label="Poisson null, $n=8000$"),
+                       Patch(facecolor="0.45", hatch="////", edgecolor="white",
+                             label="ramp, dense quarter"),
+                       Patch(facecolor="none", edgecolor="0.45",
+                             label="S2D2 forced past its gate")],
+              loc="upper center", bbox_to_anchor=(.42, -.2), fontsize=5.5,
+              handlelength=1.4, ncol=1)
+    ax.set_title("(a) no structure present", fontsize=7.5, loc="left")
+
+    # (b) recovery F1 on the three benchmarks
+    ax = axes[1]
+    benches = [("clusters_uniform", "2D, uniform", "0.75"),
+               ("clusters_ramp", "2D, on ramp", "0.45"),
+               ("bench3d", "3D, Sco-Cen-like", "0.15")]
+    w = .26
+    for b, (bk, blab, shade) in enumerate(benches):
+        for y, (m, _, col) in zip(yp, METHOD_STYLE):
+            mm = C[bk]["methods"]
+            forced = m == "S2D2" and bk != "bench3d"
+            key = "S2D2 (forced)" if forced else m
+            v = 100 * mm[key]["f1"]["mean"]
+            kw = dict(facecolor="none", edgecolor=col, lw=.8) if forced else dict(color=col, alpha=[1, .65, .35][b])
+            ax.barh(y + (1 - b) * w, v, w, **kw)
+    ax.set_yticks(yp); ax.set_yticklabels([])
+    ax.set_xlim(0, 100); ax.set_xlabel("F1 [%]")
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color="0.25", alpha=a, label=l) for a, l in
+                       ((1, "2D, uniform"), (.65, "2D, on a ramp"), (.35, "3D, Sco-Cen-like"))]
+              + [Patch(facecolor="none", edgecolor="0.3", label="S2D2 forced")],
+              loc="upper center", bbox_to_anchor=(.5, -.2), fontsize=5.5,
+              handlelength=1.4, ncol=2)
+    ax.set_title("(b) recovering known clusters", fontsize=7.5, loc="left")
+
+    # (c) Carina NW-SE gap, raw -> density-matched
+    ax = axes[2]
+    for y, (m, _, col) in zip(yp, METHOD_STYLE):
+        g = C["carina"]["methods"][m]
+        ax.plot([g["raw"], g["matched"]], [y, y], "-", color=col, lw=1.2)
+        ax.plot(g["raw"], y, "o", color=col, ms=4, mfc="white", mew=1.1)
+        ax.plot(g["matched"], y, "o", color=col, ms=4)
+    ax.axvline(0, color="k", lw=.7)
+    ax.set_yticks(yp); ax.set_yticklabels([])
+    ax.set_xlabel("NW $-$ SE gap [points]")
+    ax.plot([], [], "o", color="0.3", mfc="white", label="raw")
+    ax.plot([], [], "o", color="0.3", label="density-matched")
+    ax.legend(loc="upper center", bbox_to_anchor=(.5, -.2), fontsize=5.5, ncol=2)
+    ax.set_title("(c) Carina, NW vs SE", fontsize=7.5, loc="left")
+    save(fig, "fig8_comparison")
+
+
 def main():
     J = json.loads((DATA / "results_3d.json").read_text())
     sc = Table.read(data("scocen_lodestar.ecsv"))
@@ -388,6 +486,7 @@ def main():
     fig_los(sc, orr, J)
     fig_carina()
     fig_dr4()
+    fig_comparison()
     print("done")
 
 

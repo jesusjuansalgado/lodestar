@@ -233,6 +233,45 @@ tables or from `results_3d.json`; none is transcribed by hand.
 | `fig6_carina` | NW−SE gap vs local density, raw and matched |
 | `fig7_dr4` | σ_d and σ_v, DR3 → DR4 |
 
+## Comparison with other methods
+
+```bash
+pip install -e '.[compare]'
+git clone https://github.com/martaGG/S2D2 /somewhere/S2D2   # not vendored: no licence file
+export S2D2_PATH=/somewhere/S2D2
+python scripts/validate_s2d2.py        # our S2D2 driver == S2D2's own classes, to machine precision
+python scripts/compare_methods.py      # -> data/results_compare.json   (~2 min)
+python scripts/scale_combination.py    # -> data/results_scales.json
+```
+
+`scripts/baselines.py` implements every comparator once: the naive k-NN contrast
+(Casertano & Hut 1985; Schmeja 2011), a fixed-grid background in the style of CANDiSC's
+nearest-neighbour component (Obasi et al. 2026; reimplemented from the paper, whose code is
+not public) and its global 1×1 limit, HDBSCAN (scikit-learn), S2D2 (González et al. 2021,
+driven through S2D2's own `auxFuncts`, with only its O(N³) MST replaced), and the region-level
+Q, Λ_MSR and Σ_LDR.
+
+What it shows (current default, `any_detected`):
+
+* **Pure 3.1× ramp, no structure** — LODESTAR 0.00%; INDICATE 7.4% (15% of the dense
+  quarter); HDBSCAN 88–96%. S2D2 declines to run (Q = 0.73 ≥ 0.7), which is correct.
+* **Clusters on a ramp** — LODESTAR has the best F1 (85.9%; INDICATE 74.6%).
+* **3D Sco-Cen-like benchmark** — **INDICATE wins** (F1 93.3% vs 90.3%): with very
+  high-contrast clusters over a mild gradient a global reference works well.
+* **Carina** — *every* method's raw NW/SE gap vanishes or reverses at matched density,
+  including S2D2 (+11.8 → +0.5), whose significance also uses one global density. The Carina
+  conclusion does not depend on LODESTAR.
+* **Raw HDBSCAN is not a significance method**: it assigns 47–62% of a Poisson field to
+  clusters. Hunt & Reffert prune its output with a density test and a CMD classifier.
+* **S2D2's Q gate** also declines a field that is 10% clusters (Q ≈ 0.71); forced past it,
+  its completeness is 24–30%.
+
+**Scale combination.** `any_detected` ORs four separately BH-controlled scales, so the
+per-object multiplicity across the ladder is not controlled: realised, ~3 of 59 Poisson
+fields had discoveries (2–5 stars) against a nominal 1%. Bonferroni across scales before
+BH, or `combine_scales`, gives 0 of 55 at equal or slightly better F1
+(`scripts/scale_combination.py`).
+
 ## Choosing the parameters
 
 Chosen by measurement, not by argument. Every candidate was scored on matched 3D
@@ -310,6 +349,10 @@ scripts/
                              2D-vs-3D, measured LOS control, deconvolved depths,
                              contrast-vs-distance -> data/results_3d.json
   paper_figures.py           the manuscript figures
+  baselines.py               every comparison method, implemented once
+  compare_methods.py         LODESTAR vs INDICATE, k-NN, grid, HDBSCAN, S2D2; Q/MSR/LDR
+  validate_s2d2.py           checks our S2D2 driver against S2D2's own classes
+  scale_combination.py       how the four scales should be combined
   dr4_readiness.py           DR4 forecast + per-region plan
   run_carina.py              Buckner+2019 conclusions tested one by one
   run_scocen.py, run_orion.py   the per-region 3D runs
