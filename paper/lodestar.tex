@@ -47,31 +47,32 @@ tell a local overdensity from a large-scale density gradient.}
 alternatives, and ask what the third dimension contributes at \textit{Gaia} DR3
 precision.}
 % methods
-{\lodestar\ references each object to its own $k_{\rm bg}$ nearest neighbours.
-Under a locally Poisson null this gives an exact $p$-value per object and a
-contrast $\Lam$ in units of the local background; scales are combined per
-object before Benjamini--Hochberg FDR, and distance errors are resampled. We
-test it against \indicate, HDBSCAN, S2D2 and nearest-neighbour methods, and
-apply it to Sco-Cen and Orion in 3D and to the Carina Nebula in projection.}
+{\lodestar\ tests whether each object is denser than its own $k_{\rm bg}$
+nearest neighbours, at a ladder of scales. Its $p$-value, from the Gamma law of
+nearest-neighbour volumes, is exact conditionally on that local reference; we
+measure the calibration of the complete procedure on simulated nulls with
+realistic survey geometries. We compare it with \indicate, HDBSCAN, S2D2
+and nearest-neighbour methods on calibration and held-out fields, and apply
+it to Sco-Cen and Orion in 3D and to the Carina Nebula in projection.}
 % results
-{It returns no false discoveries on \NullFields{} Poisson fields or on a density
-ramp without substructure, and has the highest $F_1$ where clusters sit on a
-gradient; over a smooth background it matches \indicate\ only with a more
-global reference. Depth adds
-\ScoOnlyThree{} detections in Sco-Cen and \OriOnlyThree{} in Orion but is not
-equally trustworthy: Sco-Cen's neighbourhoods are less radially aligned than a
-depth-scrambled control, whereas
-Orion's are more aligned and deconvolution reduces $\sigma$~Ori from
-\OriSigmaObs{} to \OriSigmaInt{} pc. In Carina, a published NW/SE clustering
-difference of $\CmpIndCarRaw$ points falls to $\CmpIndCarMatched$ at matched
-local surface density, and no method or reference scale tested finds
-more than $\CarMatchedMaxAll$.}
+{On edge-free Poisson fields tail probabilities are within a factor
+\NcTailLo--\NcTailHi\ of nominal down to $10^{-4}$. Survey edges bias the
+reference in bounded 3D samples; given the window, the border correction
+restores the nominal false-discovery rate. On held-out fields \lodestar\
+matches \indicate\ in 2D and leads in 3D. Depth adds \ScoOnlyThree{}
+detections in Sco-Cen and \OriOnlyThree{} in Orion. With per-star parallax
+errors and systematics propagated, \ScoGroupsRes{} of \ScoGroupsDepth{}
+Sco-Cen groups are resolved in depth against \OriGroupsRes{} of
+\OriNGroups{} in Orion. In Carina, a published NW/SE clustering difference of
+$\CmpIndCarRaw$ points is $\CarIndAME$ [$\CarIndAMELo$, $\CarIndAMEHi$] at
+matched local surface density.}
 % conclusions
 {A globally referenced index measures density relative to the field mean, not
-association. A local reference separates the two and makes depth testable.
-Sco-Cen's third dimension carries real structure at DR3 and Orion's is at the
-limit of its parallaxes; for Carina, the decisive gain from \textit{Gaia} DR4 is
-in proper motion, not parallax.}
+local overdensity. A local reference separates the two. Sco-Cen shows
+evidence for resolved three-dimensional structure at DR3, whereas Orion's
+depths remain close to the parallax precision limit; for Carina, the
+\textit{Gaia} DR4 forecast is a gain in proper motion rather than in
+parallax.}
 
 \keywords{methods: statistical --
           open clusters and associations: general --
@@ -111,8 +112,9 @@ published observational result that sensitivity accounts for, nor what should
 replace the global reference.
 
 The alternative pursued here is to build the reference from each object's own
-neighbourhood, so that the footprint, holes, gradients and edges affect object
-and reference identically and cancel. Other approaches draw the line between
+neighbourhood, so that large-scale gradients enter object and reference alike;
+survey edges and holes do not cancel so simply, and Sect.~\ref{sec:window}
+treats them explicitly. Other approaches draw the line between
 gradient and substructure differently. The $\mathcal{Q}$ parameter of
 \citet{cartwright2004} was built specifically to distinguish a smooth radial
 gradient from fractal substructure, but characterises a region as a whole
@@ -132,10 +134,11 @@ something to be tested rather than assumed, and apply the same tests to two
 regions --- Sco-Cen and Orion --- that differ by a factor six in distance
 uncertainty and, as it turns out, give opposite answers.
 
-Section~\ref{sec:statistic} defines the statistic. Section~\ref{sec:calib}
-calibrates it, using \indicate\ as the reference point for the specific
-behaviours a local reference is meant to fix, and Sect.~\ref{sec:compare}
-compares it with the other approaches on the same fields. Section~\ref{sec:3d}
+Section~\ref{sec:statistic} defines the statistic and what it tests.
+Section~\ref{sec:calib} measures the calibration of the complete procedure on
+simulated nulls and sets out the behaviours a local reference is meant to
+fix, using \indicate\ as the reference point, and Sect.~\ref{sec:compare}
+compares it with the other approaches on calibration and held-out fields. Section~\ref{sec:3d}
 is the main
 application: Sco-Cen and Orion in three dimensions.
 Section~\ref{sec:carina} applies the same machinery in projection to the Carina
@@ -146,7 +149,22 @@ Section~\ref{sec:dr4} sets out what \textit{Gaia} DR4 will and will not settle.
 \section{The \lodestar\ statistic}
 \label{sec:statistic}
 
+\subsection{What is tested}
+
+\lodestar\ identifies objects whose local spatial density, at a specified
+scale, is significantly higher than the density of the surrounding reference
+population. The scale is set by the neighbour order $k$ and the reference by
+the object's $k_{\rm bg}$ nearest neighbours. That is a statement about local
+overdensity only. It is not a statement about spatial association in general
+--- a group can be real and physically bound yet no denser than its
+surroundings at the scales tested --- nor about group membership, origin or
+star-formation history, which need kinematics and ages that a positional
+statistic does not see. We keep to that distinction throughout: ``detected''
+means ``a significant local overdensity at some $k \le 32$ relative to the
+$k_{\rm bg}$-neighbour reference''.
+
 \subsection{Construction}
+\label{sec:construction}
 
 For object $j$ at neighbour order $k$ in $D$ dimensions, let $r_k(j)$ be the
 distance to its $k$-th nearest neighbour and let $r_{\mathrm{ref},j}(k)$ be the
@@ -168,14 +186,44 @@ p_j(k) = P\!\left[\, \mathrm{Gamma}(k,1) \le u_j(k) \,\right].
 \label{eq:lambda}
 \end{equation}
 
-Under a locally Poisson null the enclosed volume $V_D r_k^D$ is
-$\mathrm{Gamma}(k, 1/\lambda)$ distributed by the Slivnyak--Mecke theorem, so
-$u \sim \mathrm{Gamma}(k,1)$ and $p$ is an exact one-sided $p$-value for
-overdensity. The normalisation gives $\Lam = 0$ for ``as dense as the local
-background'' and $\Lam = 3$ for eight times denser.
+Under a homogeneous Poisson process of \emph{known} intensity $\lambda$ the
+scaled volume $X = \lambda V_D r_k^D$ is exactly $\mathrm{Gamma}(k,1)$
+distributed (Slivnyak--Mecke theorem). The intensity is not known; it is
+estimated from the reference, $\hat Q = \lambda V_D r_{\mathrm{ref}}^D$, whose
+expectation under the null is $M_k$. Writing $\hat Q = M_k e^{\epsilon}$,
+Eq.~(\ref{eq:u}) is $u = X e^{-\epsilon}$, so $p$ is an exact one-sided
+$p$-value only conditionally on $\epsilon = 0$. Unconditionally, if
+$\epsilon$ were independent of $X$,
+\begin{equation}
+P(p \le \alpha) = \mathrm{E}_\epsilon\!\left[ G_k\!\left(G_k^{-1}(\alpha)\,
+e^{\epsilon}\right)\right] \;\longrightarrow\; \alpha\,
+\mathrm{E}\!\left[e^{k\epsilon}\right] \quad (\alpha \to 0),
+\label{eq:inflation}
+\end{equation}
+with $G_k$ the $\mathrm{Gamma}(k,1)$ distribution function: a tail inflation
+that grows as $\exp(k^2\sigma_\epsilon^2/2)$ with the scatter of the
+reference. Two things counteract it. The reference is a quantile over
+$k_{\rm bg}$ objects, so $\sigma_\epsilon$ is small; and $\epsilon$ is
+positively correlated with $X$, because the neighbours that set the reference
+share the object's own fluctuation, which pushes the procedure in the
+conservative direction. Whether the net effect is acceptable is an empirical
+question, answered in Sect.~\ref{sec:nullcal}. The normalisation gives
+$\Lam = 0$ for ``as dense as the local background'' and $\Lam = 3$ for eight
+times denser.
 
-There is no bounding box, no lattice and no mask, and therefore no user-drawn
-area for the answer to depend on.
+As a worked example, take $k = 8$ in three dimensions with $k_{\rm bg} = 2500$
+and $q_{\mathrm{ref}} = 0.75$. For object $j$ we find its eighth-neighbour
+distance $r_8(j)$; we take its 2500 nearest neighbours, look up each one's own
+eighth-neighbour distance, and set $r_{\mathrm{ref},j}(8)$ to the 75th
+percentile of those 2500 values. With $M_8 = 9.68$, the 75th percentile of
+$\mathrm{Gamma}(8,1)$, $u_j = 9.68\,[r_8(j)/r_{\mathrm{ref},j}(8)]^3$. An
+object whose eighth neighbour is half as far as the reference has
+$u_j = 1.21$, $\Lam_j = \log_2(8/1.21) = 2.7$ and $p_j = 3.9\times10^{-5}$.
+
+There is no bounding box and no lattice, and therefore no user-drawn area for
+the answer to depend on. There is, however, a survey window, which the
+reference does not see; Sect.~\ref{sec:window} shows when that matters and how
+to correct for it.
 
 \subsection{Scales and multiplicity}
 \label{sec:multiplicity}
@@ -214,7 +262,10 @@ detected because of one favourable draw.
 The ladder top and $q_{\mathrm{ref}}$ were chosen by measurement. Every
 candidate was scored on matched 3D Poisson nulls ($n = 13\,103$, five
 realisations, $q = 0.01$) and on synthetic fields with known truth
-(Table~\ref{tab:config}).
+(Table~\ref{tab:config}). These are \emph{calibration} fields: the choice was
+made on them, so the performance quoted on them is not independent of it.
+Section~\ref{sec:heldout} tests the frozen configuration on held-out fields
+from generator families that played no part in the choice.
 
 \begin{table}
 \caption{Configuration selection: false discoveries on matched Poisson nulls
@@ -251,13 +302,47 @@ rule, which on the \NullFields{} fields of Sect.~\ref{sec:calib} returned some i
 \NullFieldsAnyOld{}.
 
 The parameter that needs thought is $k_{\rm bg}$, which sets how local the
-reference is. It must comfortably exceed the combined membership of the
-structures that share an object's neighbourhood --- not only the richest --- or
-they raise their own reference and their contrast is lost; beyond that, a
-smooth background favours a larger value and one that varies on the scale of
-the structures a smaller one (Sect.~\ref{sec:compare}). We use 4000 for Sco-Cen
-(richest group 1805), 2500 for Orion and 800 for Carina;
-Appendix~\ref{app:kbg} shows how the results depend on that choice.
+reference is; it is a scientific choice, not a technical one, because it
+defines the population an object is compared with. In practice:
+\begin{enumerate}
+\item Take $k_{\rm bg} \approx 2$--$3\,N_{\max}$, where $N_{\max}$ is the
+      combined membership of the structures expected to share one
+      neighbourhood --- not only the richest. Below that a structure raises its
+      own reference and its contrast is lost.
+\item Keep $k_{\rm bg}$ as small as that allows. The reference then follows
+      background gradients on the scale of the structures, its scatter
+      $\sigma_\epsilon$ is still small ($k_{\rm bg} \gtrsim 8\max k$), and a
+      smaller fraction of each neighbourhood touches the survey edge.
+\item Run a ladder from about half to twice the chosen value and report which
+      results are stable across it (Appendix~\ref{app:kbg}).
+\end{enumerate}
+A smooth background well below the structures favours the upper end, one that
+varies on the scale of the structures the lower end (Sect.~\ref{sec:compare}).
+We use 4000 for Sco-Cen (richest group 1805), 2500 for Orion (25~Ori/OB1a and
+the ONC together about 1500) and 800 for Carina (the richest subclusters of
+the \citet{kuhn2014} decomposition have a few hundred members).
+
+\subsection{Survey edges and the border correction}
+\label{sec:window}
+
+A neighbour close to the boundary of the surveyed volume has a truncated
+$k$-NN ball, so its $r_k$ is too large. Objects just inside the boundary take
+their reference partly from such neighbours, their reference is inflated, and
+they look overdense; objects at the boundary itself have truncated balls of
+their own and look underdense. The two do not cancel. The effect is small in
+two dimensions with $k_{\rm bg}$ a few per cent of the sample and not small in
+three, where more of each neighbourhood lies near a boundary and $k_{\rm bg}$ is
+often a large fraction of the sample (Sect.~\ref{sec:nullcal}).
+
+When the survey window is known the remedy is the border, or minus-sampling,
+method of spatial statistics \citep{baddeley2015}: the reference for each
+object is taken only over neighbours whose own $k$-NN ball lies inside the
+window. Excluding truncated balls biases the reference slightly towards
+smaller radii, the conservative direction. The code accepts any window that
+returns each object's distance to its boundary, and provides three: a box, a
+grid mask, and the rectangle in $(l,b)$ times a distance shell that a
+parallax-selected sample occupies. Without a window the result is identical to
+the uncorrected statistic.
 
 \subsection{Implementation and cost}
 \label{sec:cost}
@@ -288,6 +373,74 @@ this paper.
 \section{Calibration}
 \label{sec:calib}
 
+\subsection{The null distribution of the complete procedure}
+\label{sec:nullcal}
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{fig9_nullcal}
+\caption{Calibration of the complete procedure on simulated nulls.
+  \textbf{(a)} Realised tail probability over nominal at $k = 32$, on periodic
+  Poisson fields of the four configurations used in this paper
+  ($\NcObjects$ objects each; error bars are Poisson): the theory of
+  Eq.~(\ref{eq:inflation}) with no edges. \textbf{(b)} Fraction of bounded
+  Poisson boxes with any discovery against the nominal $q$, pooled over the
+  four configurations, without and with the border correction; the dotted line
+  is the nominal rate. \textbf{(c)} The same at $q = 0.05$ for every null
+  geometry in the Orion configuration.}
+\label{fig:nullcal}
+\end{figure*}
+
+Equation~(\ref{eq:inflation}) says what to measure. On periodic Poisson fields
+there are no edges and $\lambda$ is known, so $\epsilon$ can be observed
+directly. At $k = 32$ its scatter is $\sigma_\epsilon = \NcSdEpsLo$--$\NcSdEpsHi$
+across the four configurations of this paper, which corresponds to an
+effective number of independent reference neighbours of only
+\NcNeffLo--\NcNeffHi\ of $k_{\rm bg}$ --- the neighbours' own neighbourhoods
+overlap heavily --- and its correlation with $\log X$ is
+$+\NcCorrLo$ to $+\NcCorrHi$. If $\epsilon$ and $X$ were independent the tail
+at $\alpha = 10^{-4}$ would run up to $\NcPredMax$ times nominal; the realised
+ratio $P(p \le \alpha)/\alpha$ lies between \NcTailLo\ and \NcTailHi\ for every
+scale, configuration and $\alpha$ from $10^{-2}$ to $10^{-4}$
+(Fig.~\ref{fig:nullcal}a), and between \NcObjLo\ and \NcObjHi\ for the
+per-object $p$-value after the Bonferroni step. Without edges, then, the
+$p$-values are calibrated to within the precision of the simulation.
+
+The complete procedure on bounded fields is a different matter. For each field
+we record the smallest $q$ at which BH makes any discovery, which gives the
+realised family-wise error rate at every nominal $q$ at once --- for BH under
+the global null with independent $p$-values it equals $q$. Over \NcBoxFields\
+Poisson boxes in the four configurations it is \NcBoxPlainOne\% at $q = 0.01$
+and \NcBoxPlainFive\% at $q = 0.05$, about twice nominal
+(Fig.~\ref{fig:nullcal}b). The \NullFields{} fields of the original
+calibration, all of which returned nothing, were consistent with that rate.
+The cause is the survey edge of Sect.~\ref{sec:window}: the median $\Lam$ of
+interior objects is biased upwards, and false discoveries sit between one and
+three $k=32$ radii inside the boundary. A broader suite
+(Table~\ref{tab:nullsuite}, \NcSuiteFields\ fields) makes the point sharply.
+Holes and irregular footprints raise the rate further, most in three
+dimensions: in the Orion configuration a fragmented footprint covering 20\% of
+the box returns discoveries in \NcFpPlainAny\ of \NcFpFields\ fields, up to
+\NcFpPlainMax\ stars. With the border correction the pooled rate on boxes is
+\NcBoxWinOne\% at $q = 0.01$ and \NcBoxWinFive\% at $q = 0.05$, and over the
+\NcEdgeFields\ fields whose null contains an edge, hole, footprint or cone
+\NcEdgeWinAny\ return any discovery at $q = 0.01$, against \NcEdgePlainAny\
+without it (Fig.~\ref{fig:nullcal}c).
+
+Two nulls are not edges and are not fixed by a window. A density gradient
+steep enough to vary by a large factor across one reference neighbourhood ---
+a $10\times$ ramp across a box, with $k_{\rm bg}$ nearly half the sample in the
+Orion configuration --- still returns discoveries in \NcRampWinAny\ of
+\NcRampWinFields\ fields, because the $q_{\mathrm{ref}} = 0.75$ quantile then
+samples the sparse side of the neighbourhood. And a sharp density step is
+flagged along its dense side, \NcStepOffset\ units inside it: by the definition
+of Sect.~\ref{sec:statistic} the dense edge of a step \emph{is} a local
+overdensity. Known completeness discontinuities should therefore be masked or
+modelled before the statistic is run, and $k_{\rm bg}$ kept as small as the
+structures allow.
+
+\subsection{What a local reference changes}
+
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{fig1_calibration}
@@ -312,9 +465,7 @@ results in Sect.~\ref{sec:3d} can be read with that known.
 Figure~\ref{fig:calib} shows the three behaviours. On a pure Poisson field the
 locally referenced contrast is centred on zero and returns no discoveries at
 $q = 0.01$, whereas a per-star $3\sigma$ cut with no multiplicity control flags
-61 of 8000 stars. Over all \NullFields{} Poisson fields used in this paper --- in
-two and three dimensions, from $n = 2000$ to $32\,000$ --- none returns a
-discovery. On a smooth $3.1\times$ density ramp containing no
+61 of 8000 stars. On a smooth $3.1\times$ density ramp containing no
 substructure whatsoever, the globally referenced index reports a mean of 1.66
 on the dense side against 0.33 on the sparse side and calls 7.2\% of stars
 clustered; \lodestar\ detects 0.0\%. Holding the data fixed and enlarging the
@@ -358,7 +509,13 @@ Sect.~\ref{sec:compare} extends the comparison to the other approaches.
 
 Calibration against \indicate\ establishes what a local reference changes.
 Whether it is the right design depends on the alternatives, so we run six other
-approaches on the same fields (Fig.~\ref{fig:compare}). The naive version of
+approaches on the same fields (Fig.~\ref{fig:compare}). They do not answer the
+same question --- \lodestar\ returns a per-object significance, \indicate\ a
+per-object index with a random-field threshold, HDBSCAN and S2D2 groups ---
+and $F_1$ against a truth of ``generated as a cluster member'' credits each
+output only as far as it can be read as a per-object flag. What follows is a
+comparison of their outputs and behaviour under selected synthetic
+conditions, not a general ranking of clustering algorithms. The naive version of
 $\Lam$ divides a star's $k$-nearest-neighbour surface density
 \citep{casertano1985} by the median over its $k_{\rm bg}$ neighbours and flags
 ratios above two; it is the nearest-neighbour method of \citet{schmeja2011} with
@@ -451,6 +608,61 @@ for strongly substructured regions; in 3D, where it applies no gate, it reaches
 $F_1 = \CmpStwoThreeFone\%$ at \CmpStwoThreePur\% purity. The Carina comparison
 is taken up in Sect.~\ref{sec:carina}.
 
+\subsection{Held-out validation}
+\label{sec:heldout}
+
+\begin{table*}
+\caption{Held-out validation: $F_1$ (\%) on fields from generator families
+         not used to choose any setting (\HoFieldsTwo\ 2D and \HoFieldsThree\ 3D
+         fields, \HoClusters\ clusters: Gaussian, Plummer and filamentary
+         profiles; 20--640 members; central contrast 3--100 over the local
+         background). \lodestar\ is frozen at the default of
+         Sect.~\ref{sec:config} with $k_{\rm bg}$ from the rule given there;
+         ``tuned'' competitors had their parameters chosen for $F_1$ on the
+         calibration fields (\indicate\ threshold $\times\HoIndMultTwo$ in 2D and
+         $\times\HoIndMultThree$ in 3D; HDBSCAN \texttt{min\_cluster\_size},
+         \texttt{min\_samples} of (\HoHdbTwo) and (\HoHdbThree)).}
+\label{tab:heldout}
+\centering
+\begin{tabular}{lrrrrrr}
+\hline\hline
+ & \multicolumn{3}{c}{2D background} & \multicolumn{3}{c}{3D background} \\
+method & uniform & ramp & patchy & uniform & ramp & patchy \\
+\hline
+\TableHeldoutRows
+\hline
+\end{tabular}
+\end{table*}
+
+The configuration was chosen on the fields above, so we test it on fields it
+has never seen (Table~\ref{tab:heldout}). Eight clusters per field are drawn
+with a random profile (Gaussian, Plummer, or a Gaussian filament of axis ratio
+four), membership (20--320 in 2D, 40--640 in 3D) and central contrast (3, 10,
+30 or 100 times the local background), on a uniform background, a $3\times$
+ramp, or a patchy background modulated by a factor three on the scale of the
+clusters. \lodestar\ is frozen: default ladder and $q_{\mathrm{ref}}$, and
+$k_{\rm bg}$ from the rule of Sect.~\ref{sec:config} (1000 in 2D and 2000 in
+3D, about three times the richest cluster) rather than tuned. The competitors
+are run both at their defaults and with the threshold (\indicate) or the two
+parameters (HDBSCAN) tuned for $F_1$ on the calibration fields.
+
+Averaged over backgrounds, \lodestar\ and \indicate\ are level in 2D ($F_1$ of
+\HoLodTwo\% and \HoIndTwo\%), \lodestar\ ahead on the ramp and behind on the
+patchy background; in 3D \lodestar\ has the highest $F_1$ of any method,
+\HoLodThree\% against \HoIndThree\% for \indicate\ and \HoHdbTThree\% for the
+tuned HDBSCAN. The border correction, conservative by construction, costs a
+little completeness in 3D (\HoLodBThree\%). Tuning did not transfer:
+\indicate\ tuned on the calibration fields, whose clusters are compact and
+rich, scores \HoIndTTwo\% on the held-out 2D fields, below its own default ---
+the circularity the held-out test is meant to expose. HDBSCAN recovers the most
+members (\HoHdbTTwoCompl\% in 2D) at a purity near a third, as a group finder
+without a significance test should. The methods differ most at low contrast:
+clusters only three times denser than their surroundings are recovered at
+\HoCThreeLodTwo\% by \lodestar\ and \HoCThreeIndTwo\% by \indicate\ in 2D, and
+at \HoCThreeLodThree\% and \HoCThreeIndThree\% in 3D; at ten times the
+background the figures are \HoCTenLodTwo\% and \HoCTenIndTwo\%, and
+\HoCTenLodThree\% and \HoCTenIndThree\%.
+
 %-------------------------------------------------------------------
 \section{Sco-Cen and Orion in three dimensions}
 \label{sec:3d}
@@ -466,7 +678,13 @@ $1.8 < \varpi < 4.0$ mas, $\mathrm{RUWE} < 1.4$ and
 $\varpi/\sigma_\varpi > 20$: 5512 stars spanning 250--521 pc with a median
 distance of 361 pc and $\sigd = 5.97$ pc. At $\varpi/\sigma_\varpi > 20$ the
 bias from inverting the parallax is below 0.3\%, so we invert directly rather
-than adopt Bayesian distances \citep{bailerjones2021}. The two samples therefore
+than adopt Bayesian distances \citep{bailerjones2021}; the posterior mode
+under an exponentially decreasing space density prior \citep{bailerjones2015}
+differs from $1/\varpi$ by at most \OriEDSDmax\% for any star and changes no
+group depth by more than \OriEDSDdepth\ pc. Every resampling below draws in
+parallax space, $\varpi + \sigma_\varpi\,\mathcal{N}(0,1)$, and inverts each
+draw, so the asymmetry of the distance errors is carried through. The two
+samples therefore
 differ by a factor six in depth precision while containing structures of comparable
 physical size, a few pc, which is what makes the comparison informative.
 
@@ -521,9 +739,11 @@ groups the 535-member $\rho$~Oph/L1688 is the most strongly detected; those
 three keep that order at every reference scale tested.
 
 One group stands out in the other direction. Scorpio-Body, with 373 published
-members, has \ScoRateScorpioBody\% of them detected. It is a real kinematic selection but not a
-local density structure, and a statistic referenced to the association's own
-envelope says so.
+members, has \ScoRateScorpioBody\% of them detected. It is a kinematic
+selection that is not a local overdensity at any scale tested relative to the
+association's own envelope. That is a statement about density only: it says
+nothing about whether its members share an origin, which is what the
+kinematic selection addresses.
 
 In Orion, \OriDet\% of stars are detected and the ONC, 25~Ori/OB1a, $\sigma$~Ori,
 $\lambda$~Ori and a small Monoceros group are recovered without being told they
@@ -552,78 +772,116 @@ next question.
 \subsection{Is the depth real?}
 \label{sec:los}
 
-\begin{figure}
+\begin{figure*}
 \centering
-\includegraphics[width=\columnwidth]{fig5_los}
-\caption{Line-of-sight alignment of $k = 32$ neighbourhoods, against a control
-  in which the distances are permuted among the objects and all genuine depth
-  structure is therefore destroyed. Sco-Cen sits \emph{below} its control,
-  Orion \emph{above} it. An excess over the control is the signature of
-  parallax smearing, not of radial structure.}
+\includegraphics[width=\textwidth]{fig5_los}
+\caption{The line-of-sight alignment diagnostic. \emph{Left, centre:}
+  distribution of the alignment between each $k = 32$ neighbourhood's major
+  axis and the line of sight, observed (filled) and with the distances
+  permuted among the objects (line); vertical lines are the medians, and the
+  titles give the excess with its 95\% interval from a sky-block bootstrap.
+  \emph{Right:} the excess as extra parallax noise of variance
+  $\zeta\sigma_\varpi^2$ is added, and its quadratic extrapolation to
+  $\zeta = -1$ (open symbols, $\pm2\sigma$). Neither excess differs from
+  zero at 95\%; the mocks of Table~\ref{tab:mocks} show that the
+  extrapolation is not reliable in every Orion configuration.}
 \label{fig:los}
-\end{figure}
+\end{figure*}
 
 A neighbourhood elongated along the line of sight can be a real filament or a
-smeared point. The two are separable because the smearing has a known null: if
-the distances are permuted among the objects, all real depth structure is
-destroyed while the distance error distribution is preserved. Comparing the
-observed alignment against that control isolates the instrumental part.
+smeared point, and the original version of this paper proposed to tell them
+apart with the alignment between each $k = 32$ neighbourhood's major axis and
+the line of sight, compared with a control in which the distances are
+permuted among the objects. We have now given that diagnostic uncertainties
+and tested it, and it does not bear the weight we put on it.
 
-The two regions give opposite answers (Fig.~\ref{fig:los}). Sco-Cen's
-neighbourhoods have a median line-of-sight alignment of \ScoLosObs{} against a
-scrambled control of \ScoLosCtrl, an excess of $\ScoLosEx$: they are \emph{less} radially
-aligned than a sample with no depth structure at all, which is what genuine,
-resolved three-dimensional structure looks like. Orion gives \OriLosObs{}
-against a control of \OriLosCtrl, an excess of $\OriLosEx$ --- its neighbourhoods are \emph{more}
-radially aligned than a depth-scrambled sample, which is the signature of
-parallax smearing rather than of physics.
+Sco-Cen's median alignment is \ScoLosObs\ against a control of \ScoLosCtrl,
+an excess of $\ScoLosEx$ with a 95\% interval of [$\ScoLosLo$, $\ScoLosHi$];
+Orion's is \OriLosObs\ against \OriLosCtrl, an excess of $\OriLosEx$
+[$\OriLosLo$, $\OriLosHi$] (Fig.~\ref{fig:los}). The intervals come from a
+bootstrap over \ScoLosBlocks\ and \OriLosBlocks\ sky blocks
+\citep{kunsch1989}, because neighbouring stars share their neighbourhoods and
+are not independent; the permutation scatter of the control itself is an
+order of magnitude smaller. Neither excess differs from zero at 95\%.
+Parallax systematics (below) move them within [$\ScoLosSysLo$,
+$\ScoLosSysHi$] and [$\OriLosSysLo$, $\OriLosSysHi$].
 
-We note that this diagnostic has no universal baseline: a uniform box at 400 pc
-gives 0.47 and a uniform shell around the Sun gives 0.27, because volume grows
-as $r^2$. Only the comparison against the region's own scrambled control is
-interpretable, which is why the control is measured here rather than assumed.
+Mocks with known truth in each sample's geometry and error distribution
+(Table~\ref{tab:mocks}, \MockSeeds\ realisations each) show what the
+diagnostic measures. It does not separate the cases it was meant to:
+spherical clusters, radial filaments and transverse filaments all sit below
+their control in the Orion geometry ($\MockSphereOri$, $\MockRadialOri$,
+$\MockTransOri$ without errors), and only clusters superposed at different
+distances along the same sightlines sit above it ($\MockLayerSco$ in the
+Sco-Cen geometry, $\MockLayerOri$ in Orion's). What it responds to is
+superposition along the line of sight, which in Orion is known to exist. The
+parallax errors move it too, by up to \MockShiftMax\ at Orion's precision,
+and they can erase a layered signal altogether, but in no mock without
+superposed layers do they turn the excess positive. Extrapolating to zero
+error by adding noise of variance $\zeta\sigma_\varpi^2$ in parallax space
+\citep[SIMEX;][]{cook1994} recovers the error-free excess in the Sco-Cen
+geometry but not in every Orion configuration, so it cannot certify the
+observed values either; for the record, it gives $\ScoLosSimex$ and
+$\OriLosSimex$ (Fig.~\ref{fig:los}, right). We therefore withdraw the
+interpretation of the original manuscript --- that Orion's excess is the
+signature of parallax smearing and Sco-Cen's deficit that of resolved
+structure --- and answer the question with the group depths instead.
 
 \subsection{Intrinsic group depths}
+\label{sec:depths}
 
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{fig4_depths}
-\caption{Observed line-of-sight depth of each group (grey), the same depth after
-  removing the distance error in quadrature (blue), and the group's median
-  $\sigd$ (red cross). In Sco-Cen $\sigd$ is far smaller than every depth and
-  the deconvolution barely matters; in Orion it is comparable to the depths, and
-  $\sigma$~Ori falls from \OriSigmaObs{} to \OriSigmaInt{} pc while the
-  Monoceros group is consistent with zero intrinsic depth.}
+\caption{Observed line-of-sight depth of each group (grey), the intrinsic
+  depth after removing each member's own distance error in quadrature (blue)
+  with its 95\% interval over a member bootstrap and parallax systematics, and
+  the members' rms $\sigd$ (red cross). Groups whose intrinsic variance is not
+  positive at 97.5\% are marked ``not resolved''.}
 \label{fig:depths}
 \end{figure*}
 
-For each group we measure the dispersion along its own radial direction, the
-dispersion perpendicular to it, and the intrinsic depth obtained by removing
-the median $\sigd$ of its members in quadrature (Fig.~\ref{fig:depths}).
-Groups are the published SigMA memberships for Sco-Cen and single-linkage
-groups at 4 pc on the stable detections for Orion.
+For each group we measure the dispersion along its own mean line of sight and
+remove the distance error in quadrature. The error variance removed is the
+mean of the members' $\sigd^2$; the original manuscript removed the square of
+their median, which understates it whenever the errors have a tail --- for
+$\sigma$~Cen the rms $\sigd$ is \ScoSigmaCenSdRms\ pc against a median of
+\ScoSigmaCenSdMed\ pc. The uncertainty combines a bootstrap over members with
+a Monte Carlo over parallax systematics: a global zero-point offset of
+\SysGlobal~$\mu$as and a magnitude-dependent term of $\pm\SysMag~\mu$as across
+$G = 12$--18 \citep{lindegren2021}, and a spatially correlated field of rms
+\SysField~$\mu$as, the small-separation angular covariance of \textit{Gaia}
+EDR3 parallaxes \citep{maizapellaniz2021}, with correlation lengths from
+\SysThetaLo\ to \SysThetaHi\ degrees. A group is \emph{resolved} in depth if
+its intrinsic variance is positive with probability above 97.5\%. As a check
+that does not assume the errors are Gaussian in distance, SIMEX in parallax
+space gives the same intrinsic depths within their intervals, except for a
+few Sco-Cen groups whose error tails make the linear extrapolation
+overcorrect. Groups are the published SigMA memberships for Sco-Cen and
+single-linkage groups at 4 pc on the stable detections for Orion
+(Fig.~\ref{fig:depths}).
 
-In Sco-Cen all \ScoGroupsDepth{} groups with at least 25 members have observed depths
-exceeding their own distance error, typically by an order of magnitude:
-$\sigma$~Cen is $14.9$ pc deep with $\sigd = 0.5$ pc, $\phi$~Lup $14.9$ pc with
-$\sigd = 0.9$ pc. The deconvolution changes these numbers in the second decimal
-place. These depths are measurements.
+In Sco-Cen \ScoGroupsRes{} of the \ScoGroupsDepth{} groups with at least 25
+members are resolved: $\sigma$~Cen has an observed depth of \ScoSigmaCenObs\
+pc and an intrinsic depth of \ScoSigmaCenInt\ pc, $\phi$~Lup \ScoPhiLupObs\ and
+\ScoPhiLupInt\ pc. Those not resolved are \ScoUnresolved, the smaller or more
+distant groups. At 140 pc the parallax systematics move a depth by a few
+tenths of a parsec. These depths are measurements.
 
 In Orion the same exercise is a different kind of statement. The ONC has an
-observed depth of \OriONCObs{} pc against $\sigd = \OriONCSd$ pc, leaving
-\OriONCInt{} pc intrinsic; 25~Ori/OB1a \OriTwentyFiveObs{} against
-\OriTwentyFiveSd, leaving \OriTwentyFiveInt; $\lambda$~Ori \OriLambdaObs{}
-against \OriLambdaSd, leaving \OriLambdaInt. But $\sigma$~Ori falls from an
-observed \OriSigmaObs{} pc to an intrinsic \OriSigmaInt{} pc once its
-$\sigd = \OriSigmaSd$ pc is removed, and the \OriMonN-star Monoceros group, with
-an observed depth of \OriMonObs{} pc and $\sigd = \OriMonSd$ pc, has no
-measurable intrinsic depth at all. \OriGroupsRes{} of the \OriNGroups{} Orion
-groups are resolved in depth; in Sco-Cen the figure is \ScoGroupsRes{} of
-\ScoGroupsDepth. The Orion depths hold for $k_{\rm bg}$ between \OriStableLo{}
-and \OriStableHi{} ($\sigma$~Ori between \OriSigmaMin{} and \OriSigmaMax{} pc),
-and the Monoceros group has no measurable depth at every setting; with a much
-more local or an almost global reference it is the single-linkage grouping, not
-the depths, that breaks down (Appendix~\ref{app:kbg}).
+intrinsic depth of \OriONCInt\ pc [\OriONCLo, \OriONCHi] under an rms
+$\sigd = \OriONCSd$ pc, and 25~Ori/OB1a \OriTwentyFiveInt\ pc
+[\OriTwentyFiveLo, \OriTwentyFiveHi]; both are resolved. $\lambda$~Ori, at
+\OriLambdaInt\ pc [\OriLambdaLo, \OriLambdaHi], is not resolved at 97.5\%.
+$\sigma$~Ori, observed at \OriSigmaObs\ pc against $\sigd = \OriSigmaSd$ pc,
+is consistent with zero intrinsic depth (below \OriSigmaHi\ pc at 95\%), and so
+is the \OriMonN-star Monoceros group (below \OriMonHi\ pc). The original
+manuscript gave $\sigma$~Ori an intrinsic depth of \OriSigmaPubl\ pc; that
+number came from the median error and does not survive the per-star
+treatment. \OriGroupsRes{} of the \OriNGroups{} Orion groups are resolved in
+depth, against \ScoGroupsRes{} of \ScoGroupsDepth\ in Sco-Cen. The groups and
+their depths are stable for $k_{\rm bg}$ between \OriStableLo{} and
+\OriStableHi{} (Appendix~\ref{app:kbg}).
 
 \subsection{Contrast against distance}
 
@@ -635,6 +893,17 @@ nearest and most distant quantiles, which is an edge effect --- stars at the
 front and back of a bounded sample have neighbourhoods that are truncated --- and
 not a distance-dependent bias in the statistic.
 
+That edge effect is the one Sect.~\ref{sec:window} corrects, so every
+decision-dependent number was recomputed with the border correction
+(Table~\ref{tab:window}). For Orion the window is the parent selection itself,
+$190^\circ < l < 220^\circ$, $-30^\circ < b < 0^\circ$ and
+$1.8 < \varpi < 4.0$ mas, and \WinOriValid\% of reference neighbours survive
+it. The detected fraction becomes \WinOriDet\%, depth still adds as many
+detections, and the group depths move by a few tenths of a parsec, although
+the 41-star Monoceros group is no longer recovered as a unit. The SigMA census
+of Sco-Cen has no survey window of its own --- every star is a member --- and
+with the sky rectangle and distance range it spans nothing changes.
+
 %-------------------------------------------------------------------
 \section{Carina in projection}
 \label{sec:carina}
@@ -645,8 +914,9 @@ not a distance-dependent bias in the statistic.
 \caption{The Carina NW/SE comparison. \emph{Left:} the NW$-$SE gap in the
   fraction of stars called clustered, within bins of local surface density.
   \emph{Right:} the same gap raw and after density matching. The globally
-  referenced index reports $+38.7$ points overall and $+2.0$ at matched
-  density.}
+  referenced index reports $\CmpIndCarRaw$ points overall and
+  $\CmpIndCarMatched$ [$\CarIndMatchedLo$, $\CarIndMatchedHi$] at matched
+  density (95\% interval from a block bootstrap).}
 \label{fig:carina}
 \end{figure}
 
@@ -684,19 +954,45 @@ of the field with the material in between set aside. The NW figure is stable at
 true box is probably slightly tighter, an error in the conservative direction.
 
 The NW is $2.5\times$ denser than the SE in median local surface density,
-11.80 against 4.81 stars pc$^{-2}$. Measuring the local surface density of each
-star from its ten nearest neighbours and comparing the two regions within bins
-of that density (Fig.~\ref{fig:carina}), the globally referenced gap of $+38.7$
-percentage points falls to $+2.0$: 5.3\% of it survives. In three of the four
-density bins the two regions are indistinguishable. Under the locally
-referenced statistic the raw gap is $\CarLodRaw$ points and the
-density-matched gap is $\CarLodMatched$, i.e. at the same local surface density
-SE stars are \emph{more} likely to sit in a significant local overdensity. Both
-depend on how local the reference is. As $k_{\rm bg}$ grows from \CarKbgLo{} to
-\CarKbgHi{} stars the raw gap rises from $\CarRawMin$ to $\CarRawMax$ --- a
-near-global reference reproduces the globally referenced result --- while the
-matched gap stays between $\CarMatchedMin$ and $\CarMatchedMax$
-(Appendix~\ref{app:kbg}). The raw contrast gap measures the scale of the
+11.80 against 4.81 stars pc$^{-2}$. The question is then a conditional one,
+and we state it as a null hypothesis: \emph{at fixed local surface density,
+the probability that a star is called clustered does not depend on whether it
+lies in the NW or the SE.} Stars in one cluster are not independent draws, so
+every interval below comes from resampling \CarBlockPc$\times$\CarBlockPc\ pc
+blocks of the field (\CarBlocks\ blocks), not stars; star-level tests reject
+the null for every method and reference scale, and are not to be trusted
+here.
+
+We answer it two ways. First, as in the original manuscript, the NW$-$SE
+difference within four equal-count bins of the local surface density
+measured from each star's ten nearest neighbours, weighted by the smaller
+count in each bin (Fig.~\ref{fig:carina}). The globally referenced gap of
+$\CmpIndCarRaw$ [$\CarIndRawLo$, $\CarIndRawHi$] points becomes
+$\CmpIndCarMatched$ [$\CarIndMatchedLo$, $\CarIndMatchedHi$]. Second, as a
+continuous adjustment, a logistic regression of the flag on a cubic in
+$\log\Sigma$, the region, and their interaction, from which the average
+difference in probability between the regions at each star's own density
+is $\CarIndAME$ [$\CarIndAMELo$, $\CarIndAMEHi$] points. The binned estimate
+is not sensitive to its construction as long as the bins hold equal numbers
+of stars: from three to eight bins and with densities from 5, 10 or 20
+neighbours it lies between $\CarIndSensCountLo$ and $\CarIndSensCountHi$.
+Coarse equal-width bins leave most of the density difference inside the bins
+and return up to $\CarIndSensWidthHi$, which is why the regression, which has
+no bins, is the estimate we prefer.
+
+Under the locally referenced statistic the raw gap is $\CarLodRaw$
+[$\CarLodRawLo$, $\CarLodRawHi$] points and the matched gap $\CarLodMatched$
+[$\CarLodMatchedLo$, $\CarLodMatchedHi$], i.e. at the same local surface
+density SE stars are \emph{more} likely to sit in a significant local
+overdensity; the regression gives $\CarLodAME$ [$\CarLodAMELo$,
+$\CarLodAMEHi$]. Both depend on how local the reference is. As $k_{\rm bg}$
+grows from \CarKbgLo{} to \CarKbgHi{} stars the raw gap rises from
+$\CarRawMin$ to $\CarRawMax$ --- a near-global reference reproduces the
+globally referenced result --- while the matched gap stays between
+$\CarMatchedMin$ and $\CarMatchedMax$ (Appendix~\ref{app:kbg}). With the
+border correction, using the convex hull of the catalogue as the window of
+this contiguous X-ray and infrared field, it is $\WinCarMatched$
+(Table~\ref{tab:window}). The raw contrast gap measures the scale of the
 reference; the density-matched gap is the robust quantity.
 
 The same test gives the same answer for every method of Sect.~\ref{sec:compare}
@@ -708,17 +1004,17 @@ $\CmpGlobCarMatched$, and HDBSCAN from $\CmpHdbCarRaw$ to $\CmpHdbCarMatched$.
 How large a raw gap each method reports depends on how global its reference is;
 none finds a matched difference larger than $\CmpMaxMatched$ points.
 
-That reversal should not be over-read: matching on absolute surface density
-holds fixed the quantity the global index responds to and deliberately not the
-quantity a contrast responds to, so some reversal is expected by construction.
-The density-matched test is a fair test of the global index's own stated
-density independence, which it fails; it is not by itself proof that the SE is
-more strongly clustered, and its sign depends on the reference scale. The
-defensible statement is that the two regions differ primarily in surface
-density: at matched density the difference in clustering lies between
-$\CarMatchedMin$ and $\CarMatchedMax$ points for every reference scale tested,
-against $\CmpIndCarRaw$ as published, and the inference to differences in star
-formation activity is not supported by this measurement.
+The reversal under the local reference should not be over-read. Matching on
+absolute surface density holds fixed the quantity the global index responds to
+and deliberately not the quantity a contrast responds to, so some reversal is
+expected by construction, and its sign changes with the reference scale. The
+density-matched test is a fair test of the global index's own stated density
+independence, which it fails; it is not by itself evidence that the SE is more
+strongly clustered. What the measurement supports is narrower: the two regions
+differ primarily in surface density. At matched density the globally
+referenced difference is at most $\CarIndAMEHi$ points at 97.5\%, against
+$\CmpIndCarRaw$ as published, and the inference from the raw difference to
+differences in star-formation activity is not supported by this measurement.
 
 Two related results follow from the same run. Of the four sub-clusters flagged
 in \citet{buckner2019} as possible field fluctuations, R and F are confirmed ---
@@ -757,7 +1053,7 @@ mass-segregation measures can disagree for exactly that reason, so we note the
 difference rather than resolve it.
 
 %-------------------------------------------------------------------
-\section{What \textit{Gaia} DR4 will settle}
+\section{What \textit{Gaia} DR4 is forecast to settle}
 \label{sec:dr4}
 
 \begin{figure}
@@ -777,14 +1073,16 @@ field: on synthetic fields 3D still wins at $\sigd = \CrossDeepMax$ pc in a
 300 pc deep field, while in a 40 pc shell 2D takes over between
 $\sigd = \CrossThinLo$ and \CrossThinHi{} pc.
 Whether the recovered depths are \emph{real} is governed by $\sigd$ against the
-structure size --- the distinction Sect.~\ref{sec:los} and
-Fig.~\ref{fig:depths} make concrete, and the reason Orion can gain \OriOnlyThree{} detections from depth while its group
-depths still need deconvolving.
+structure size --- the distinction Sect.~\ref{sec:depths} and
+Fig.~\ref{fig:depths} make concrete, and the reason Orion can gain
+\OriOnlyThree{} detections from depth while only \OriGroupsRes{} of its
+\OriNGroups{} groups are resolved in depth.
 
 \textit{Gaia} DR4, due on 2 December 2026, rests on 66 months of data against
-DR3's 34. We take the gains from ESA's published performance model
-\citep{esaperf}: the parallax error shrinks by $1/0.749 = 1.34$ and the
-proper-motion error by $0.96/(0.54 \times 0.749) = 2.37$. The photon-noise
+DR3's 34. Everything in this section is a forecast: DR3 error bars
+propagated with ESA's published performance model \citep{esaperf}, and not a
+measurement. The model gives a parallax error smaller by $1/0.749 = 1.34$ and a
+proper-motion error smaller by $0.96/(0.54 \times 0.749) = 2.37$. The photon-noise
 scalings $T^{-1/2}$ and $T^{-3/2}$ would give 1.39 and 2.70, the latter
 noticeably optimistic. The same model reproduces the median parallax error of
 the Orion sample to 2\% (47.3 against 46.5~$\mu$as at $G = 16.0$), which is why
@@ -797,8 +1095,9 @@ magnitude, colour and position at the level of a few tens of $\mu$as
 \citep{lindegren2021}. It is a calibration systematic rather than a noise term
 and need not follow the same scaling. A 10~$\mu$as variation across a group's
 members corresponds to 1.3~pc at Orion's distance, comparable to the smallest
-intrinsic depths in Fig.~\ref{fig:depths}. As the statistical error falls, the
-zero-point rather than the noise will set the limit on differential depth.
+intrinsic depths in Fig.~\ref{fig:depths}; Sect.~\ref{sec:depths} propagates
+that systematic for DR3. As the statistical error falls, the zero-point rather
+than the noise will set the limit on differential depth.
 
 \begin{table}
 \caption{\textit{Gaia} DR4 forecast from ESA's performance model. Carina's DR3
@@ -826,18 +1125,17 @@ Sco-Cen is already three-dimensional and stays so; DR4 tightens $\sigd$ to
 cores under this statistic are genuinely multiple or are SigMA's own
 mode-merging.
 
-Orion is the region that changes most, though DR4 alone does not finish the
-job: $\sigd/\mathrm{size}$ falls from 1.51 to 1.13, closer to unity but not
-below it, while the variance the deconvolution has to remove falls by 44\%.
-The cleanest single test available is whether the line-of-sight excess of
-Sect.~\ref{sec:los} survives. If the excess of $\OriLosEx$ persists once $\sigd$ falls to
-4.54 pc, it is not instrumental and Orion has
-real radial structure; if it collapses towards the Sco-Cen sign, the DR3 excess
-was smearing. Either outcome is informative, and the measurement is already
-specified.
+Orion is forecast to change most, though DR4 alone would not finish the job:
+$\sigd/\mathrm{size}$ falls from 1.51 to 1.13, closer to unity but not below
+it, while the error variance the deconvolution has to remove falls by 44\%.
+The test is already specified by Sect.~\ref{sec:depths}: whether
+$\lambda$~Ori, now at \OriLambdaInt\ pc and not resolved at 97.5\%, and
+$\sigma$~Ori, now below \OriSigmaHi\ pc, become resolved once their error
+variance is nearly halved, with the parallax systematics propagated as they
+are here.
 
-For Carina, depth is out of reach and stays out of reach; a 3D run should not be
-attempted at DR4. The gain there is kinematic: at $G = 17$, $\sigma_v$ falls
+For Carina, depth is out of reach and is forecast to stay so; a 3D run should
+not be attempted at DR4. The forecast gain there is kinematic: at $G = 17$, $\sigma_v$ falls
 from 0.85 to 0.36 km s$^{-1}$, sub-km/s for the intermediate-mass
 population at 2.35 kpc.
 That allows the NW/SE comparison of Sect.~\ref{sec:carina} to be repeated in
@@ -861,39 +1159,58 @@ is the natural cross-check for the result.
 \label{sec:conclusions}
 
 \begin{enumerate}
-\item Referencing a clustering index to each object's own neighbourhood rather
-      than to a global control field removes the dependence on the user-drawn
-      area and on large-scale gradients, at no cost in recovery on homogeneous
-      fields. The statistic returns no false discoveries on \NullFields{}
-      Poisson fields in two and three dimensions and flags none of a
-      $3.1\times$ ramp with no substructure.
-\item Against six other approaches on the same fields it has the highest
-      $F_1$ where clusters sit on a gradient. \indicate\ does better for
-      high-contrast clusters over a smooth background, where a global reference
-      is the right one; \lodestar\ matches it there once $k_{\rm bg}$ makes its
-      reference comparably global, while \indicate\ has no setting that
-      recovers the gradient case. HDBSCAN, having no significance test,
-      assigns about half of a Poisson field to clusters.
+\item \lodestar\ tests for local overdensity: whether an object is
+      significantly denser, at some scale $k \le 32$, than its own
+      $k_{\rm bg}$ nearest neighbours. Referencing to the object's
+      neighbourhood rather than to a global control field removes the
+      dependence on the user-drawn area and on large-scale gradients; it flags
+      none of a $3.1\times$ ramp with no substructure.
+\item Its $p$-value is exact conditionally on the local reference. On
+      edge-free Poisson fields the complete procedure is calibrated to within a
+      factor \NcTailLo--\NcTailHi\ down to $10^{-4}$. Survey edges bias the
+      reference of bounded samples, above all in 3D with $k_{\rm bg}$ a large
+      fraction of the sample; given the window, the border-corrected
+      reference restores the nominal false-discovery rate on boxes, holes,
+      irregular footprints and heliocentric cones. Steep gradients across one
+      reference neighbourhood and sharp density steps remain the user's to
+      mask or model.
+\item On held-out fields it matches \indicate\ in 2D and has the highest $F_1$
+      of the methods compared in 3D, with competitors tuned on the calibration
+      fields doing no better than at their defaults. \indicate\ does better
+      for high-contrast clusters over a smooth background, where a global
+      reference is the right one; \lodestar\ approaches it there as
+      $k_{\rm bg}$ makes its reference more global.
 \item In three dimensions it recovers the SigMA groups in Sco-Cen and the Orion
       associations from positions alone, and depth adds \ScoOnlyThree{} and
-      \OriOnlyThree{} detections respectively over the projected view of the
-      identical stars.
-\item Depth is not equally trustworthy in the two regions. Sco-Cen's
-      neighbourhoods are less radially aligned than a depth-scrambled control
-      ($\ScoLosEx$) and all \ScoGroupsDepth{} SigMA groups are resolved in
-      depth. Orion's are more aligned ($\OriLosEx$), and deconvolution takes
-      $\sigma$~Ori from \OriSigmaObs{} to \OriSigmaInt{} pc and the Monoceros
-      group to zero. At DR3, Sco-Cen's third dimension
-      carries real structure and Orion's is at the limit of what the parallaxes
-      support.
-\item In Carina, a projected region comparison reported as a
-      $\CmpIndCarRaw$ point difference in clustering is $\CmpIndCarMatched$ at
-      matched local surface density; no method compared, and \lodestar\ at no
-      reference scale tested, finds more than $\CarMatchedMaxAll$. The two
-      regions differ primarily in density.
-\item \textit{Gaia} DR4 will not make Carina a three-dimensional problem. It
-      will make it a kinematic one, at 0.36 km s$^{-1}$.
+      \OriOnlyThree{} detections over the projected view of the identical
+      stars; both hold with the border correction.
+\item With per-star parallax errors and systematics propagated,
+      \ScoGroupsRes{} of \ScoGroupsDepth{} Sco-Cen groups are resolved in
+      depth, against \OriGroupsRes{} of \OriNGroups{} in Orion, where
+      $\sigma$~Ori and the Monoceros group are consistent with zero intrinsic
+      depth. Sco-Cen shows evidence for resolved three-dimensional structure at
+      DR3, whereas Orion's depths remain close to the parallax precision
+      limit. The line-of-sight alignment diagnostic of the original manuscript
+      measures superposition along the line of sight rather than smearing,
+      and is not used as evidence.
+\item In Carina, a projected region comparison reported as a $\CmpIndCarRaw$
+      point difference in clustering is $\CarIndAME$ [$\CarIndAMELo$,
+      $\CarIndAMEHi$] at matched local surface density. The two regions differ
+      primarily in density.
+\item The DR4 forecast does not make Carina a three-dimensional problem; it
+      makes it a kinematic one, at 0.36 km s$^{-1}$.
 \end{enumerate}
+
+\section*{Data availability}
+The code, the configuration of every run, the fixed random seeds, the
+synthetic-data generators and the scripts that produce every number, table
+and figure in this paper from the public catalogues are available at
+\url{https://github.com/jesusjuansalgado/lodestar} (version~0.3.0); an archived
+release with a DOI will accompany the published version. The numbers in the
+text are written by \texttt{scripts/paper\_numbers.py} from the result files of
+the pipeline, which also checks the claims the text makes against them. The
+input catalogues are those of \citet{ratzenbock2023}, \citet{zari2018} matched
+to \textit{Gaia} DR3, and \citet{kuhn2014}.
 
 \begin{acknowledgements}
 This work made use of data from the European Space Agency mission {\it Gaia},
@@ -932,7 +1249,7 @@ quantity & per-scale OR & per-object \\
 \end{tabular}
 \end{table}
 
-\section{Sensitivity to $k_{\rm bg}$}
+\section{Sensitivity to \texorpdfstring{$k_{\rm bg}$}{k\_bg}}
 \label{app:kbg}
 
 $k_{\rm bg}$ sets how local the reference is (Sect.~\ref{sec:compare}), so every
@@ -996,6 +1313,75 @@ $k_{\rm bg}$ & $/N$ & det.\% & $>$50\% & 3D only & L1688 & $\sigma$~Cen & Sco-Bo
 $k_{\rm bg}$ & $/N$ & det.\% & 3D only & ONC & 25~Ori & $\lambda$~Ori & $\sigma$~Ori & Mon \\
 \hline
 \TableKbgOrion
+\hline
+\end{tabular}
+\end{table}
+
+\section{Null suite, mocks and border correction}
+\label{app:suite}
+
+Table~\ref{tab:nullsuite} lists every null geometry of Sect.~\ref{sec:nullcal}
+(\texttt{null\_calibration.py}), Table~\ref{tab:mocks} the line-of-sight mocks
+of Sect.~\ref{sec:los} (\texttt{depth\_diagnostic.py}), and
+Table~\ref{tab:window} the decision-dependent numbers of the paper with and
+without the border correction of Sect.~\ref{sec:window}
+(\texttt{window\_robustness.py}). In the null suite ``holes'' are circular or
+spherical holes of radius 6--16 units; ``footprint'' is the upper 50\% or 20\%
+of a smoothed Gaussian random field, the latter a set of islands joined by
+narrow necks; ``patchy'' is a completeness pattern varying fourfold on a
+25-unit half-wavelength; the cones are uniform in volume between the stated
+distances, with and without line-of-sight smearing of
+$\sigd \propto d^2$ at the precision of each sample.
+
+\begin{table}
+\caption{Null suite: fields, fields with any discovery at $q = 0.01$, and the
+         percentage with any discovery at $q = 0.05$, without and with the
+         border correction.}
+\label{tab:nullsuite}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrrrr}
+\hline\hline
+ & & \multicolumn{2}{c}{no window} & \multicolumn{2}{c}{border-corrected} \\
+geometry & fields & $q\!=\!0.01$ & $0.05$ (\%) & $q\!=\!0.01$ & $0.05$ (\%) \\
+\hline
+\TableNullSuite
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table*}
+\caption{The line-of-sight excess on mocks of known truth in each sample's
+         geometry and error distribution: without errors, with the sample's
+         parallax errors, and extrapolated to zero error by SIMEX (mean and
+         standard error over \MockSeeds\ realisations).}
+\label{tab:mocks}
+\centering
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{llrrr}
+\hline\hline
+geometry & mock & error-free & with errors & SIMEX \\
+\hline
+\TableMocks
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table}
+\caption{Decision-dependent results at the adopted $k_{\rm bg}$ without and
+         with the border correction. Windows: Orion, the parent selection;
+         Sco-Cen, the sky rectangle and distance range of the sample; Carina,
+         the convex hull of the catalogue.}
+\label{tab:window}
+\centering
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrr}
+\hline\hline
+quantity & no window & border-corrected \\
+\hline
+\TableWindowRows
 \hline
 \end{tabular}
 \end{table}

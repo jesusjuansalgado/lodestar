@@ -244,52 +244,130 @@ def fig_orion(orr, J):
 
 # ===================================================================== FIG 4
 def fig_depths(J):
-    """Group depths, observed and deconvolved for the distance error."""
-    fig, axes = plt.subplots(1, 2, figsize=(TWO, 2.6))
-
-    for ax, key, ttl in [(axes[0], "scocen", "Sco-Cen"), (axes[1], "orion", "Orion")]:
-        rows = sorted(J[key]["depths"], key=lambda r: -r["n"])
-        rows = rows[:14] if key == "scocen" else rows
-        names = []
-        for r in rows:
-            if key == "orion":
-                names.append(name_orion(r["l"], r["b"]) or r["group"])
-            else:
-                names.append(r["group"].split("/")[-1])
+    """Group depths: observed, and intrinsic with its 95% interval over member
+    bootstrap and parallax systematics (scripts/depth_diagnostic.py)."""
+    Dp = json.loads((DATA / "results_depth.json").read_text())["depths"]
+    fig, axes = plt.subplots(1, 2, figsize=(TWO, 2.7))
+    for ax, key, ttl in [(axes[0], "Sco-Cen", "Sco-Cen"), (axes[1], "Orion", "Orion")]:
+        rows = sorted(Dp[key], key=lambda r: -r["n"])
+        rows = rows[:14] if key == "Sco-Cen" else rows
+        names = [r["name"].split("/")[-1] if key == "Sco-Cen" else r["name"] for r in rows]
         yp = np.arange(len(rows))[::-1]
-        obs = [r["depth_obs"] for r in rows]
-        itr = [r["depth_int"] for r in rows]
-        sd = [r["sigma_d"] for r in rows]
+        obs = np.array([r["depth_obs"] for r in rows])
+        itr = np.array([r["depth_int"] for r in rows])
+        lo = np.array([r["ci95"][0] for r in rows]); hi = np.array([r["ci95"][1] for r in rows])
+        sd = np.array([r["sigma_d_rms"] for r in rows])
         ax.barh(yp + .18, obs, .34, color="0.75", label="observed depth")
-        ax.barh(yp - .18, itr, .34, color=COL_LOD, label="intrinsic (deconvolved)")
-        ax.plot(sd, yp, "x", color=COL_IND, ms=4, mew=1.1, label=r"$\sigma_d$")
+        ax.barh(yp - .18, itr, .34, color=COL_LOD, label="intrinsic (per-star errors)")
+        ax.errorbar(itr, yp - .18, xerr=[itr - lo, hi - itr], fmt="none", ecolor="k",
+                    elinewidth=.7, capsize=1.5, label="95% interval")
+        ax.plot(sd, yp, "x", color=COL_IND, ms=4, mew=1.1, label=r"rms $\sigma_d$")
+        right = 0
+        for y, r in zip(yp, rows):
+            x = max(r["depth_obs"], r["ci95"][1], r["sigma_d_rms"]) + .4
+            right = max(right, x)
+            if not r["resolved"]:
+                ax.text(x, y, "not resolved", fontsize=5.5, va="center", color="0.3")
+                right = max(right, x + 2.2)
+        ax.set_xlim(0, right)
         ax.set_yticks(yp); ax.set_yticklabels(names, fontsize=6)
         ax.set_xlabel("depth along the line of sight [pc]")
         ax.set_title(ttl, fontsize=8, pad=3)
-    axes[0].legend(loc="lower right", fontsize=6)
-    fig.tight_layout(pad=.4)
+    h, lab = axes[0].get_legend_handles_labels()
+    fig.tight_layout(pad=.4, rect=(0, 0, 1, .93))
+    fig.legend(h, lab, loc="upper center", ncol=4, fontsize=6, bbox_to_anchor=(0.5, 1.0))
     save(fig, "fig4_depths")
 
 
 # ===================================================================== FIG 5
 def fig_los(sc, orr, J):
-    """Line-of-sight alignment against a depth-scrambled control."""
-    fig, axes = plt.subplots(1, 2, figsize=(TWO, 2.15), sharey=True)
-    for ax, tb, key, ttl in [(axes[0], sc, "scocen", "Sco-Cen"),
-                             (axes[1], orr, "orion", "Orion")]:
-        v = np.asarray(tb["los_alignment"], float)
-        obs, ctrl = J[key]["los_observed"], J[key]["los_control"]
-        ax.hist(v, bins=45, range=(0, 1), density=True, color=COL_LOD,
-                alpha=.65, lw=0)
-        ax.axvline(obs, color=COL_LOD, lw=1.3, label=f"observed {obs:.3f}")
-        ax.axvline(ctrl, color="k", lw=1.3, ls="--",
-                   label=f"scrambled control {ctrl:.3f}")
+    """Line-of-sight alignment: observed and depth-scrambled distributions,
+    and the excess against added parallax noise (SIMEX)."""
+    L = json.loads((DATA / "results_depth.json").read_text())["los"]
+    fig, axes = plt.subplots(1, 3, figsize=(TWO, 2.15))
+    for ax, key in [(axes[0], "Sco-Cen"), (axes[1], "Orion")]:
+        v = L[key]
+        e = np.asarray(v["hist_edges"]); c = .5 * (e[1:] + e[:-1]); w = np.diff(e)
+        ho = np.asarray(v["hist_observed"], float); hc = np.asarray(v["hist_control"], float)
+        ax.bar(c, ho / ho.sum() / w, w, color=COL_LOD, alpha=.55, lw=0, label="observed")
+        ax.step(e, np.r_[hc / hc.sum() / w, 0], where="post", color="k", lw=.9,
+                label="depth-scrambled")
+        ax.axvline(v["observed"], color=COL_LOD, lw=1.2)
+        ax.axvline(v["control"], color="k", lw=1.2, ls="--")
+        lo, hi = v["excess_ci95"]
+        ax.set_title(f"{key}: excess {v['excess']:+.3f} [{lo:+.3f}, {hi:+.3f}]", fontsize=7, pad=3)
         ax.set_xlabel("line-of-sight alignment")
-        ax.set_title(f"{ttl}: excess {obs-ctrl:+.3f}", fontsize=8, pad=3)
-        ax.legend(loc="upper left", fontsize=6)
-    axes[0].set_ylabel("density")
+    axes[0].set_ylabel("density"); axes[0].legend(loc="upper left", fontsize=6)
+    ax = axes[2]
+    z = np.r_[0.0, 0.5, 1.0, 2.0, 3.0]
+    for key, col, mk in (("Sco-Cen", COL_LOD, "o"), ("Orion", COL_IND, "s")):
+        sx = L[key]["simex"]
+        cur = np.asarray(sx["curve"])
+        ax.plot(z, cur, mk, color=col, ms=3.5, label=key)
+        cf = np.polyfit(z, cur, 2); zz = np.linspace(-1, 3, 50)
+        ax.plot(zz, np.polyval(cf, zz), "-", color=col, lw=.8)
+        ax.errorbar([-1], [sx["quadratic"]], yerr=[[2 * sx["quad_sd"]], [2 * sx["quad_sd"]]],
+                    fmt=mk, mfc="white", color=col, ms=4, capsize=2)
+        lo, hi = L[key]["excess_ci95"]
+        ax.errorbar([0], [cur[0]], yerr=[[cur[0] - lo], [hi - cur[0]]], fmt="none",
+                    ecolor=col, elinewidth=.6, capsize=2, alpha=.6)
+    ax.axhline(0, color="0.5", lw=.6, ls=":")
+    ax.axvline(-1, color="0.7", lw=.6)
+    ax.set_xlabel(r"added parallax variance $\zeta$ [$\sigma_\varpi^2$]")
+    ax.set_ylabel("excess over control")
+    ax.set_title("SIMEX: $\\zeta=-1$ is error-free", fontsize=7, pad=3)
+    ax.legend(loc="upper right", fontsize=6)
     fig.tight_layout(pad=.4)
     save(fig, "fig5_los")
+
+
+# ===================================================================== FIG 9
+def fig_nullcal():
+    """Calibration of the complete procedure (scripts/null_calibration.py)."""
+    N = json.loads((DATA / "results_nullcal.json").read_text())
+    fig, axes = plt.subplots(1, 3, figsize=(TWO, 2.3))
+    ax = axes[0]
+    al = np.array([1e-1, 1e-2, 1e-3, 1e-4, 1e-5])
+    sty = {"2D n=8000 kbg=400": ("2D bench", "0.55", "-"), "2D n=2790 kbg=800": ("Carina", COL_IND, "--"),
+           "3D n=5512 kbg=2500": ("Orion", "k", ":"), "3D n=13103 kbg=4000": ("Sco-Cen", COL_LOD, "-")}
+    for tag, (lab, col, ls) in sty.items():
+        r = N["theory"][tag]["per_k"]["32"]
+        cnt = np.asarray(r["counts"], float); n = N["theory"][tag]["n_objects"]
+        meas = np.asarray(r["measured"]); err = np.sqrt(np.maximum(cnt, 1)) / (al * n)
+        ax.errorbar(al * (1 + .08 * list(sty).index(tag)), meas, yerr=err, fmt="o", ms=2.5,
+                    color=col, elinewidth=.6, capsize=1)
+        ax.plot(al, meas, ls, color=col, lw=.8, label=lab)
+    ax.axhline(1, color="0.5", lw=.6)
+    ax.set_xscale("log"); ax.set_ylim(0, 2.5); ax.invert_xaxis()
+    ax.set_xlabel(r"$\alpha$"); ax.set_ylabel(r"$P(p \leq \alpha)/\alpha$, $k = 32$")
+    ax.set_title("(a) periodic Poisson, no edges", fontsize=7, pad=3)
+    ax.legend(fontsize=5.5, loc="upper left")
+    ax = axes[1]
+    qs = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5]
+    for v, col, lab in (("plain", COL_IND, "no window"), ("window", COL_LOD, "border-corrected")):
+        f = N["suite"][f"box_pooled_{v}"]["fwer"]
+        ax.plot(qs, [f[f"{q:g}"] for q in qs], "o-", color=col, ms=3, lw=.9, label=lab)
+    ax.plot([0.005, 0.6], [0.005, 0.6], color="0.5", lw=.6, ls=":")
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_ylim(3e-3, 1)
+    ax.set_xlabel("nominal $q$"); ax.set_ylabel("fields with any discovery")
+    nb = N["suite"]["box_pooled_plain"]["n_fields"]
+    ax.set_title(f"(b) bounded boxes, {nb} fields", fontsize=7, pad=3)
+    ax.legend(fontsize=5.5, loc="upper left")
+    ax = axes[2]
+    tag = "3D n=5512 kbg=2500"
+    names = [k for k in N["suite"][tag]]
+    yp = np.arange(len(names))[::-1]
+    pl = [N["suite"][tag][k]["plain"]["fwer"]["0.05"] for k in names]
+    wi = [N["suite"][tag][k]["window"]["fwer"]["0.05"] for k in names]
+    ax.barh(yp + .18, pl, .34, color=COL_IND, label="no window")
+    ax.barh(yp - .18, wi, .34, color=COL_LOD, label="border-corrected")
+    ax.axvline(0.05, color="0.4", lw=.7, ls="--")
+    ax.set_yticks(yp); ax.set_yticklabels(names, fontsize=5.5)
+    ax.set_xlabel("fields with any discovery at $q = 0.05$")
+    ax.set_title("(c) Orion configuration, 3D", fontsize=7, pad=3)
+    ax.legend(fontsize=5.5, loc="lower right")
+    fig.tight_layout(pad=.4)
+    save(fig, "fig9_nullcal")
 
 
 # ===================================================================== FIG 6
@@ -490,6 +568,7 @@ def main():
     fig_carina()
     fig_dr4()
     fig_comparison()
+    fig_nullcal()
     print("done")
 
 

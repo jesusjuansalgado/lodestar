@@ -20,6 +20,7 @@ from .lodestar import (
     COMBINE_RULES,
 )
 from . import indicate
+from .window import BoxWindow, MaskWindow, SkyShellWindow
 from .regions import REGIONS, Region, get_region
 from .dr4 import (
     DR4_PARALLAX_GAIN,
@@ -30,14 +31,14 @@ from .dr4 import (
     forecast_table,
 )
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
 __all__ = [
     "lodestar", "lodestar_resampled", "neighbourhood_shape",
     "los_alignment_control", "combine_scales", "benjamini_hochberg",
     "storey_pi0", "discoveries", "ball_volume", "LodestarResult",
     "decide", "COMBINE_RULES",
-    "indicate", "REGIONS", "Region", "get_region",
+    "indicate", "BoxWindow", "MaskWindow", "SkyShellWindow", "REGIONS", "Region", "get_region",
     "DR4_PARALLAX_GAIN", "DR4_PM_GAIN", "depth_uncertainty",
     "velocity_precision", "readiness", "forecast_table",
 ]

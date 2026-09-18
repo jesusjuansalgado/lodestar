@@ -41,7 +41,7 @@ def test_reference_is_bit_identical(n, D, k_bg, qref):
     X = np.random.default_rng(n + D).uniform(0, 100, (n, D))
     tree, r_k, r_ref, r_bg = _plain(X, k_bg, qref)
     for workers, chunk in ((1, 128), (None, 128), (3, 7), (None, 10_000)):
-        got, got_bg = _reference(tree, X, r_k, k_bg, qref, chunk=chunk, workers=workers)
+        got, got_bg, _ = _reference(tree, X, r_k, k_bg, qref, chunk=chunk, workers=workers)
         assert np.array_equal(got, r_ref), (workers, chunk)
         assert np.array_equal(got_bg, r_bg), (workers, chunk)
 

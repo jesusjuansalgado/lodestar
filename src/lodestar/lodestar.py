@@ -38,15 +38,19 @@ lambda_0(x_j) the background intensity at its position,
     u_j(k)      = lambda_0(x_j) * V_D * r_k(j)^D
     Lambda_j(k) = log2( k / u_j(k) )            [log2 local density contrast]
 
-Under an inhomogeneous Poisson null of intensity lambda_0 the enclosed volume
+Under a Poisson null of KNOWN intensity lambda_0 the enclosed volume
 V_D r_k^D is Gamma(k, 1/lambda_0) distributed (Slivnyak/Palm), so u ~ Gamma(k,1)
-and p = P(Gamma(k,1) <= u) is an exact one-sided p-value for overdensity.
+and p = P(Gamma(k,1) <= u) would be an exact one-sided p-value for
+overdensity.  lambda_0 is not known; it is estimated from the object's own
+neighbourhood, so p is exact only conditionally on that estimate, and the
+calibration of the complete procedure is measured on simulated nulls
+(scripts/null_calibration.py).
 Lambda = 0 means "as dense as the local background", Lambda = 3 means eight
 times denser.
 
-lambda_0 is estimated from the data by a k_bg-nearest-neighbour estimate, whose
-edge bias is removed by calibration against a matched reference process (see
-`calibrate`).
+lambda_0 is taken from the q_ref quantile of the k-NN radii of the object's
+k_bg nearest neighbours (see _local_reference); with a survey window the
+neighbours whose own ball crosses the boundary are left out (see window.py).
 """
 from __future__ import annotations
 
@@ -164,7 +168,32 @@ def _quantile_linear(a, q):
     return y - d * (1 - t) if t >= 0.5 else x + d * t
 
 
-def _reference(tree, X, r_k, k_bg, qref, chunk=128, workers=None):
+def _quantile_linear_masked(v, ok, q, min_valid):
+    """Row-wise np.quantile(v[row][ok[row]], q) with numpy's 'linear' method.
+
+    Rows with fewer than `min_valid` usable entries fall back to the unmasked
+    quantile.  When every entry is usable the arithmetic is the same as
+    _quantile_linear's, so the result is bit-identical to it.
+    """
+    m = ok.sum(axis=1)
+    vv = np.where(ok, v, np.inf)
+    vv.sort(axis=1)
+    vi = (np.maximum(m, 1) - 1) * q
+    lo = np.floor(vi).astype(int)
+    t = vi - lo
+    hi = np.minimum(lo + 1, np.maximum(m, 1) - 1)
+    rows = np.arange(len(v))
+    x, y = vv[rows, lo], vv[rows, hi]
+    d = y - x
+    out = np.where(t >= 0.5, y - d * (1 - t), x + d * t)
+    bad = m < min_valid
+    if bad.any():
+        out[bad] = _quantile_linear(v[bad], q)
+    return out
+
+
+def _reference(tree, X, r_k, k_bg, qref, chunk=128, workers=None, border=None,
+               min_valid=50):
     """The local reference for every object: what _local_reference computes,
     in row chunks on a thread pool.
 
@@ -176,21 +205,37 @@ def _reference(tree, X, r_k, k_bg, qref, chunk=128, workers=None):
     with the same arithmetic, so the result does not depend on chunk or
     workers and is bit-identical to the unchunked computation.
 
-    Returns (r_ref of shape (n, n_k), r_bg = distance to the k_bg-th neighbour).
+    With `border` (each object's distance to the survey window's boundary) the
+    quantile is taken only over neighbours whose own k-NN ball lies inside the
+    window, falling back to all neighbours for an object with fewer than
+    `min_valid` of them; `valid` records the usable fraction per object and
+    scale.
+
+    Returns (r_ref of shape (n, n_k), r_bg = distance to the k_bg-th
+    neighbour, valid = usable fraction of the neighbours, or None).
     """
     n = len(X)
     workers = os.cpu_count() if workers is None else max(1, int(workers))
     r_kT = np.ascontiguousarray(r_k.T)       # (n_k, n)
     r_ref = np.empty_like(r_k)
     r_bg = np.empty(n)
+    valid = None if border is None else np.empty_like(r_k)
 
     def one(start):
         end = min(start + chunk, n)
         d, idx = tree.query(X[start:end], k=k_bg + 1, workers=1)
         r_bg[start:end] = d[:, k_bg]
         idx = idx[:, 1:]                     # drop the object itself
+        if border is not None:
+            b_nb = border[idx]
         for i in range(r_kT.shape[0]):
-            r_ref[start:end, i] = _quantile_linear(r_kT[i][idx], qref)
+            v = r_kT[i][idx]
+            if border is None:
+                r_ref[start:end, i] = _quantile_linear(v, qref)
+            else:
+                ok = b_nb >= v               # the neighbour's own ball is inside
+                r_ref[start:end, i] = _quantile_linear_masked(v, ok, qref, min_valid)
+                valid[start:end, i] = ok.mean(axis=1)
 
     starts = range(0, n, chunk)
     if workers == 1:
@@ -199,7 +244,7 @@ def _reference(tree, X, r_k, k_bg, qref, chunk=128, workers=None):
     else:
         with ThreadPoolExecutor(workers) as ex:
             list(ex.map(one, starts))
-    return r_ref, r_bg
+    return r_ref, r_bg, valid
 
 
 # --------------------------------------------------------------- the tool
@@ -255,7 +300,8 @@ class LodestarResult:
 
 
 def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
-             combine="bonferroni", *, workers=None, chunk=128) -> LodestarResult:
+             combine="bonferroni", *, window=None, min_valid=50,
+             workers=None, chunk=128) -> LodestarResult:
     """
     Run LODESTAR on positions X of shape (n, D).
 
@@ -267,6 +313,13 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
     combine  how the scales become one decision per object: "bonferroni"
            (default; controls the per-object FDR across the ladder) or "or"
            (the v0.1 rule, kept for comparison) -- see decide()
+    window  optional survey window (see lodestar.window): anything with a
+           distance(X) method giving each object's distance to the boundary.
+           The reference is then built only from neighbours whose own k-NN
+           ball lies inside the window (border correction), which removes the
+           edge bias of bounded samples; objects with fewer than `min_valid`
+           such neighbours keep the uncorrected reference.  Without a window
+           the result is identical to earlier versions.
     workers, chunk  threads and rows per chunk for the reference computation;
            they change speed and memory, never the result (default: all cores,
            128 rows)
@@ -295,7 +348,10 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
     tree = cKDTree(X)
     # only the ladder columns are needed, not the whole (n, k_bg) distance block
     r_k = tree.query(X, k=[int(v) + 1 for v in ks], workers=-1)[0]      # (n, nk)
-    r_ref, r_bg_col = _reference(tree, X, r_k, k_bg, qref, chunk=chunk, workers=workers)
+    border = None if window is None else np.asarray(window.distance(X), float)
+    r_ref, r_bg_col, valid = _reference(tree, X, r_k, k_bg, qref, chunk=chunk,
+                                        workers=workers, border=border,
+                                        min_valid=min_valid)
 
     # under a local Poisson null, lambda*V_D*r_k^D ~ Gamma(k,1); matching the
     # local MEDIAN of that quantity fixes the local intensity with no reference
@@ -321,13 +377,15 @@ def lodestar(X, k=(4, 8, 16, 32), k_bg=400, q=0.01, qref=0.75,
                           Lambda_star=Lam[rows, i_star], r_star=r_k[rows, i_star],
                           object_detected=obj_det, p_object=p_obj,
                           q=q, meta=dict(D=D, k_bg=k_bg, n=n, qref=qref,
-                                         r_bg=r_bg_col, combine=combine))
+                                         r_bg=r_bg_col, combine=combine,
+                                         window=None if window is None else type(window).__name__,
+                                         valid=valid))
 
 
 # --------------------------------------------- astrometric error resampling
 def lodestar_resampled(sampler, n_draws=100, k=(4, 8, 16, 32), k_bg=400,
                        q=0.01, qref=0.75, seed=0, progress=False,
-                       combine="bonferroni", *, workers=None, chunk=128):
+                       combine="bonferroni", *, window=None, workers=None, chunk=128):
     """
     Propagate positional uncertainty.  `sampler(rng)` returns one (n, D)
     realisation of the positions drawn from their posterior.  In 3D with Gaia
@@ -342,7 +400,7 @@ def lodestar_resampled(sampler, n_draws=100, k=(4, 8, 16, 32), k_bg=400,
     Lam, det = [], []
     for i in range(n_draws):
         res = lodestar(sampler(rng), k=k, k_bg=k_bg, q=q, qref=qref, combine=combine,
-                       workers=workers, chunk=chunk)
+                       window=window, workers=workers, chunk=chunk)
         Lam.append(res.Lambda_star)
         det.append(res.any_detected)
         if progress and (i + 1) % 10 == 0:

@@ -22,14 +22,23 @@ p_j(k)      = P( Gamma(k,1) ≤ u_j(k) )
 * `r_ref,j(k)` — the `qref` quantile of `r_k` over *j*'s own `k_bg` nearest neighbours
 * `M_k` — the same quantile of Gamma(k, 1)
 
-Under a locally Poisson null the enclosed volume `V_D·r_k^D` is Gamma(k, 1/λ)
-distributed (Slivnyak/Palm), so `u ~ Gamma(k,1)` and `p` is an exact one-sided
-p-value for overdensity. **Λ = 0** means "as dense as the local background",
-**Λ = 3** means eight times denser.
+Under a Poisson null of *known* intensity λ the enclosed volume `V_D·r_k^D` is
+Gamma(k, 1/λ) distributed (Slivnyak/Palm). λ is estimated from the reference, so
+`p` is exact only *conditionally* on it; `scripts/null_calibration.py` measures
+the complete procedure. On edge-free Poisson fields the tail is within a factor
+0.6–1.3 of nominal down to α = 10⁻⁴. **Λ = 0** means "as dense as the local
+background", **Λ = 3** means eight times denser.
 
-The reference is built from the object's own neighbours using the *same* estimator,
-so the survey footprint, holes, gradients and edges affect object and reference
-identically and cancel. There is no bounding box, no lattice and no mask.
+What it tests: whether an object is significantly denser, at some scale k ≤ 32,
+than its own `k_bg` nearest neighbours. Local overdensity — not membership,
+origin or physical association.
+
+The reference follows large-scale gradients. It does **not** cancel survey edges:
+neighbours near a boundary have truncated balls, which inflates the reference of
+objects just inside it. In 3D, with `k_bg` a large fraction of the sample, that
+roughly doubles the false-discovery rate on bounded boxes and is far worse on
+irregular footprints. Pass the survey window and the reference is border-corrected
+(v0.3, below).
 
 ## What a local reference changes
 
@@ -46,7 +55,7 @@ gradients, multiplicity, error bars and line-of-sight diagnostics.
 | reference level | uniform lattice at density `S/A`, **A drawn by the user** | `qref` quantile of the object's own `k_bg` neighbours |
 | reproducibility | index scales with `A`; Carina used A = 0.38 deg², not stated in the paper | Λ is a property of the data |
 | gradients | read as clustering | absorbed into the local background |
-| significance | one global "mean + 3σ vs random" | exact per-object p-value, Benjamini–Hochberg FDR |
+| significance | one global "mean + 3σ vs random" | per-object p-value (Gamma null, calibrated on simulated nulls), Benjamini–Hochberg FDR |
 | resolution | quantised in steps of 1/N | continuous |
 | errors | none | full resampling → credible intervals + detection stability |
 | scale | one global `r̄` | ladder of `k`; per-object `k*`, `r*` |
@@ -89,6 +98,32 @@ res.saturated        # ladder truncated? -> counts are lower limits
 mc = lodestar_resampled(sampler, n_draws=30, k=(4,8,16,32), k_bg=2500, qref=0.75)
 mc['stability']      # fraction of astrometric draws in which the object is a discovery
 ```
+
+### Survey windows and the border correction (v0.3)
+
+```python
+from lodestar import BoxWindow, MaskWindow, SkyShellWindow
+
+# a parallax-selected sample: sky rectangle in (l, b) times a distance shell
+W = SkyShellWindow(l_range=(190, 220), b_range=(-30, 0), d_range=(250, 555.6))
+res = lodestar(XYZ, k_bg=2500, window=W)
+res.meta["valid"]    # fraction of reference neighbours whose own ball is inside W
+
+# a box, or any footprint as a boolean grid
+lodestar(X, window=BoxWindow([0, 0], [100, 100]))
+lodestar(X, window=MaskWindow(mask, lo, hi))
+lodestar(X, window=MaskWindow.from_hull(X, cell=0.2))   # contiguous field, edge = where objects stop
+```
+
+With a window, the reference of each object is taken only over neighbours whose own
+k-NN ball lies inside it (border / minus sampling). Without one the result is
+bit-identical to v0.2.1. Over 220 bounded Poisson boxes it brings the rate of
+fields with any false discovery from 2.7% to 0.9% at q = 0.01 and from 9.5% to
+4.5% at q = 0.05; on fragmented 3D footprints from 8 of 10 fields to none
+(`scripts/null_calibration.py`). Two nulls a window cannot fix: a gradient steep
+enough to vary by a large factor across one reference neighbourhood, and a sharp
+density step, whose dense side is, correctly, a local overdensity. Mask or model
+known completeness discontinuities first.
 
 ## Performance
 
@@ -211,33 +246,36 @@ structures of comparable size, which is what makes the comparison informative.
 | σ_d | 1.01 pc | 5.97 pc |
 | detected (3D) | 51.9% — a lower limit, ladder saturates | 40.1% |
 | **3D vs 2D** | 6796 vs 5409; **2299 found only with depth**, 912 only without | 2208 vs 1609; **925 only with depth**, 326 only without |
-| **LOS alignment** | 0.552 vs **0.581** scrambled control → **−0.029** | 0.672 vs **0.635** control → **+0.037** |
-| **groups resolved in depth** | **36 / 36** | **4 / 5** |
+| LOS alignment excess (95% CI) | −0.029 [−0.058, +0.004] | +0.038 [−0.024, +0.083] |
+| **groups resolved in depth** (per-star errors, systematics) | **31 / 36** | **2 / 5** |
 | Λ\* vs distance | r = +0.024 | r = −0.035 |
 
-**The line-of-sight test is the key one.** Permuting distances among the objects
-destroys real depth structure while preserving the error distribution, so the
-excess over that control isolates the instrumental part. Sco-Cen sits *below*
-its control — genuine resolved 3D structure. Orion sits *above* it — the
-signature of parallax smearing. The control is measured, not assumed; there is
-no universal baseline (a uniform box at 400 pc gives 0.47, a uniform shell
-around the Sun 0.27).
+**The line-of-sight alignment test does not answer the depth question** (corrected
+in v0.3; `scripts/depth_diagnostic.py`). With a sky-block bootstrap neither excess
+differs from zero at 95%. On mocks of known truth its sign does not separate radial
+from transverse filaments; what drives it positive is structures superposed at
+different distances along the same sightlines. Earlier versions of this README
+read Orion's positive excess as parallax smearing — that reading is withdrawn.
 
-**Deconvolved group depths.** Removing σ_d in quadrature barely moves Sco-Cen
-(σ Cen 14.9 pc with σ_d = 0.5) but transforms Orion:
+**Group depths** are the test instead: dispersion along the group's line of sight,
+minus the members' *mean* σ_d² (not the square of the median, which understates it
+when the errors have a tail), with a member bootstrap and a Monte Carlo over Gaia
+parallax systematics (15 μas zero point, ±10 μas magnitude term, 10 μas correlated
+field). Resolved = intrinsic variance > 0 at 97.5%.
 
-| Orion group | observed | σ_d | intrinsic |
-|---|---|---|---|
-| ONC | 10.2 pc | 5.8 | **8.3 pc** |
-| 25 Ori/OB1a | 8.5 | 5.5 | 6.5 |
-| λ Ori | 7.8 | 6.4 | 4.5 |
-| σ Ori | 8.1 | 7.9 | **1.8** |
-| Monoceros | 4.4 | 4.8 | **0.0 — unresolved** |
+| Orion group | observed | rms σ_d | intrinsic | 95% |
+|---|---|---|---|---|
+| ONC | 10.2 pc | 6.7 | **7.6 pc** | 6.5–8.6 |
+| 25 Ori/OB1a | 8.5 | 6.2 | **5.8** | 5.3–6.5 |
+| λ Ori | 7.8 | 7.3 | 2.7 | 0–4.5, not resolved |
+| σ Ori | 8.1 | 8.2 | 0.0 | < 3.7, not resolved |
+| Monoceros | 4.4 | 5.3 | 0.0 | < 0.8, not resolved |
 
 Recovery is by detection rate per published group, from positions only:
 ρ Oph/L1688 92.5%, Acrux 81.5%, δ Sco 78.1%, CrA-North 70.9%, β Sco 68.8%.
 18/37 SigMA groups have >50% of members detected. **Scorpio-Body (373 members)
-has 0.5%** — a real kinematic selection that is not a local density structure.
+has 0.5%** — a kinematic selection that is not a local overdensity at any scale
+tested; that says nothing about whether its members share an origin.
 
 ### Carina in projection (`scripts/run_carina.py`)
 
@@ -396,10 +434,14 @@ saturation (`res.saturated`) and the lower limit.
    with nothing around it has, correctly, no contrast. Feed it the region, not the cluster.
 3. **`k_star` is not a physical scale.** It is the scale of maximum *detectability*,
    which grows with richness. The interpretable quantity is `r_star` compared *at fixed k*.
-4. **`los_alignment` has no universal baseline.** A uniform box at 400 pc gives 0.47 but a
-   uniform shell around the Sun gives 0.27, because volume grows as r². Always compare
-   against `los_alignment_control`.
-5. **The Carina NW/SE boxes are reconstructed**, not published. See
+4. **`los_alignment` is descriptive only.** It has no universal baseline (a uniform box
+   at 400 pc gives 0.47, a uniform shell around the Sun 0.27), its sign does not separate
+   radial from transverse structure, and it responds to superposition along the line of
+   sight. Do not use it to decide whether depth is real; use group depths with
+   propagated errors.
+5. **Survey edges.** Without a window the reference is biased just inside a boundary.
+   Pass the window whenever it is known, especially in 3D with large `k_bg`.
+6. **The Carina NW/SE boxes are reconstructed**, not published. See
    `lodestar.carina` — the error is in the conservative direction.
 
 ## Layout

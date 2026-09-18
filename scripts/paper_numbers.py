@@ -39,8 +39,8 @@ def load(name):
 def f1(x):  return f"{x:.1f}"
 def f2(x):  return f"{x:.2f}"
 def f3(x):  return f"{x:.3f}"
-def sg1(x): return f"{x:+.1f}"
-def sg3(x): return f"{x:+.3f}"
+def sg1(x): return "0.0" if f"{abs(x):.1f}" == "0.0" else f"{x:+.1f}"
+def sg3(x): return "0.000" if f"{abs(x):.3f}" == "0.000" else f"{x:+.3f}"
 def i0(x):  return f"{int(round(x))}"
 
 
@@ -53,6 +53,246 @@ def sci(p):
     e = int(np.floor(np.log10(p)))
     return f"{p / 10**e:.1f}\\times10^{{{e}}}"
 
+
+
+# ============================================================== revision 1
+def pct1(x):
+    return f"{100 * x:.1f}"
+
+
+def revision(m):
+    """Numbers for the analyses added in answer to referee report 1:
+    null calibration, depth uncertainties, Carina inference, border
+    correction and held-out validation. Returns the claims the new text makes."""
+    N = load("results_nullcal.json")
+    Dp = load("results_depth.json")
+    Ci = load("results_carina_inference.json")
+    Wn = load("results_window.json")
+    Ho = load("results_heldout.json")
+
+    # ------------------------------------------------ A. the reference estimate
+    th = N["theory"]
+    cfg_names = {"2D n=8000 kbg=400": "2D benchmark", "2D n=2790 kbg=800": "Carina",
+                 "3D n=5512 kbg=2500": "Orion", "3D n=13103 kbg=4000": "Sco-Cen"}
+    ratios, objr = [], []
+    for tag, t in th.items():
+        for k, r in t["per_k"].items():
+            for a, cnt, v in zip((1e-2, 1e-3, 1e-4), r["counts"][1:4], r["measured"][1:4]):
+                if cnt >= 20:
+                    ratios.append(v)
+        objr += t["per_object"][1:4]
+    m["NcTailLo"] = f2(min(ratios)); m["NcTailHi"] = f2(max(ratios))
+    m["NcObjLo"] = f2(min(objr)); m["NcObjHi"] = f2(max(objr))
+    k32 = [t["per_k"]["32"] for t in th.values()]
+    m["NcSdEpsLo"] = f3(min(r["sd_eps"] for r in k32)); m["NcSdEpsHi"] = f3(max(r["sd_eps"] for r in k32))
+    kb = {tag: int(tag.split("kbg=")[1]) for tag in th}
+    neff = [t["per_k"]["32"]["n_eff"] / kb[tag] for tag, t in th.items()]
+    m["NcNeffLo"] = f2(min(neff)); m["NcNeffHi"] = f2(max(neff))
+    m["NcCorrLo"] = f2(min(r["corr"] for r in k32)); m["NcCorrHi"] = f2(max(r["corr"] for r in k32))
+    m["NcPredMax"] = f2(max(r["predicted"][3] for r in k32))
+    m["NcObjects"] = f"{min(t['n_objects'] for t in th.values()) // 100_000}\\times10^{{5}}"
+
+    # ------------------------------------------------ B+C. bounded nulls
+    su = N["suite"]
+    bp, bw = su["box_pooled_plain"], su["box_pooled_window"]
+    m["NcBoxFields"] = i0(bp["n_fields"])
+    for tag_, d_ in (("Plain", bp), ("Win", bw)):
+        m[f"NcBox{tag_}One"] = pct1(d_["fwer"]["0.01"]); m[f"NcBox{tag_}Five"] = pct1(d_["fwer"]["0.05"])
+        m[f"NcBox{tag_}Twenty"] = pct1(d_["fwer"]["0.2"])
+    tags = [t for t in su if not t.startswith("box_pooled")]
+    m["NcSuiteFields"] = i0(sum(g["plain"]["n_fields"] for t in tags for g in su[t].values()))
+    fo = su["3D n=5512 kbg=2500"]["footprint 20%"]
+    m["NcFpFields"] = i0(fo["plain"]["n_fields"]); m["NcFpPlainAny"] = i0(fo["plain"]["fields_any_q01"])
+    m["NcFpPlainMax"] = i0(fo["plain"]["det_max"]); m["NcFpWinAny"] = i0(fo["window"]["fields_any_q01"])
+    ro = su["3D n=5512 kbg=2500"]["ramp 10x"]["window"]
+    m["NcRampWinAny"] = i0(ro["fields_any_q01"]); m["NcRampWinFields"] = i0(ro["n_fields"])
+    m["NcRampWinFive"] = pct1(ro["fwer"]["0.05"])
+    st = su["2D n=8000 kbg=400"]["step 3x"]["plain"]
+    m["NcStepOffset"] = f1(st["step_offset"]["median"]) if "step_offset" in st else "--"
+    # window-suite totals for the geometries that are edges rather than density
+    edge = [(t, g) for t in tags for g in su[t] if g in ("box", "holes", "footprint 50%", "footprint 20%")
+            or g.startswith("cone")]
+    m["NcEdgeFields"] = i0(sum(su[t][g]["window"]["n_fields"] for t, g in edge))
+    m["NcEdgeWinAny"] = i0(sum(su[t][g]["window"]["fields_any_q01"] for t, g in edge))
+    m["NcEdgePlainAny"] = i0(sum(su[t][g]["plain"]["fields_any_q01"] for t, g in edge))
+    rows = []
+    short = {"2D n=8000 kbg=400": "2D, $n=8000$, $k_{\\rm bg}=400$", "2D n=2790 kbg=800": "Carina-like",
+             "3D n=5512 kbg=2500": "Orion-like", "3D n=13103 kbg=4000": "Sco-Cen-like"}
+    for t in tags:
+        rows.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{short[t]}}}}} \\\\")
+        for g, v in su[t].items():
+            p_, w_ = v["plain"], v["window"]
+            rows.append(f"\\quad {g.replace('%', '\\%')} & {p_['n_fields']} & {p_['fields_any_q01']} & "
+                        f"{pct1(p_['fwer']['0.05'])} & {w_['fields_any_q01']} & {pct1(w_['fwer']['0.05'])} \\\\")
+    m["TableNullSuite"] = "\n".join(rows)
+
+    # ------------------------------------------------ depth
+    L = Dp["los"]
+    for reg, t in (("Sco-Cen", "Sco"), ("Orion", "Ori")):
+        v = L[reg]
+        m[f"{t}LosObs"] = f3(v["observed"]); m[f"{t}LosCtrl"] = f3(v["control"])
+        m[f"{t}LosEx"] = sg3(v["excess"])
+        m[f"{t}LosLo"] = sg3(v["excess_ci95"][0]); m[f"{t}LosHi"] = sg3(v["excess_ci95"][1])
+        m[f"{t}LosSimex"] = sg3(v["simex"]["quadratic"]); m[f"{t}LosSimexSd"] = f3(v["simex"]["quad_sd"])
+        m[f"{t}LosBlocks"] = i0(v["n_blocks"])
+        sy = Dp["los_sys"][reg]
+        m[f"{t}LosSysLo"] = sg3(sy["min"]); m[f"{t}LosSysHi"] = sg3(sy["max"])
+    mk = Dp["mocks"]
+    nonlayer = [v for reg in mk for k, v in mk[reg].items() if k != "overlapping layers"]
+    m["MockShiftMax"] = f3(max(abs(v["error_shift"]) for v in nonlayer))
+    m["MockSeeds"] = i0(min(v["seeds"] for reg in mk for v in mk[reg].values()))
+    m["MockLayerSco"] = sg3(mk["Sco-Cen"]["overlapping layers"]["true"])
+    m["MockLayerOri"] = sg3(mk["Orion"]["overlapping layers"]["true"])
+    m["MockRadialOri"] = sg3(mk["Orion"]["radial filaments"]["true"])
+    m["MockTransOri"] = sg3(mk["Orion"]["transverse filaments"]["true"])
+    m["MockSphereOri"] = sg3(mk["Orion"]["spherical clusters"]["true"])
+    m["MockSphereOriErr"] = sg3(mk["Orion"]["spherical clusters"]["observed"])
+    rows = []
+    for reg in ("Sco-Cen", "Orion"):
+        for k, v in mk[reg].items():
+            rows.append(f"{reg} & {k} & ${v['true']:+.3f}\\pm{v['true_se']:.3f}$ & "
+                        f"${v['observed']:+.3f}\\pm{v['observed_se']:.3f}$ & "
+                        f"${v['simex_quad']:+.3f}\\pm{v['simex_quad_se']:.3f}$ \\\\")
+    m["TableMocks"] = "\n".join(rows)
+
+    dep = Dp["depths"]
+    m["ScoGroupsRes"] = i0(sum(r["resolved"] for r in dep["Sco-Cen"]))
+    m["ScoGroupsDepth"] = i0(len(dep["Sco-Cen"]))
+    m["OriGroupsRes"] = i0(sum(r["resolved"] for r in dep["Orion"]))
+    m["OriNGroups"] = i0(len(dep["Orion"]))
+    unres = [r["name"].split("/")[-1] for r in sorted(dep["Sco-Cen"], key=lambda r: -r["n"]) if not r["resolved"]]
+    m["ScoUnresolved"] = ", ".join(unres[:-1]) + " and " + unres[-1] if len(unres) > 1 else "".join(unres)
+    sco = {r["name"]: r for r in dep["Sco-Cen"]}
+    for nm, t in (("LCC/sigma Cen", "SigmaCen"), ("UCL/phi Lup", "PhiLup")):
+        r = sco[nm]
+        m[f"Sco{t}Obs"] = f1(r["depth_obs"]); m[f"Sco{t}SdMed"] = f1(r["sigma_d_med"])
+        m[f"Sco{t}SdRms"] = f1(r["sigma_d_rms"]); m[f"Sco{t}Int"] = f1(r["depth_int"])
+    ori = {r["name"]: r for r in dep["Orion"]}
+    for nm, t in (("ONC", "ONC"), ("25 Ori/OB1a", "TwentyFive"), (r"$\lambda$ Ori", "Lambda"),
+                  (r"$\sigma$ Ori", "Sigma"), ("Monoceros", "Mon")):
+        r = ori[nm]
+        m[f"Ori{t}N"] = i0(r["n"]); m[f"Ori{t}Obs"] = f1(r["depth_obs"])
+        m[f"Ori{t}Sd"] = f1(r["sigma_d_rms"]); m[f"Ori{t}SdMed"] = f1(r["sigma_d_med"])
+        m[f"Ori{t}Int"] = f1(r["depth_int"]); m[f"Ori{t}Publ"] = f1(r["depth_int_published"])
+        m[f"Ori{t}Lo"] = f1(r["ci95"][0]); m[f"Ori{t}Hi"] = f1(r["ci95"][1])
+        m[f"Ori{t}Simex"] = f1(r["depth_int_simex"]); m[f"Ori{t}Pzero"] = f2(r["p_var_le0"])
+    po = Dp["posterior"]["Orion"]
+    m["OriEDSDmax"] = f2(100 * po["max_abs_rel"]); m["OriEDSDdepth"] = f2(po["depth_change_max"])
+    sy = Dp["systematics"]
+    m["SysGlobal"] = i0(sy["global_uas"]); m["SysMag"] = i0(sy["mag_uas"]); m["SysField"] = i0(sy["field_uas"])
+    m["SysThetaLo"] = f1(min(sy["theta_deg"])); m["SysThetaHi"] = f1(max(sy["theta_deg"]))
+
+    # ------------------------------------------------ Carina inference
+    ind, lod = Ci["methods"]["INDICATE (published)"], Ci["methods"]["LODESTAR k_bg=800"]
+    for t, v in (("Ind", ind), ("Lod", lod)):
+        m[f"Car{t}MatchedLo"] = sg1(v["matched_ci95"][0]); m[f"Car{t}MatchedHi"] = sg1(v["matched_ci95"][1])
+        m[f"Car{t}AME"] = sg1(v["ame"]); m[f"Car{t}AMELo"] = sg1(v["ame_ci95"][0])
+        m[f"Car{t}AMEHi"] = sg1(v["ame_ci95"][1])
+        m[f"Car{t}RawLo"] = sg1(v["raw_ci95"][0]); m[f"Car{t}RawHi"] = sg1(v["raw_ci95"][1])
+        cnt = [x for k, x in v["sensitivity"].items() if "count" in k]
+        wid = [x for k, x in v["sensitivity"].items() if "width" in k]
+        m[f"Car{t}SensCountLo"] = sg1(min(cnt)); m[f"Car{t}SensCountHi"] = sg1(max(cnt))
+        m[f"Car{t}SensWidthLo"] = sg1(min(wid)); m[f"Car{t}SensWidthHi"] = sg1(max(wid))
+    m["CarBlocks"] = i0(Ci["n_blocks"]); m["CarBlockPc"] = i0(Ci["block_pc"])
+    lk = {k: v for k, v in Ci["methods"].items() if k.startswith("LODESTAR")}
+    m["CarLodAMEHiMax"] = sg1(max(v["ame_ci95"][1] for v in lk.values()))
+
+    # ------------------------------------------------ border correction on the real regions
+    def wrow(label, a, b, fmt=f1, unit=""):
+        return f"{label} & {fmt(a)}{unit} & {fmt(b)}{unit} \\\\"
+    c0, c1 = Wn["carina"]["plain"], Wn["carina"]["window"]
+    s0, s1 = Wn["scocen"]["plain"], Wn["scocen"]["window"]
+    o0, o1 = Wn["orion"]["plain"], Wn["orion"]["window"]
+    rows = [wrow("Carina detected", c0["detected"], c1["detected"], unit="\\%"),
+            wrow("Carina NW$-$SE, raw", c0["raw"], c1["raw"], sg1),
+            wrow("Carina NW$-$SE, matched", c0["matched"], c1["matched"], sg1),
+            wrow("Carina sub-cluster P detected", c0["P"], c1["P"], unit="\\%"),
+            wrow("Carina sub-cluster S detected", c0["S"], c1["S"], unit="\\%"),
+            wrow("Carina OB / non-OB odds ratio", c0["odds"], c1["odds"], f2),
+            wrow("Sco-Cen detected", s0["detected"], s1["detected"], unit="\\%"),
+            wrow("Sco-Cen groups $>50\\%$ detected", s0["groups_over_50"], s1["groups_over_50"], i0),
+            wrow("Sco-Cen found only with depth", s0["only3d"], s1["only3d"], i0),
+            wrow("Orion detected", o0["detected"], o1["detected"], unit="\\%"),
+            wrow("Orion found only with depth", o0["only3d"], o1["only3d"], i0),
+            wrow("Orion groups recovered", o0["n_groups"], o1["n_groups"], i0)]
+    for g in ("ONC", "25 Ori/OB1a", r"$\lambda$ Ori", r"$\sigma$ Ori"):
+        if g in o0["groups"] and g in o1["groups"]:
+            rows.append(wrow(f"{g} intrinsic depth (pc)", o0["groups"][g]["intrinsic"],
+                             o1["groups"][g]["intrinsic"]))
+    m["TableWindowRows"] = "\n".join(rows)
+    m["WinOriValid"] = i0(100 * o1["valid"]); m["WinCarValid"] = i0(100 * c1["valid"])
+    m["WinCarMatched"] = sg1(c1["matched"]); m["WinOriDet"] = f1(o1["detected"])
+
+    # ------------------------------------------------ held-out validation
+    su_ = Ho["summary"]
+    show = ["LODESTAR", "LODESTAR (border)", "INDICATE", "INDICATE (tuned)", "HDBSCAN (40,10)",
+            "HDBSCAN (tuned)", "S2D2 (forced)", "naive k-NN (x2)", "global (5sig)"]
+    rows = []
+    for mt in show:
+        cells = []
+        for D in (2, 3):
+            for bg in ("uniform", "ramp", "patchy"):
+                cells.append(f1(100 * su_[f"{D}D {bg}"][mt]["f1"]))
+        rows.append(f"{mt.replace('(5sig)', '').replace('(x2)', '').strip()} & " + " & ".join(cells) + " \\\\")
+    m["TableHeldoutRows"] = "\n".join(rows)
+    m["HoIndMultTwo"] = f1(Ho["tuned"]["indicate_mult"]["2"]); m["HoIndMultThree"] = f1(Ho["tuned"]["indicate_mult"]["3"])
+    m["HoHdbTwo"] = ", ".join(str(x) for x in Ho["tuned"]["hdbscan"]["2"])
+    m["HoHdbThree"] = ", ".join(str(x) for x in Ho["tuned"]["hdbscan"]["3"])
+    m["HoFieldsTwo"] = i0(sum(1 for r in Ho["fields"] if r["D"] == 2))
+    m["HoFieldsThree"] = i0(sum(1 for r in Ho["fields"] if r["D"] == 3))
+    m["HoClusters"] = i0(len(Ho["clusters"]))
+    for D in (2, 3):
+        a = su_[f"{D}D all"]
+        for mt, t in (("LODESTAR", "Lod"), ("LODESTAR (border)", "LodB"), ("INDICATE (tuned)", "IndT"),
+                      ("INDICATE", "Ind"), ("HDBSCAN (tuned)", "HdbT")):
+            m[f"Ho{t}{'Two' if D == 2 else 'Three'}"] = f1(100 * a[mt]["f1"])
+            m[f"Ho{t}{'Two' if D == 2 else 'Three'}Pur"] = f1(100 * a[mt]["purity"])
+    cur = Ho["curves_contrast"]
+    for D in (2, 3):
+        for mt, t in (("LODESTAR", "Lod"), ("INDICATE", "Ind"), ("INDICATE (tuned)", "IndT"),
+                      ("HDBSCAN (tuned)", "HdbT")):
+            for c, cw in (("3", "Three"), ("10", "Ten")):
+                m[f"HoC{cw}{t}{'Two' if D == 2 else 'Three'}"] = f1(100 * cur[f"{D}D {mt}"][c])
+    for D in (2, 3):
+        a = su_[f"{D}D all"]
+        m[f"HoHdbT{'Two' if D == 2 else 'Three'}Compl"] = f1(100 * a["HDBSCAN (tuned)"]["completeness"])
+
+    claims = {
+        "periodic tails within 0.5-1.5 of nominal": 0.5 < min(ratios) and max(ratios) < 1.5,
+        "border correction brings pooled box FWER to nominal at q=0.05": bw["fwer"]["0.05"] <= 0.06,
+        "without it, pooled box FWER exceeds nominal at q=0.05": bp["fwer"]["0.05"] > 0.06,
+        "border correction removes every edge-geometry discovery at q=0.01 but at most 2":
+            sum(su[t][g]["window"]["fields_any_q01"] for t, g in edge) <= 2,
+        "the Orion 20% footprint gives discoveries in most fields without the window":
+            fo["plain"]["fields_any_q01"] >= 0.5 * fo["plain"]["n_fields"],
+        "Sco-Cen LOS excess 95% CI includes zero": L["Sco-Cen"]["excess_ci95"][1] > 0 > L["Sco-Cen"]["excess_ci95"][0],
+        "Orion LOS excess 95% CI includes zero": L["Orion"]["excess_ci95"][1] > 0 > L["Orion"]["excess_ci95"][0],
+        "no mock without superposed layers has a positive excess, with or without errors":
+            all(v["true"] < 0 and v["observed"] < 0 for v in nonlayer),
+        "the errors shift the mock excess by less than 0.05 outside layered mocks":
+            max(abs(v["error_shift"]) for v in nonlayer) < 0.05,
+        "SIMEX misses the error-free excess somewhere in the Orion mocks (the text says so)":
+            max(abs(v["simex_quad"] - v["true"]) for v in mk["Orion"].values()) > 0.03,
+        "layered mocks give a positive error-free excess in Sco-Cen": mk["Sco-Cen"]["overlapping layers"]["true"] > 0,
+        "sigma Ori is not resolved": not ori[r"$\sigma$ Ori"]["resolved"],
+        "Monoceros is not resolved": not ori["Monoceros"]["resolved"],
+        "ONC and 25 Ori are resolved": ori["ONC"]["resolved"] and ori["25 Ori/OB1a"]["resolved"],
+        "held-out: LODESTAR within 1 point of the best non-LODESTAR F1 in 2D":
+            su_["2D all"]["LODESTAR"]["f1"] >= max(v["f1"] for k, v in su_["2D all"].items()
+                                                    if not k.startswith("LODESTAR")) - 0.01,
+        "held-out: LODESTAR has the highest F1 in 3D":
+            su_["3D all"]["LODESTAR"]["f1"] > max(v["f1"] for k, v in su_["3D all"].items()
+                                                   if not k.startswith("LODESTAR")),
+        "held-out: tuning INDICATE did not help on unseen fields":
+            su_["2D all"]["INDICATE (tuned)"]["f1"] <= su_["2D all"]["INDICATE"]["f1"],
+        "most Sco-Cen groups are resolved": sum(r["resolved"] for r in dep["Sco-Cen"]) >= 0.8 * len(dep["Sco-Cen"]),
+        "INDICATE's matched Carina gap is below 10 points at 97.5%": ind["matched_ci95"][1] < 10,
+        "LODESTAR's matched gap is negative at 97.5% at k_bg=800": lod["matched_ci95"][1] < 0,
+        "border correction leaves the Carina matched gap negative": c1["matched"] < 0,
+        "border correction changes Orion's detected fraction by < 3 points": abs(o1["detected"] - o0["detected"]) < 3,
+        "border correction leaves Sco-Cen's groups >50% unchanged": s0["groups_over_50"] == s1["groups_over_50"],
+    }
+    return claims
 
 def main():
     Rr = load("results_rules.json")
@@ -340,8 +580,6 @@ def main():
             J3["scocen"]["los_excess"] < 0,
         "Orion neighbourhoods sit above theirs": J3["orion"]["los_excess"] > 0,
         "the Monoceros group has no measurable intrinsic depth": float(m["OriMonInt"]) == 0.0,
-        "every SigMA group is resolved in depth":
-            J3["scocen"]["n_groups_resolved"] == J3["scocen"]["n_groups"],
         "no false discoveries on any null field under the per-object rule":
             tot[NEW]["fields_any"] == 0,
         "INDICATE beats LODESTAR on the 3D benchmark":
@@ -395,6 +633,7 @@ def main():
             all(v["named"]["US/rho Oph/L1688"] > v["named"]["LCC/sigma Cen"] > v["named"]["US/Scorpio-Body"]
                 for v in ksc.values()),
     }
+    claims.update(revision(m))
     failed = [k for k, ok in claims.items() if not ok]
     assert not failed, "claims in the text no longer hold: " + "; ".join(failed)
 

@@ -57,8 +57,11 @@ def deconvolved_depths(XYZ, sigma_d, groups, lam, min_n=MIN_GROUP):
 
     Depth is the dispersion along the group's own radial direction; width is
     the dispersion perpendicular to it. The intrinsic depth removes the
-    distance error in quadrature and is clipped at zero, so a group whose
-    observed depth is entirely explained by sigma_d reports 0.0.
+    distance error in quadrature -- the MEAN of the members' sigma_d^2, not
+    the square of their median, which understates the error variance when
+    the errors have a tail -- and is clipped at zero, so a group whose
+    observed depth is entirely explained by its errors reports 0.0.
+    Uncertainties and parallax systematics: scripts/depth_diagnostic.py.
     """
     rows = []
     for g in np.unique(groups):
@@ -71,7 +74,7 @@ def deconvolved_depths(XYZ, sigma_d, groups, lam, min_n=MIN_GROUP):
         dd = np.linalg.norm(q, axis=1)
         u = q.mean(0) / np.linalg.norm(q.mean(0))
         depth_obs = float(np.std(q @ u))
-        s_d = float(np.median(sigma_d[m]))
+        s_d = float(np.sqrt(np.mean(sigma_d[m] ** 2)))      # rms: the variance to remove
         perp = q - np.outer(q @ u, u)
         width = float(np.sqrt(np.mean(np.sum((perp - perp.mean(0)) ** 2, axis=1)) / 2))
         depth_int = float(np.sqrt(max(depth_obs ** 2 - s_d ** 2, 0.0)))
@@ -80,6 +83,7 @@ def deconvolved_depths(XYZ, sigma_d, groups, lam, min_n=MIN_GROUP):
             l=float(np.median(np.degrees(np.arctan2(q[:, 1], q[:, 0])) % 360)),
             b=float(np.median(np.degrees(np.arcsin(q[:, 2] / dd)))),
             d=float(np.median(dd)), depth_obs=depth_obs, sigma_d=s_d,
+            sigma_d_median=float(np.median(sigma_d[m])),
             depth_int=depth_int, width=width,
             resolved=bool(depth_obs > s_d),
             lam=float(np.mean(lam[m]))))
