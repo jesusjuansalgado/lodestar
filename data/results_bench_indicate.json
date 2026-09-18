@@ -1,0 +1,54 @@
+{
+  "carina_original": {
+    "n": 2790,
+    "control_points": 17568,
+    "one_index_s": 22.35554379200039,
+    "peak_gb": 0.455156502,
+    "random_run_s": 22.90235933299603,
+    "total_with_threshold_s": 2312.5914770916033,
+    "identical_to_vectorised": 1.0
+  },
+  "vectorised": {
+    "Carina": {
+      "n": 2790,
+      "D": 2,
+      "k_bg": 800,
+      "indicate_s": 0.6682337920065038,
+      "indicate_gb": 0.004581524,
+      "lodestar_s": 0.04155170799640473,
+      "lodestar_gb": 0.034916889
+    },
+    "Orion": {
+      "n": 5512,
+      "D": 3,
+      "k_bg": 2500,
+      "indicate_s": 1.991394249998848,
+      "indicate_gb": 0.010011484,
+      "lodestar_s": 0.26625870799762197,
+      "lodestar_gb": 0.113469684
+    },
+    "Sco-Cen": {
+      "n": 13103,
+      "D": 3,
+      "k_bg": 4000,
+      "indicate_s": 5.157312790994183,
+      "indicate_gb": 0.023815325,
+      "lodestar_s": 0.9412189589929767,
+      "lodestar_gb": 0.177978932
+    },
+    "synthetic 3D": {
+      "n": 200000,
+      "D": 3,
+      "k_bg": 4000,
+      "indicate_s": 101.40950508299284,
+      "indicate_gb": 0.363891849,
+      "lodestar_s": 19.050873542000772,
+      "lodestar_gb": 0.19768214
+    }
+  },
+  "scocen_resampling_30_s": 34.61872845800826,
+  "indicate_index_only_s": {
+    "Sco-Cen": 0.07042870800069068,
+    "synthetic 200k": 0.9369609160057735
+  }
+}

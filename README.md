@@ -110,6 +110,25 @@ Memory no longer grows with the sample, which is what DR4-scale catalogues need.
 are **bit-identical** to v0.2 and independent of `workers` and `chunk`
 (`lodestar(..., workers=None, chunk=128)`); `tests/test_reference.py` pins both.
 
+### Against INDICATE (`scripts/bench_vs_indicate.py`)
+
+For a complete result — every star with a significance statement — INDICATE needs its index
+plus a threshold calibrated on random fields (100 realisations in Buckner et al. 2019);
+LODESTAR's significance is analytic, from one call.
+
+| sample | INDICATE, vectorised (index + 100 realisations) | LODESTAR | LODESTAR faster by |
+|---|---|---|---|
+| Carina (2 790 stars  2D) | 0.67 s | **0.04 s** | 16× |
+| Orion (5 512 stars  3D) | 1.99 s | **0.27 s** | 7× |
+| Sco-Cen (13 103 stars  3D) | 5.16 s | **0.94 s** | 5× |
+| synthetic (200 000 stars  3D) | 101.41 s | **19.05 s** | 5× |
+
+The original INDICATE code (the 2019 reference implementation) builds full distance matrices
+and sorts every row in pure Python: on Carina one index run takes 22 s, and with its
+100-realisation threshold about 39 minutes, against 0.04 s for LODESTAR. Its index
+values are identical to the vectorised version's for every star. INDICATE's index *alone* is
+cheaper than LODESTAR (Sco-Cen 0.07 s), but carries no significance.
+
 ## The three regions
 
 `lodestar.regions` holds the astrometric selection, LODESTAR configuration and
@@ -412,6 +431,7 @@ scripts/
   kbg_sensitivity.py         real-region results against k_bg (paper Appendix B)
   profile_lodestar.py        where lodestar() spends time and memory, and how it scales
   bench_reference.py         the chunked, threaded reference against the v0.2 one
+  bench_vs_indicate.py       speed and memory against INDICATE, original and vectorised
 
 tests/
   test_reference.py          the fast reference is bit-identical to the plain one,
