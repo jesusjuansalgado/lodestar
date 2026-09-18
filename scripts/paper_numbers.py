@@ -674,7 +674,8 @@ def main():
     for k, v in sorted(m.items()):
         out.append(f"\\newcommand{{\\{k}}}{{{v}}}")
     (ROOT / "paper" / "numbers.tex").write_text("\n".join(out) + "\n")
-    print(f"wrote paper/numbers.tex ({len(m)} macros); cross-checks passed")
+    print(f"wrote paper/numbers.tex ({len(m)} macros); cross-checks passed; "
+          f"{len(claims)} claims in the text hold")
 
 
 if __name__ == "__main__":
