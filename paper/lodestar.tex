@@ -1,7 +1,7 @@
 %% LODESTAR -- A&A manuscript
 %%
 %% Requires the A&A class file aa.cls, available from
-%%   https://www.aanda.org/for-authors/latex-issues/latex-tools
+%%   https://www.aanda.org/for-authors/latex-issues/texnical-background-information
 %% Place aa.cls and aa.bst in this directory (or your TEXMF tree) and run
 %%   make
 %% `make preview` builds a rough preview with the standard article class
@@ -40,52 +40,37 @@
 \abstract
 % context
 {Per-object clustering indices turn a star catalogue into a statement about
-spatial association. Existing indices compare each star to a global reference
---- a uniform control field whose density is set by an area the user draws
-around the data --- which makes the index a property of that choice as well as
-of the data, and which cannot distinguish a local overdensity from a
-large-scale density gradient.}
+spatial association. The most widely used compare each star with a global
+reference whose density depends on an area drawn around the data, and so cannot
+tell a local overdensity from a large-scale density gradient.}
 % aims
-{We develop a statistic whose reference level is local, calibrate it, and use
-it to ask what the third dimension actually contributes to clustering
-measurements at \textit{Gaia} DR3 precision.}
+{We develop a statistic with a local reference, compare it with the
+alternatives, and ask what the third dimension contributes at \textit{Gaia} DR3
+precision.}
 % methods
-{\lodestar\ builds each object's reference from its own $k_{\rm bg}$ nearest
-neighbours using the same estimator applied to the object. Under a locally
-Poisson null the enclosed volume at the $k$-th neighbour is Gamma distributed,
-giving an exact one-sided $p$-value per object and a contrast $\Lam$ in units of
-the local background. The scales are combined per object with a Bonferroni
-correction before Benjamini--Hochberg FDR across objects, and distance errors
-are propagated by astrometric resampling. We compare it on the same fields with
-\indicate, HDBSCAN, S2D2 and nearest-neighbour methods with global and gridded
-backgrounds, and apply it in 3D to Sco-Cen (13\,103 members) and Orion (5512),
-and in projection to the Carina Nebula (2790).}
+{\lodestar\ references each object to its own $k_{\rm bg}$ nearest neighbours.
+Under a locally Poisson null this gives an exact $p$-value per object and a
+contrast $\Lam$ in units of the local background; scales are combined per
+object before Benjamini--Hochberg FDR, and distance errors are resampled. We
+test it against \indicate, HDBSCAN, S2D2 and nearest-neighbour methods, and
+apply it to Sco-Cen and Orion in 3D and to the Carina Nebula in projection.}
 % results
-{The statistic returns no false discoveries on any of \NullFields{} Poisson
-fields in two and three dimensions and flags none of a $3.1\times$ density ramp
-containing no substructure. Of the methods compared it has the highest $F_1$
-where clusters sit on a gradient, while \indicate\ does better in a 3D benchmark
-of high-contrast clusters over a mild gradient. In 3D it recovers the published
-SigMA groups and the Orion associations from positions alone, and adds
-\ScoOnlyThree{} (Sco-Cen) and \OriOnlyThree{} (Orion) detections that a
-projected view of the same stars misses. Depth is not equally trustworthy in
-the two regions: Sco-Cen's neighbourhoods are \emph{less} radially aligned than
-a depth-scrambled control ($\ScoLosEx$) and all \ScoGroupsDepth{} SigMA groups
-have observed depths exceeding their own distance error, whereas Orion's are
-\emph{more} aligned ($\OriLosEx$) and deconvolution reduces $\sigma$~Ori from
-\OriSigmaObs{} to \OriSigmaInt{} pc and the Monoceros group to zero measurable
-depth. In Carina, a region comparison that a projected index reports as a
-$\CmpIndCarRaw$ point difference in clustering falls to $\CmpIndCarMatched$ when
-the two regions are compared at matched local surface density, and for every
-method compared the difference vanishes or reverses in the same way.}
+{It returns no false discoveries on \NullFields{} Poisson fields or on a density
+ramp without substructure, and has the highest $F_1$ where clusters sit on a
+gradient; \indicate\ does better for high-contrast clusters in 3D. Depth adds
+\ScoOnlyThree{} detections in Sco-Cen and \OriOnlyThree{} in Orion but is not
+equally trustworthy: Sco-Cen's neighbourhoods are less radially aligned than a
+depth-scrambled control and every SigMA group is resolved in depth, whereas
+Orion's are more aligned and deconvolution reduces $\sigma$~Ori from
+\OriSigmaObs{} to \OriSigmaInt{} pc. In Carina, a published NW/SE clustering
+difference of $\CmpIndCarRaw$ points falls to $\CmpIndCarMatched$ at matched
+local surface density, and no method finds more.}
 % conclusions
-{A clustering statistic referenced to a global control field measures local
-density relative to the field mean, not association. Referencing it locally
-separates the two, and makes the line-of-sight direction testable rather than
-assumed. At DR3, Sco-Cen's third dimension carries real structure and Orion's
-is at the limit of what the parallaxes support; we give the precision required
-to settle both with \textit{Gaia} DR4, and show that for Carina the decisive
-gain is in proper motion rather than parallax.}
+{A globally referenced index measures density relative to the field mean, not
+association. A local reference separates the two and makes depth testable.
+Sco-Cen's third dimension carries real structure at DR3 and Orion's is at the
+limit of its parallaxes; for Carina, the decisive gain from \textit{Gaia} DR4 is
+in proper motion, not parallax.}
 
 \keywords{methods: statistical --
           open clusters and associations: general --
@@ -235,6 +220,7 @@ realisations, $q = 0.01$) and on synthetic fields with known truth
          with known truth, under the per-object rule of
          Sect.~\ref{sec:multiplicity}.}
 \label{tab:config}
+\setlength{\tabcolsep}{4pt}
 \centering
 \begin{tabular}{lcccc}
 \hline\hline
@@ -841,6 +827,7 @@ the small sub-clusters P and S were detected more completely.
 \caption{The per-scale OR rule against the per-object rule adopted here, on
          identical $p$-values.}
 \label{tab:rule}
+\setlength{\tabcolsep}{4pt}
 \centering
 \begin{tabular}{lrr}
 \hline\hline

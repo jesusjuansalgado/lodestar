@@ -29,3 +29,8 @@ dist/
 .ipynb_checkpoints/
 .DS_Store
 paper/.preview.*
+
+# A&A class files -- copyright EDP Sciences, "all rights reserved": used locally, never committed
+paper/aa.cls
+paper/aa.bst
+paper/linenoaa.sty

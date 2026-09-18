@@ -383,8 +383,27 @@ scripts/
   fetch/                     catalogue retrieval (TAP)
 
 data/       small catalogues, committed; the large ones are fetched
-paper/      the A&A manuscript
+paper/      the A&A manuscript (numbers.tex is generated; see below)
 ```
+
+### Building the manuscript
+
+```bash
+cd paper
+make            # the real A&A layout (aa.cls v9.4)
+make preview    # article-class preview, no A&A files needed
+```
+
+`make` needs three files from the official A&A macro package v9.4 (March 2026) —
+`aa.cls`, `aa.bst`, `linenoaa.sty` — from `macro-latex-aa.zip` on
+[aanda.org](https://www.aanda.org/for-authors/latex-issues/texnical-background-information).
+They are copyright EDP Sciences, "all rights reserved", so they are **gitignored and never
+committed**; drop them into `paper/`. The Makefile checks each against the SHA-256 of the
+official v9.4 file and refuses anything else.
+
+Every pipeline number in the text is a macro from `paper/numbers.tex`, written by
+`scripts/paper_numbers.py`. After re-running the pipeline (e.g. on Gaia DR4), re-run that
+script and rebuild; it fails loudly if a claim the prose makes no longer holds.
 
 ### Data
 
