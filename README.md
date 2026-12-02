@@ -233,12 +233,57 @@ those of the DR3 run; only the astrometry changes. Every comparison is on **iden
 * **Precision gain ×1.63** against ×1.34 forecast — but the DR3 σ here is the SigMA posterior
   width, not the catalogue `parallax_error`; Orion is the clean test of the model.
 
-### Orion
+### Orion (4 870 common stars)
 
-*Pending: the DR3 astrometry for the matched sample is still being retrieved. DR4
-counterparts: 5 957 of 6 159 Zari+18 stars.* The run also repeats the group depths with
-DR4's own per-source zero-point estimate (`tentative_parallax_bias`, ≈ −50 µas) subtracted —
-the systematic the forecast below named as the DR4 floor.
+DR4 counterparts for 5 957 of 6 159 Zari+18 stars; DR3 astrometry for the same `source_id`s
+from GAVO's `gaia.dr3lite` (the ESA archive was still refusing anonymous jobs and the
+VizieR mirrors timed out). Groups are defined once, on the DR3 stable detections, and
+reused unchanged at DR4.
+
+| | DR3 | DR4 |
+|---|---|---|
+| median σ_d | 6.02 pc | **4.39 pc** |
+| detected in 3D | 1 988 (40.8%) | 2 061 (42.3%) |
+| found only with depth | 786 | 835 |
+| detections with stability > 0.9 / < 0.5 | 1 195 / 115 | **1 428 / 81** |
+| median 68% width of Λ\* | 0.98 | 0.90 |
+| LOS alignment excess (95%) | +0.033 [−0.025, +0.078] | +0.031 [−0.026, +0.084] |
+| groups resolved in depth | 2 / 6 | **5 / 6** |
+
+| group (N) | DR3 depth, 95% | DR4 depth, 95% | DR4 − tentative bias |
+|---|---|---|---|
+| 25 Ori/OB1a (1 033) | 6.0 [5.5, 6.7] | 7.9 [7.4, 8.7] | 7.5 |
+| ONC (356) | 7.6 [6.5, 9.0] | 10.1 [9.0, 11.4] | 9.6 |
+| λ Ori (188) | 2.0 [0, 4.1] | **4.1** [2.8, 5.5] | 3.8 |
+| σ Ori (170) | 0 [0, 1.5] | **4.4** [3.0, 5.7] | 4.2 |
+| Monoceros (28) | 0 [0, 0] | **3.8** [1.6, 5.1] | 3.7 |
+
+(The sixth group is a 29-star λ Ori fragment that single-linkage splits off on the common
+stars; it is unresolved in every release.)
+
+* **Precision gain ×1.42 in parallax, ×2.23 in proper motion** against ×1.34 / ×2.37
+  forecast — this is the clean test of ESA's model (catalogue errors in both releases), and
+  it holds to 6%.
+* **Detection and LOS behave as in Sco-Cen:** 91.3% same verdict, unstable detections
+  fall, LOS excess unchanged and consistent with zero.
+* **The two test cases are now resolved:** λ Ori and σ Ori both have measurable depth at
+  DR4, as does Monoceros. No DR3-resolved group is lost.
+* **But the depths are not consistent between releases.** The ONC and 25 Ori/OB1a come out
+  *deeper* at DR4 than their DR3 95% intervals allow. This is not a deconvolution artefact:
+  the ONC's *observed* line-of-sight spread rises (10.2 → 11.3 pc) while the error it is
+  corrected for falls (6.7 → 5.0 pc). With correct errors in both releases the observed
+  spread should have fallen. Either DR3 errors were too large in this field (DR3 depths
+  too low) or DR4 errors are too small (DR4 depths too high). The releases share epochs,
+  so comparing them cannot tell which; across the whole sample the DR4−DR3 parallax
+  differences scatter *less* than the combined errors, so it is not a global DR4
+  underestimate.
+* **Zero-point:** DR4 parallaxes are smaller than DR3 by a median 40 µas, close to DR4's
+  `tentative_parallax_bias` (−65 µas median, near-constant over the field) less the DR3
+  zero-point. Subtracting the tentative bias shifts the distance scale but barely changes
+  the depths — it cannot explain a change in spread.
+* **What holds in both releases** is the ordering: ONC and 25 Ori are deepest; λ Ori,
+  σ Ori and Monoceros shallower. Absolute Orion depths need an independent calibration of
+  the parallax errors (e.g. VLBI parallaxes in the ONC) before either release is believed.
 
 ### Carina
 

@@ -321,7 +321,7 @@ def dr4(m):
                 m[f"DR{tag}{k}"] = PENDING
             return
         for rel, suf in (("DR3", "Three"), ("DR4", "Four")):
-            d = r[rel if rel in r else f"{rel} common"]
+            d = r[f"{rel} common" if f"{rel} common" in r else rel]   # identical stars
             m[f"DR{tag}N"] = i0(d["n"])
             m[f"DR{tag}Sd{suf}"] = f2(d["sigma_d_median"])
             m[f"DR{tag}Det{suf}"] = i0(d["detected_3d"])
@@ -404,12 +404,53 @@ def dr4(m):
         m["DROriNSelThree"] = i0(ori["n_sel_dr3"])
         m["DROriNSelFour"] = i0(ori["n_sel_dr4"])
         for rel, suf in (("DR3", "Three"), ("DR4", "Four"), ("DR4zp", "Zp")):
-            by = {x["name"]: x for x in ori["depths"][rel]}
+            by = {}                                  # the largest group of each name
+            for x in sorted(ori["depths"][rel], key=lambda x: x["n"]):
+                by[x["name"]] = x
             for g, nm in ORI_NAMES.items():
                 x = by.get(nm)
                 m[f"DROri{g}Int{suf}"] = f1(x["depth_int"]) if x else "--"
                 m[f"DROri{g}Hi{suf}"] = f1(x["ci95"][1]) if x else "--"
+        m["DROriDplx"] = f1(1000 * ori["precision"]["dplx_median_mas"])
+        d3 = {}; d4 = {}; dz = {}
+        for rel, D in (("DR3", d3), ("DR4", d4), ("DR4zp", dz)):
+            for x in sorted(ori["depths"][rel], key=lambda x: x["n"]):
+                D[x["name"]] = x
+        for rel, suf, D in (("DR3", "Three", d3), ("DR4", "Four", d4)):
+            m[f"DROriONCObs{suf}"] = f1(D["ONC"]["depth_obs"])
+            m[f"DROriONCSdRms{suf}"] = f1(D["ONC"]["sigma_d_rms"])
+            m[f"DROriONCLo{suf}"] = f1(D["ONC"]["ci95"][0])
+        m["DROriLambdaN"] = i0(d3[r"$\lambda$ Ori"]["n"])
+        m["DROriLambdaFragN"] = i0(min(x["n"] for x in ori["depths"]["DR3"] if x["name"] == r"$\lambda$ Ori"))
+        lost = [k for k in d3 if d3[k]["resolved"] and not d4[k]["resolved"]]
         claims.update({
+            "DR4 Orion: no group resolved at DR3 is lost at DR4": not lost,
+            "DR4 Orion: more groups are resolved at DR4 than at DR3":
+                ori["resolved"]["DR4"][0] > ori["resolved"]["DR3"][0],
+            "DR4 Orion: the ONC DR4 depth lies above the DR3 95% interval (the text says so)":
+                d4["ONC"]["depth_int"] > d3["ONC"]["ci95"][1],
+            "DR4 Orion: the 25 Ori DR4 depth lies above the DR3 95% interval (the text says so)":
+                d4["25 Ori/OB1a"]["depth_int"] > d3["25 Ori/OB1a"]["ci95"][1],
+            "DR4 Orion: lambda Ori, sigma Ori and Monoceros are resolved at DR4 (the text says so)":
+                all(d4[k]["resolved"] for k in (r"$\lambda$ Ori", r"$\sigma$ Ori", "Monoceros")),
+            "DR4 Orion: ONC and 25 Ori are the deepest groups in both releases":
+                all(min(D["ONC"]["depth_int"], D["25 Ori/OB1a"]["depth_int"]) >
+                    max(D[k]["depth_int"] for k in (r"$\lambda$ Ori", r"$\sigma$ Ori", "Monoceros"))
+                    for D in (d3, d4)),
+            "DR4 Orion: with the tentative bias subtracted the ONC is still above the DR3 interval":
+                dz["ONC"]["depth_int"] > d3["ONC"]["ci95"][1],
+            "DR4 Orion: the ONC observed spread does not fall from DR3 to DR4":
+                d4["ONC"]["depth_obs"] >= d3["ONC"]["depth_obs"],
+            "DR4 Orion: subtracting the tentative bias leaves the resolved count unchanged":
+                ori["resolved"]["DR4zp"][0] == ori["resolved"]["DR4"][0],
+            "DR4 Orion: LOS excess 95% CI includes zero in both releases":
+                all(ori["los"][r]["excess_ci95"][0] < 0 < ori["los"][r]["excess_ci95"][1] for r in ("DR3", "DR4")),
+            "DR4 Orion: DR4 parallaxes are smaller than DR3 by 30-60 uas (median)":
+                -0.060 < ori["precision"]["dplx_median_mas"] < -0.030,
+            "DR4 Orion: detected fraction changes by under 3 points":
+                abs(ori["DR4 common"]["frac_3d"] - ori["DR3 common"]["frac_3d"]) < 0.03,
+            "DR4 Orion: unstable detections fall":
+                ori["DR4 common"]["unstable_05"] < ori["DR3 common"]["unstable_05"],
             "DR4 Orion: measured parallax gain within 15% of the ESA model":
                 abs(ori["precision"]["plx_gain"] / ori["precision"]["model_plx_gain"] - 1) < 0.15,
         })

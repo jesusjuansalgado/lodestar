@@ -70,15 +70,19 @@ Sco-Cen groups are resolved in depth against \OriGroupsRes{} of
 \DRScoPlxGain, against \DRModelPlxGain\ forecast; detections are unchanged
 to within a few stars, unstable detections halve, and \DRScoResFour{} of
 \DRScoNGroups{} groups are resolved in depth against \DRScoResThree{} at DR3,
-with no DR3 depth revised beyond its interval. In Carina, a published NW/SE
+with no DR3 depth revised beyond its interval. In Orion the errors fall by
+\DROriPlxGain\ and \DROriResFour{} of \DROriNGroups{} groups are resolved
+against \DROriResThree, but the ONC and 25~Ori/OB1a come out deeper at DR4
+than the DR3 intervals allow, a sign that the parallax errors in that field
+are miscalibrated in one of the releases. In Carina, a published NW/SE
 clustering difference of $\CmpIndCarRaw$ points is $\CarIndAME$
 [$\CarIndAMELo$, $\CarIndAMEHi$] at matched local surface density.}
 % conclusions
 {A globally referenced index measures density relative to the field mean, not
 local overdensity. A local reference separates the two. Sco-Cen shows
 evidence for resolved three-dimensional structure at DR3, confirmed and
-extended at DR4, whereas Orion's depths remain close to the parallax
-precision limit; for Carina, DR4 is a gain in proper motion rather than in
+extended at DR4, whereas Orion's absolute depths are limited by the
+calibration of the parallax errors rather than their size; for Carina, DR4 is a gain in proper motion rather than in
 parallax.}
 
 \keywords{methods: statistical --
@@ -1197,16 +1201,57 @@ $\sigd$ fell; that test is deferred to a dedicated follow-up.
 Orion was forecast to change most: $\sigd/\mathrm{size}$ from 1.51 to 1.13,
 closer to unity but not below it, with the error variance the deconvolution
 has to remove nearly halved. The measurement is in Table~\ref{tab:dr4}.
-\DROriResThree{} of \DROriNGroups{} groups are resolved at DR3 on the common
-stars and \DROriResFour{} at DR4. The ONC has an intrinsic depth of
-\DROriONCIntThree\ pc at DR3 and \DROriONCIntFour\ pc at DR4, and
-25~Ori/OB1a \DROriTwentyFiveIntThree\ and \DROriTwentyFiveIntFour\ pc. The
-two cases set up in advance as the test were $\lambda$~Ori and
-$\sigma$~Ori: $\lambda$~Ori is \DROriLambdaIntThree\ pc at DR3 and
-\DROriLambdaIntFour\ pc at DR4, and $\sigma$~Ori is below \DROriSigmaHiThree\
-and \DROriSigmaHiFour\ pc at 95\%.
 
-% TODO(DR4): interpretation of the Orion result, once the numbers exist.
+Detection behaves as in Sco-Cen. On the \DROriN{} common stars 3D detects
+\DROriDetThree{} at DR3 and \DROriDetFour{} at DR4 (\DROriDetPctThree\ and
+\DROriDetPctFour\%), with \DROriAgree\% of stars classified the same way;
+detections that survive fewer than half the astrometric draws fall from
+\DROriUnstableThree{} to \DROriUnstableFour, and the line-of-sight alignment
+excess is $\DROriLosExThree$ at DR3 and $\DROriLosExFour$ at DR4, its 95\%
+interval including zero in both.
+
+The group depths change more. \DROriResThree{} of \DROriNGroups{} groups are
+resolved at DR3 on the common stars and \DROriResFour{} at DR4. (On the
+common stars the DR3 grouping splits $\lambda$~Ori into a main group of
+\DROriLambdaN{} members and a fragment of \DROriLambdaFragN{}; the figures
+below are for the main group, and the fragment is not resolved in either
+release.) The two cases set up in advance as the test were $\lambda$~Ori and
+$\sigma$~Ori. Both are resolved at DR4: $\lambda$~Ori at \DROriLambdaIntFour\
+pc, against \DROriLambdaIntThree\ pc and an interval reaching zero at DR3, and
+$\sigma$~Ori at \DROriSigmaIntFour\ pc, against an upper limit of
+\DROriSigmaHiThree\ pc at 95\% at DR3. Monoceros, with no measurable depth at
+DR3, is at \DROriMonIntFour\ pc. No group resolved at DR3 is lost.
+
+The two groups resolved in both releases do not agree as the Sco-Cen groups
+do. The ONC has an intrinsic depth of \DROriONCIntThree\ pc at DR3
+(95\%: \DROriONCLoThree--\DROriONCHiThree) and \DROriONCIntFour\ pc at DR4
+(\DROriONCLoFour--\DROriONCHiFour), and 25~Ori/OB1a
+\DROriTwentyFiveIntThree\ and \DROriTwentyFiveIntFour\ pc; in both the DR4
+value lies above the DR3 interval. The change is not made by the
+deconvolution alone. The observed line-of-sight spread of the ONC does not
+fall with the errors: it is \DROriONCObsThree\ pc at DR3 and
+\DROriONCObsFour\ pc at DR4, while the rms distance error it is corrected for
+falls from \DROriONCSdRmsThree\ to \DROriONCSdRmsFour\ pc. If both releases
+measured the same cluster with their published errors, the observed spread
+would have fallen. Either the DR3 errors were too large in this field, so that
+the DR3 deconvolution removed too much and the DR3 depths are low, or the
+DR4 errors are too small here, so that the DR4 depths are high. The two
+releases share their early epochs, so their errors are correlated and a
+comparison of the two cannot separate these cases. Across the sample the
+DR4$-$DR3 parallax differences scatter by less than the combined published
+errors, which argues against a general underestimate in DR4 but does not
+exclude one confined to the crowded, nebulous ONC field. The DR4 parallaxes
+are also smaller than DR3's by a median \DROriDplx~$\mu$as; that offset
+stretches every distance by the same fraction and accounts for only a few
+per cent of the change in depth.
+
+The Orion depths are therefore not yet settled by DR4. What holds in both
+releases is the ordering: the ONC and 25~Ori/OB1a are the deepest groups, and
+$\lambda$~Ori, $\sigma$~Ori and Monoceros are shallower than either. The
+absolute depths at Orion's distance depend on how well the parallax errors are
+calibrated, at a level the DR4 errors are now small enough to expose; an
+independent test, such as the distances of the ONC's eclipsing binaries or its
+VLBI parallaxes, is needed to decide between the releases.
 
 \subsection{The parallax zero-point}
 
@@ -1219,7 +1264,12 @@ estimate of that bias (\texttt{tentative\_parallax\_bias}); over the Orion
 sample its median is \DROriBiasMed~$\mu$as with a spread of
 \DROriBiasSpread~$\mu$as. Subtracting it before computing distances leaves
 \DROriResZp{} of \DROriNGroups{} groups resolved, and the ONC at
-\DROriONCIntZp\ pc. The systematics Monte Carlo of Sect.~\ref{sec:depths} is
+\DROriONCIntZp\ pc, still above the DR3 interval: the per-source bias
+estimate is nearly constant over the sample, so it shifts the distance scale
+but cannot explain a change in spread. The DR4$-$DR3 difference in parallax
+(median \DROriDplx~$\mu$as) is what the published estimate less the DR3
+zero-point, itself a few tens of $\mu$as negative \citep{lindegren2021}, would
+give. The systematics Monte Carlo of Sect.~\ref{sec:depths} is
 kept unchanged for both releases, so the DR4 intervals do not assume the
 published estimate is right.
 
@@ -1287,7 +1337,12 @@ is the natural cross-check for the result.
       limit. At DR4, on identical stars, \DRScoResFour{} of \DRScoNGroups{}
       Sco-Cen groups are resolved against \DRScoResThree{} at DR3, no DR3
       depth is revised beyond its interval, and detections are unchanged
-      while unstable ones halve. The line-of-sight alignment diagnostic of the original manuscript
+      while unstable ones halve. In Orion \DROriResFour{} of
+      \DROriNGroups{} groups are resolved at DR4 against \DROriResThree,
+      including $\lambda$~Ori and $\sigma$~Ori, but the ONC and 25~Ori/OB1a
+      are deeper at DR4 than their DR3 intervals allow; the Orion depths
+      remain open until the parallax errors there are calibrated
+      independently. The line-of-sight alignment diagnostic of the original manuscript
       measures superposition along the line of sight rather than smearing,
       and is not used as evidence.
 \item In Carina, a projected region comparison reported as a $\CmpIndCarRaw$
@@ -1314,6 +1369,8 @@ the pipeline, which also checks the claims the text makes against them. The
 input catalogues are those of \citet{ratzenbock2023}, \citet{zari2018} matched
 to \textit{Gaia} DR3 and DR4, and \citet{kuhn2014}. DR4 was retrieved from
 the TAP service of the Astronomisches Rechen-Institut, Heidelberg
+and the DR3 astrometry of the Orion sample from the GAVO Data Center's copy
+of DR3 (\texttt{gaia.dr3lite}), both by source identifier
 (\texttt{scripts/fetch/12\_fetch\_dr4.py}).
 
 \begin{acknowledgements}

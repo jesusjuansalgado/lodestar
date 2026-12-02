@@ -9,10 +9,10 @@ positional crossmatch:
   * Sco-Cen   SigMA GaiaDR3 id -> dr4_source_id -> gaiadr4.gaia_source
   * Orion     Zari+18 DR2 id   -> dr3_source_id, dr4_source_id
 
-On release day the ESA archive refused anonymous jobs (queue full), so the
-Orion DR3 astrometry that 11_orion_dr3.py took from ESA is taken here from the
-VizieR copy of Gaia DR3 (I/355/gaiadr3) with one box query, joined on
-source_id. The values are the same catalogue.
+On release day the ESA archive refused anonymous jobs (queue full) and the
+VizieR mirrors timed out, so the Orion DR3 astrometry that 11_orion_dr3.py
+took from ESA is taken here from GAVO's copy (gaia.dr3lite), by source_id.
+The values are the same catalogue.
 
 Inputs (from 10_fetch_regions.py):  data/scocen_sigma.ecsv, data/orion_zari_pms.ecsv
 Outputs: data/scocen_dr4_match.ecsv, data/orion_dr4_match.ecsv, data/orion_dr3_match.ecsv
@@ -33,7 +33,7 @@ from astropy.table import Table, join, vstack
 from lodestar.paths import data
 
 ARI = "https://gaia.ari.uni-heidelberg.de/tap/sync"
-VIZ = "https://vizier.cfa.harvard.edu/viz-bin/votable"
+GAVO = "https://dc.zah.uni-heidelberg.de/tap/sync"
 
 DR4_COLS = ("g.source_id AS dr4_source_id, g.l, g.b, g.ra, g.dec, g.parallax, "
             "g.parallax_error, g.pmra, g.pmra_error, g.pmdec, g.pmdec_error, "
@@ -41,7 +41,7 @@ DR4_COLS = ("g.source_id AS dr4_source_id, g.l, g.b, g.ra, g.dec, g.parallax, "
             "g.unreliable_astrometry, g.tentative_parallax_bias")
 
 
-def tap(adql, upload=None, tries=20):
+def tap(adql, upload=None, tries=20, url=ARI):
     for i in range(tries):
         try:
             payload = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable",
@@ -52,17 +52,17 @@ def tap(adql, upload=None, tries=20):
                 writeto(from_table(upload), buf)
                 payload["UPLOAD"] = "ids,param:ids"
                 files = {"ids": ("ids.xml", buf.getvalue())}
-            r = requests.post(ARI, data=payload, files=files, timeout=1800)
+            r = requests.post(url, data=payload, files=files, timeout=1800)
             if r.status_code == 200:
                 return parse_single_table(io.BytesIO(r.content)).to_table()
             print("   http", r.status_code, flush=True)
         except Exception as e:                       # noqa: BLE001 -- network retry
             print("   retry:", e, flush=True)
         time.sleep(min(15 * (i + 1), 120))
-    raise RuntimeError("ARI TAP: gave up")
+    raise RuntimeError(f"TAP {url}: gave up")
 
 
-def tap_chunked(adql, ids, size=500, cache=None):
+def tap_chunked(adql, ids, size=500, cache=None, url=ARI):
     """The same upload query in chunks: short requests survive a busy server.
 
     With `cache` (a file prefix), finished chunks are kept on disk, so a rerun
@@ -75,7 +75,7 @@ def tap_chunked(adql, ids, size=500, cache=None):
         if f is not None and f.exists():
             parts.append(Table.read(f))
         else:
-            part = tap(adql, upload=ids[i:i + size])
+            part = tap(adql, upload=ids[i:i + size], url=url)
             if f is not None:
                 part.write(f, format="ascii.ecsv", overwrite=True)
             parts.append(part)
@@ -138,52 +138,20 @@ def orion():
 
 
 def orion_dr3(t):
+    """DR3 astrometry for the same DR3 ids, from GAVO's gaia.dr3lite (joined on source_id).
 
-    # DR3 astrometry for the same DR3 ids, from VizieR I/355: 4-degree ICRS
-    # tiles that contain target stars, parallax-limited, joined on source_id.
-    # A single box over the whole region times out; tiles are cached.
-    ra, de = np.asarray(t["ra"], float), np.asarray(t["dec"], float)
-    T = 4.0
-    tiles = sorted(set(zip(np.floor(de / T).astype(int),
-                           np.floor(ra * np.cos(np.radians(de)) / T).astype(int))))
-    parts = []
-    for n, (jd, jr) in enumerate(tiles):
-        f = Path(data(f"gaia_dr3_orion_tile_{jd:+03d}_{jr:+03d}.ecsv"))
-        if f.exists():
-            parts.append(Table.read(f)); continue
-        dc = (jd + 0.5) * T
-        rc = (jr + 0.5) * T / np.cos(np.radians(dc))
-        w = T / np.cos(np.radians(min(abs(dc) + T / 2, 80))) + 0.2
-        for attempt in range(8):
-            try:
-                r = requests.get(VIZ, params={
-                    "-source": "I/355/gaiadr3", "-out.max": "unlimited",
-                    "-out": "Source,RA_ICRS,DE_ICRS,Plx,e_Plx,pmRA,e_pmRA,pmDE,e_pmDE,RUWE,Gmag,BP-RP",
-                    "-c": f"{rc % 360:.4f} {dc:+.4f}", "-c.bd": f"{w:.3f}x{T + 0.2:.3f}",
-                    "Plx": "1.5..4.5", "RPlx": ">10"}, timeout=900)
-                r.raise_for_status()
-                part = parse_single_table(io.BytesIO(r.content)).to_table()
-                break
-            except Exception as e:                   # noqa: BLE001 -- network retry
-                print(f"   tile retry: {e}", flush=True)
-                time.sleep(20 * (attempt + 1))
-        else:
-            raise RuntimeError("VizieR: gave up on a tile")
-        part.write(f, format="ascii.ecsv", overwrite=True)
-        parts.append(part)
-        print(f"   tile {n + 1}/{len(tiles)}: {len(part)} rows", flush=True)
-    v = vstack(parts)
-    _, keep = np.unique(np.asarray(v["Source"], np.int64), return_index=True)
-    v = v[keep]
-    print(f"  VizieR DR3 box: {len(v)} rows", flush=True)
-    v.rename_column("Source", "dr3_source_id")
+    dr3lite carries the gaia_source columns used here, with the same values.
+    """
+    ids = Table({"sid": np.unique(np.asarray(t["dr3_source_id"], np.int64))})
+    v = tap_chunked("SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, "
+                    "g.pmra_error, g.pmdec, g.pmdec_error, g.ruwe, g.phot_g_mean_mag "
+                    "FROM tap_upload.ids AS u JOIN gaia.dr3lite AS g ON g.source_id = u.sid",
+                    ids, size=2000, cache=data("gaia_dr3_orion_chunk"), url=GAVO)
+    print(f"  GAVO DR3 rows: {len(v)}", flush=True)
+    v.rename_column("source_id", "dr3_source_id")
     m = join(t[["dr2_source_id", "dr3_source_id"]], v, keys="dr3_source_id")
-    c = SkyCoord(np.asarray(m["RA_ICRS"], float) * u.deg, np.asarray(m["DE_ICRS"], float) * u.deg)
+    c = SkyCoord(np.asarray(m["ra"], float) * u.deg, np.asarray(m["dec"], float) * u.deg)
     m["l"] = c.galactic.l.deg; m["b"] = c.galactic.b.deg
-    for a, z in [("Plx", "parallax"), ("e_Plx", "parallax_error"), ("pmRA", "pmra"),
-                 ("e_pmRA", "pmra_error"), ("pmDE", "pmdec"), ("e_pmDE", "pmdec_error"),
-                 ("RUWE", "ruwe"), ("Gmag", "phot_g_mean_mag")]:
-        m.rename_column(a, z)
     m.rename_column("dr3_source_id", "source_id")
     print(f"  DR3 counterparts with astrometry: {len(m)}", flush=True)
     m.write(data("orion_dr3_match.ecsv"), format="ascii.ecsv", overwrite=True)
