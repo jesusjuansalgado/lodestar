@@ -4,6 +4,8 @@ data/scocen_sigma.ecsv
 data/scocen_lodestar.ecsv
 data/gaia_*.ecsv
 data/carina_ipos_iv.ecsv
+data/scocen_dr4_match.ecsv
+data/raw/
 *.npy
 
 # LaTeX build products

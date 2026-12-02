@@ -16,6 +16,7 @@ Sources, all under data/:
   results_kbg.json        kbg_dial.py           (k_bg as a local/global dial)
   results_kbg_real.json   kbg_sensitivity.py    (real regions against k_bg)
   results_bench_indicate.json  bench_vs_indicate.py  (speed and memory)
+  results_dr4.json        dr4_compare.py        (Gaia DR3 against DR4)
 
 The two independent routes to the same quantities are cross-checked, so the
 paper cannot quote a number the pipeline no longer produces.
@@ -293,6 +294,168 @@ def revision(m):
         "border correction leaves Sco-Cen's groups >50% unchanged": s0["groups_over_50"] == s1["groups_over_50"],
     }
     return claims
+
+# ============================================================== Gaia DR4
+PENDING = r"\DRpending"
+ORI_NAMES = {"ONC": "ONC", "TwentyFive": "25 Ori/OB1a", "Lambda": r"$\lambda$ Ori",
+             "Sigma": r"$\sigma$ Ori", "Mon": "Monoceros"}
+
+
+def dr4(m):
+    """Numbers for the DR3-against-DR4 comparison (scripts/dr4_compare.py).
+
+    A region not yet in results_dr4.json gets the macro \\DRpending in every
+    slot, so the manuscript builds and the gap is visible; its claims are
+    not checked until the numbers exist."""
+    path = DATA / "results_dr4.json"
+    R = json.loads(path.read_text()) if path.exists() else {}
+    claims = {}
+    from lodestar.dr4 import DR4_PARALLAX_GAIN, DR4_PM_GAIN
+    m["DRModelPlxGain"] = f2(DR4_PARALLAX_GAIN)
+    m["DRModelPmGain"] = f2(DR4_PM_GAIN)
+
+    def region(tag, r, keys):
+        """Detection, LOS and depth macros for one region, both releases."""
+        if r is None:
+            for k in keys:
+                m[f"DR{tag}{k}"] = PENDING
+            return
+        for rel, suf in (("DR3", "Three"), ("DR4", "Four")):
+            d = r[f"{rel} common" if f"{rel} common" in r else rel]   # identical stars
+            m[f"DR{tag}N"] = i0(d["n"])
+            m[f"DR{tag}Sd{suf}"] = f2(d["sigma_d_median"])
+            m[f"DR{tag}Det{suf}"] = i0(d["detected_3d"])
+            m[f"DR{tag}DetPct{suf}"] = pct1(d["frac_3d"])
+            m[f"DR{tag}OnlyThree{suf}"] = i0(d["only_3d"])
+            m[f"DR{tag}Stable{suf}"] = i0(d["stable_09"])
+            m[f"DR{tag}Unstable{suf}"] = i0(d["unstable_05"])
+            m[f"DR{tag}LamCI{suf}"] = f2(d["lam_ci68_width"])
+            lo = r["los"][rel]
+            m[f"DR{tag}LosEx{suf}"] = sg3(lo["excess"])
+            m[f"DR{tag}LosLo{suf}"] = sg3(lo["excess_ci95"][0])
+            m[f"DR{tag}LosHi{suf}"] = sg3(lo["excess_ci95"][1])
+            m[f"DR{tag}Res{suf}"] = i0(r["resolved"][rel][0])
+        m[f"DR{tag}NGroups"] = i0(r["resolved"]["DR3"][1])
+        ca = r["common_agreement"]
+        m[f"DR{tag}Agree"] = pct1(ca["agreement"])
+        m[f"DR{tag}OnlyDRThree"] = i0(ca["dr3_only"])
+        m[f"DR{tag}OnlyDRFour"] = i0(ca["dr4_only"])
+        m[f"DR{tag}PlxGain"] = f2(r["precision"]["plx_gain"])
+        return r
+
+    sc_keys = ["N", "SdThree", "SdFour", "DetThree", "DetFour", "DetPctThree", "DetPctFour",
+               "OnlyThreeThree", "OnlyThreeFour", "StableThree", "StableFour", "UnstableThree",
+               "UnstableFour", "LamCIThree", "LamCIFour", "LosExThree", "LosExFour", "LosLoThree",
+               "LosLoFour", "LosHiThree", "LosHiFour", "ResThree", "ResFour", "NGroups", "Agree",
+               "OnlyDRThree", "OnlyDRFour", "PlxGain", "Linked", "Moved", "MovedPct",
+               "GroupsOverThree", "GroupsOverFour", "NewlyResolved", "SigmaCenThree", "SigmaCenFour"]
+    sc = region("Sco", R.get("scocen"), sc_keys)
+    if sc is not None:
+        sa = sc["sample"]
+        m["DRScoLinked"] = i0(sc["n"])
+        m["DRScoMoved"] = i0(sa["n_moved_5sigma"])
+        m["DRScoMovedPct"] = pct1(sa["n_moved_5sigma"] / sa["n_quality"])
+        m["DRScoGroupsOverThree"] = i0(sc["groups_over_half"]["DR3"])
+        m["DRScoGroupsOverFour"] = i0(sc["groups_over_half"]["DR4"])
+        d3 = {x["name"]: x for x in sc["depths"]["DR3"]}
+        d4 = {x["name"]: x for x in sc["depths"]["DR4"]}
+        new = [k.split("/", 1)[1] for k in d3 if d4[k]["resolved"] and not d3[k]["resolved"]]
+        lost = [k for k in d3 if d3[k]["resolved"] and not d4[k]["resolved"]]
+        tex = {"mu Sco": r"$\mu$~Sco", "CrA-Main": "CrA-Main", "Chamaeleon-2": "Chamaeleon-2"}
+        names = [tex.get(n, n) for n in new]
+        m["DRScoNewlyResolved"] = (", ".join(names[:-1]) + " and " + names[-1]) if len(names) > 1 else "".join(names)
+        m["DRScoSigmaCenThree"] = f1(d3["LCC/sigma Cen"]["depth_int"])
+        m["DRScoSigmaCenFour"] = f1(d4["LCC/sigma Cen"]["depth_int"])
+        diffs = [abs(d4[k]["depth_int"] - d3[k]["depth_int"]) /
+                 np.hypot(*(0.25 * (x[k]["ci95"][1] - x[k]["ci95"][0]) for x in (d3, d4)))
+                 for k in d3 if d3[k]["resolved"] and d4[k]["resolved"]]
+        claims.update({
+            "DR4 Sco-Cen: no group resolved at DR3 is lost at DR4": not lost,
+            "DR4 Sco-Cen: detections change by under 1% of the sample":
+                abs(sc["DR4"]["detected_3d"] - sc["DR3"]["detected_3d"]) < 0.01 * sc["DR3"]["n"],
+            "DR4 Sco-Cen: unstable detections fall": sc["DR4"]["unstable_05"] < sc["DR3"]["unstable_05"],
+            "DR4 Sco-Cen: LOS excess unchanged within its interval":
+                sc["los"]["DR3"]["excess_ci95"][0] < sc["los"]["DR4"]["excess"] < sc["los"]["DR3"]["excess_ci95"][1],
+            "DR4 Sco-Cen: resolved depths agree between releases (median < 1 sigma)":
+                float(np.median(diffs)) < 1.0,
+            "DR4 Sco-Cen: under 2% of stars moved by > 5 sigma": sa["n_moved_5sigma"] < 0.02 * sa["n_quality"],
+            "DR4 Sco-Cen: the >50% group count differs only by groups within 2 points of 50%":
+                all(abs(v["dr3"] - 0.5) < 0.02 and abs(v["dr4"] - 0.5) < 0.02
+                    for v in sc["recovery"].values() if (v["dr3"] > 0.5) != (v["dr4"] > 0.5)),
+            "DR4 Sco-Cen: newly resolved groups had DR3 intervals reaching zero":
+                all(d3[k]["ci95"][0] == 0.0 for k in d3 if d4[k]["resolved"] and not d3[k]["resolved"]),
+        })
+        m["DRScoLinkedOf"] = "13\\,103"
+
+    ori_keys = ["N", "SdThree", "SdFour", "DetThree", "DetFour", "DetPctThree", "DetPctFour",
+                "OnlyThreeThree", "OnlyThreeFour", "StableThree", "StableFour", "UnstableThree",
+                "UnstableFour", "LamCIThree", "LamCIFour", "LosExThree", "LosExFour", "LosLoThree",
+                "LosLoFour", "LosHiThree", "LosHiFour", "ResThree", "ResFour", "NGroups", "Agree",
+                "OnlyDRThree", "OnlyDRFour", "PlxGain", "PmGain", "Moved", "ResZp", "BiasMed",
+                "BiasSpread", "NSelThree", "NSelFour"] + \
+               [f"{g}{q}{s}" for g in ORI_NAMES for q in ("Int", "Hi") for s in ("Three", "Four", "Zp")]
+    ori = region("Ori", R.get("orion"), ori_keys)
+    if ori is not None:
+        m["DROriPmGain"] = f2(ori["precision"]["pm_gain"])
+        m["DROriMoved"] = i0(ori["n_moved_5sigma"])
+        m["DROriResZp"] = i0(ori["resolved"]["DR4zp"][0])
+        m["DROriBiasMed"] = f1(1000 * ori["tentative_parallax_bias_median_mas"])
+        m["DROriBiasSpread"] = f1(1000 * ori["tentative_parallax_bias_spread_mas"])
+        m["DROriNSelThree"] = i0(ori["n_sel_dr3"])
+        m["DROriNSelFour"] = i0(ori["n_sel_dr4"])
+        for rel, suf in (("DR3", "Three"), ("DR4", "Four"), ("DR4zp", "Zp")):
+            by = {}                                  # the largest group of each name
+            for x in sorted(ori["depths"][rel], key=lambda x: x["n"]):
+                by[x["name"]] = x
+            for g, nm in ORI_NAMES.items():
+                x = by.get(nm)
+                m[f"DROri{g}Int{suf}"] = f1(x["depth_int"]) if x else "--"
+                m[f"DROri{g}Hi{suf}"] = f1(x["ci95"][1]) if x else "--"
+        m["DROriDplx"] = f1(1000 * ori["precision"]["dplx_median_mas"])
+        d3 = {}; d4 = {}; dz = {}
+        for rel, D in (("DR3", d3), ("DR4", d4), ("DR4zp", dz)):
+            for x in sorted(ori["depths"][rel], key=lambda x: x["n"]):
+                D[x["name"]] = x
+        for rel, suf, D in (("DR3", "Three", d3), ("DR4", "Four", d4)):
+            m[f"DROriONCObs{suf}"] = f1(D["ONC"]["depth_obs"])
+            m[f"DROriONCSdRms{suf}"] = f1(D["ONC"]["sigma_d_rms"])
+            m[f"DROriONCLo{suf}"] = f1(D["ONC"]["ci95"][0])
+        m["DROriLambdaN"] = i0(d3[r"$\lambda$ Ori"]["n"])
+        m["DROriLambdaFragN"] = i0(min(x["n"] for x in ori["depths"]["DR3"] if x["name"] == r"$\lambda$ Ori"))
+        lost = [k for k in d3 if d3[k]["resolved"] and not d4[k]["resolved"]]
+        claims.update({
+            "DR4 Orion: no group resolved at DR3 is lost at DR4": not lost,
+            "DR4 Orion: more groups are resolved at DR4 than at DR3":
+                ori["resolved"]["DR4"][0] > ori["resolved"]["DR3"][0],
+            "DR4 Orion: the ONC DR4 depth lies above the DR3 95% interval (the text says so)":
+                d4["ONC"]["depth_int"] > d3["ONC"]["ci95"][1],
+            "DR4 Orion: the 25 Ori DR4 depth lies above the DR3 95% interval (the text says so)":
+                d4["25 Ori/OB1a"]["depth_int"] > d3["25 Ori/OB1a"]["ci95"][1],
+            "DR4 Orion: lambda Ori, sigma Ori and Monoceros are resolved at DR4 (the text says so)":
+                all(d4[k]["resolved"] for k in (r"$\lambda$ Ori", r"$\sigma$ Ori", "Monoceros")),
+            "DR4 Orion: ONC and 25 Ori are the deepest groups in both releases":
+                all(min(D["ONC"]["depth_int"], D["25 Ori/OB1a"]["depth_int"]) >
+                    max(D[k]["depth_int"] for k in (r"$\lambda$ Ori", r"$\sigma$ Ori", "Monoceros"))
+                    for D in (d3, d4)),
+            "DR4 Orion: with the tentative bias subtracted the ONC is still above the DR3 interval":
+                dz["ONC"]["depth_int"] > d3["ONC"]["ci95"][1],
+            "DR4 Orion: the ONC observed spread does not fall from DR3 to DR4":
+                d4["ONC"]["depth_obs"] >= d3["ONC"]["depth_obs"],
+            "DR4 Orion: subtracting the tentative bias leaves the resolved count unchanged":
+                ori["resolved"]["DR4zp"][0] == ori["resolved"]["DR4"][0],
+            "DR4 Orion: LOS excess 95% CI includes zero in both releases":
+                all(ori["los"][r]["excess_ci95"][0] < 0 < ori["los"][r]["excess_ci95"][1] for r in ("DR3", "DR4")),
+            "DR4 Orion: DR4 parallaxes are smaller than DR3 by 30-60 uas (median)":
+                -0.060 < ori["precision"]["dplx_median_mas"] < -0.030,
+            "DR4 Orion: detected fraction changes by under 3 points":
+                abs(ori["DR4 common"]["frac_3d"] - ori["DR3 common"]["frac_3d"]) < 0.03,
+            "DR4 Orion: unstable detections fall":
+                ori["DR4 common"]["unstable_05"] < ori["DR3 common"]["unstable_05"],
+            "DR4 Orion: measured parallax gain within 15% of the ESA model":
+                abs(ori["precision"]["plx_gain"] / ori["precision"]["model_plx_gain"] - 1) < 0.15,
+        })
+    return claims
+
 
 def main():
     Rr = load("results_rules.json")
@@ -634,6 +797,7 @@ def main():
                 for v in ksc.values()),
     }
     claims.update(revision(m))
+    claims.update(dr4(m))
     failed = [k for k, ok in claims.items() if not ok]
     assert not failed, "claims in the text no longer hold: " + "; ".join(failed)
 
