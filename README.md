@@ -189,6 +189,65 @@ print(forecast_table())
 
 ## Gaia DR4
 
+DR4 was released on **2 December 2026** (66 months of data against DR3's 34). The 3D
+analysis has been rerun on it; the forecast that preceded it is kept below for comparison.
+
+```bash
+python scripts/fetch/12_fetch_dr4.py      # DR4 counterparts (and Orion's DR3) -> data/
+python scripts/dr4_compare.py             # DR3 vs DR4 on identical stars -> data/results_dr4.json
+python scripts/paper_numbers.py           # -> paper/numbers.tex, with the DR4 claims checked
+```
+
+**How the comparison is made.** DR4 sources are linked to the census identifiers through
+the cross-release neighbourhood table (`gaiadr4_complements.all_dr_neighbourhood`, from the
+[ARI Heidelberg TAP mirror](https://gaia.ari.uni-heidelberg.de/tap); on release day the ESA
+archive refused anonymous jobs). Configuration, selections, group memberships and seeds are
+those of the DR3 run; only the astrometry changes. Every comparison is on **identical stars**:
+
+* DR4 cuts — RUWE < 1.4, ϖ/σ > 10 (Sco-Cen) or the Orion selection, no `unreliable_astrometry` flag.
+* Stars whose distance moved **> 5σ between releases are dropped from both** — 1.6% in
+  Sco-Cen. Their identifications are secure (sub-mas, mostly the same `source_id`); they
+  are real revisions, plausibly binaries. Left in, a handful of them makes a group look
+  hundreds of parsecs deep.
+* Sco-Cen at DR3 is still the published SigMA posteriors; at DR4 it is 1/ϖ along the DR4
+  direction. Orion uses catalogue parallaxes in both releases.
+
+### Sco-Cen (9 111 common stars)
+
+| | DR3 | DR4 |
+|---|---|---|
+| median σ_d | 0.78 pc | **0.47 pc** |
+| detected in 3D | 4 916 (54.0%) | 4 912 (53.9%) |
+| found only with depth | 1 903 | 1 875 |
+| detections with stability > 0.9 / < 0.5 | 4 180 / 120 | **4 446 / 61** |
+| median 68% width of Λ\* | 0.45 | **0.33** |
+| LOS alignment excess (95%) | −0.034 [−0.068, −0.002] | −0.034 [−0.063, −0.001] |
+| groups resolved in depth | 30 / 33 | **33 / 33** |
+
+* **Detection was already settled at DR3.** 94.5% of stars get the same verdict; the
+  SigMA groups >50% detected go 19 → 18 only because US/ρ Sco sits on the line (50.6% → 49.4%).
+* **What DR4 buys is confidence:** unstable detections halve, credible intervals narrow by a quarter.
+* **Group depths:** CrA-Main, μ Sco and Chamaeleon-2 — whose DR3 intervals reached zero —
+  are now resolved. No DR3-resolved group is lost, and depths resolved in both releases agree
+  within their intervals (σ Cen 14.5 → 14.6 pc). The DR3 depths stand.
+* **Precision gain ×1.63** against ×1.34 forecast — but the DR3 σ here is the SigMA posterior
+  width, not the catalogue `parallax_error`; Orion is the clean test of the model.
+
+### Orion
+
+*Pending: the DR3 astrometry for the matched sample is still being retrieved. DR4
+counterparts: 5 957 of 6 159 Zari+18 stars.* The run also repeats the group depths with
+DR4's own per-source zero-point estimate (`tentative_parallax_bias`, ≈ −50 µas) subtracted —
+the systematic the forecast below named as the DR4 floor.
+
+### Carina
+
+Not rerun. Depth stays out of reach (σ_d ≈ 330 pc at G = 17); the DR4 gain is kinematic
+(σ_v 0.85 → 0.36 km/s). DR4 does make it possible to crossmatch directly instead of using
+the performance model — see `lodestar.regions.CARINA.notes`.
+
+### The forecast, for reference
+
 ```bash
 python scripts/dr4_readiness.py           # all three
 python scripts/dr4_readiness.py orion     # just one
@@ -203,34 +262,24 @@ Depth costs the parallax error and buys separation of chance superpositions.
 * `σ_d / structure_size` — are the recovered depths *real*? Above ~1 a group's depth is
   dominated by its own error bar and line-of-sight elongation is instrumental.
 
-Orion is the case that separates them: detection ratio 0.02, shape ratio 1.51. Reporting
-one verdict would hide exactly the distinction that matters.
-
-DR4 is due **2 December 2026** and rests on 66 months against DR3's 34. The gains come
-from [ESA's published performance model](https://www.cosmos.esa.int/web/gaia/science-performance)
+The forecast used [ESA's published performance model](https://www.cosmos.esa.int/web/gaia/science-performance)
 (`lodestar.gaia_perf`): parallax ×1.34 (T-factor 0.749), proper motion ×2.37
-(0.96 / (0.54 × 0.749)). The naive T^-1/2 and T^-3/2 scalings would give 1.39 and 2.70,
-the proper-motion one ~14% optimistic. Override `lodestar.dr4.DR4_PARALLAX_GAIN` /
-`DR4_PM_GAIN` once DR4 error bars can be measured.
+(0.96 / (0.54 × 0.749)). `lodestar.dr4.DR4_PARALLAX_GAIN` / `DR4_PM_GAIN` remain the model
+values; the measured gains are in `data/results_dr4.json`.
 
-These are statistical errors only. The parallax zero-point (Lindegren et al. 2021) varies
-by a few tens of µas with magnitude and colour; 10 µas is 1.3 pc at Orion's distance,
-comparable to the smallest deconvolved depths. At DR4 that systematic, not the noise,
-sets the floor on differential depth.
-
-| region | σ_d DR3→DR4 | σ_v DR3→DR4 | what DR4 changes |
+| region | σ_d DR3→DR4 (forecast) | σ_v DR3→DR4 (forecast) | what DR4 was expected to change |
 |---|---|---|---|
 | Sco-Cen | 1.01 → 0.76 pc | 0.02 → 0.01 km/s | core-splitting in 8 SigMA groups becomes testable |
-| Orion | 6.06 → 4.54 pc | 0.07 → 0.03 km/s | **the region that changes most** — σ_d/size 1.51 → 1.13: closer to resolved, not there |
+| Orion | 6.06 → 4.54 pc | 0.07 → 0.03 km/s | σ_d/size 1.51 → 1.13: closer to resolved, not there |
 | Carina (G = 17) | 438 → 328 pc | 0.85 → **0.36** km/s | depth stays hopeless; the gain is **kinematic** |
 
-For Carina, do not attempt a 3D run at DR4. The sub-km/s proper motions instead allow the
-NW/SE comparison to be repeated in velocity space — the question Buckner et al. explicitly
-defer ("in the absence of kinematic data we refrain from drawing any conclusions as to the
-physical origin"). Two cautions: young clusters typically expand at ~0.5 km/s with a
-radial gradient (Kuhn et al. 2019) — a bulk velocity gradient is to a velocity-space
-statistic what the density gradient was to INDICATE, and must be modelled out first; and
-the membership should start from the Gaia DR3 census of Göppl & Preibisch (2025).
+For Carina, the sub-km/s proper motions allow the NW/SE comparison to be repeated in
+velocity space — the question Buckner et al. explicitly defer ("in the absence of kinematic
+data we refrain from drawing any conclusions as to the physical origin"). Two cautions:
+young clusters typically expand at ~0.5 km/s with a radial gradient (Kuhn et al. 2019) — a
+bulk velocity gradient is to a velocity-space statistic what the density gradient was to
+INDICATE, and must be modelled out first; and the membership should start from the Gaia DR3
+census of Göppl & Preibisch (2025).
 
 ## Results
 
@@ -318,7 +367,7 @@ tables or from `results_3d.json`; none is transcribed by hand.
 | `fig4_depths` | observed vs deconvolved group depths, both regions |
 | `fig5_los` | line-of-sight alignment vs scrambled control |
 | `fig6_carina` | NW−SE gap vs local density, raw and matched |
-| `fig7_dr4` | σ_d and σ_v, DR3 → DR4 |
+| `fig7_dr4` | σ_d and σ_v, DR3 → DR4: forecast bars, measured DR4 markers |
 
 ## Comparison with other methods
 
@@ -480,6 +529,7 @@ tests/
   test_reference.py          the fast reference is bit-identical to the plain one,
                              whatever the chunk size or thread count (`pytest tests/`)
   dr4_readiness.py           DR4 forecast + per-region plan
+  dr4_compare.py             DR3 vs DR4 on identical stars -> data/results_dr4.json
   run_carina.py              Buckner+2019 conclusions tested one by one
   run_scocen.py, run_orion.py   the per-region 3D runs
   figures.py                 exploratory 12-panel dashboard (superseded by
@@ -521,7 +571,8 @@ script and rebuild; it fails loudly if a claim the prose makes no longer holds.
 `data/` ships the Carina catalogues, so `scripts/run_carina.py` works from a fresh
 clone. The Sco-Cen and Orion catalogues are several MB and are **not** committed —
 regenerate them with `scripts/fetch/10_fetch_regions.py` and
-`scripts/fetch/11_orion_dr3.py` before running `run_scocen.py` / `run_orion.py`.
+`scripts/fetch/11_orion_dr3.py` before running `run_scocen.py` / `run_orion.py`,
+and `scripts/fetch/12_fetch_dr4.py` before `dr4_compare.py`.
 
 Run scripts with the package importable:
 

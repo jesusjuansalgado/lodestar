@@ -438,6 +438,14 @@ def fig_dr4():
     ax.bar(xp - .19, a3, .38, color="0.6", label="DR3")
     ax.bar(xp + .19, a4, .38, color=COL_LOD, label="DR4 (forecast)")
     ax.plot(xp, sz, "_", color=COL_IND, ms=18, mew=1.6, label="structure size")
+    # measured DR4: the DR3 value over the gain measured on identical stars
+    meas = {}
+    if (DATA / "results_dr4.json").exists():
+        meas = json.loads((DATA / "results_dr4.json").read_text())
+    for i, k in enumerate(keys):
+        if k in meas:
+            ax.plot(xp[i] + .19, a3[i] / meas[k]["precision"]["plx_gain"], "D", color="k", ms=3.5,
+                    label="DR4 (measured)" if i == 0 else None)
     ax.set_yscale("log"); ax.set_ylabel(r"$\sigma_d$ [pc]")
     ax.set_xticks(xp); ax.set_xticklabels(names, fontsize=6.5)
     ax.legend(loc="upper left", fontsize=6)
@@ -447,6 +455,10 @@ def fig_dr4():
     v4 = [readiness(k, "DR4").sigma_v for k in keys]
     ax.bar(xp - .19, v3, .38, color="0.6", label="DR3")
     ax.bar(xp + .19, v4, .38, color=COL_LOD, label="DR4 (forecast)")
+    for i, k in enumerate(keys):
+        g = meas.get(k, {}).get("precision", {}).get("pm_gain")
+        if g is not None and np.isfinite(g):
+            ax.plot(xp[i] + .19, v3[i] / g, "D", color="k", ms=3.5, label="DR4 (measured)")
     ax.axhline(1.0, color=COL_IND, lw=.9, ls="--")
     ax.text(2.42, 1.06, "1 km/s", fontsize=6, color=COL_IND, ha="right")
     ax.set_yscale("log"); ax.set_ylabel(r"$\sigma_v$ [km s$^{-1}$]")

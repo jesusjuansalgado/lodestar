@@ -21,6 +21,7 @@ Outputs: data/scocen_dr4_match.ecsv, data/orion_dr4_match.ecsv, data/orion_dr3_m
 """
 import io
 import time
+from pathlib import Path
 
 import numpy as np
 import requests
@@ -116,6 +117,10 @@ def orion_subset():
 
 def orion():
     sub = orion_subset()
+    if Path(data("orion_dr4_match.ecsv")).exists():
+        t = Table.read(data("orion_dr4_match.ecsv"))
+        print(f"Orion: reusing {len(t)} DR4 counterparts", flush=True)
+        return orion_dr3(t)
     print(f"Orion: {len(sub)} Zari+18 stars in the region", flush=True)
     ids = Table({"sid": np.asarray(sub["Source"], np.int64)})
     t = tap_chunked("SELECT n.dr2_source_id, n.dr2_angular_distance, n.dr2_magnitude_difference, "
@@ -129,15 +134,47 @@ def orion():
                                           np.nan_to_num(np.asarray(t["dr2_magnitude_difference"], float), nan=9)))
     print(f"  unique DR4 counterparts: {len(t)}", flush=True)
     t.write(data("orion_dr4_match.ecsv"), format="ascii.ecsv", overwrite=True)
+    orion_dr3(t)
 
-    # DR3 astrometry for the same DR3 ids, from VizieR I/355 (one galactic box)
-    r = requests.get(VIZ, params={
-        "-source": "I/355/gaiadr3", "-out.max": "unlimited",
-        "-out": "Source,RA_ICRS,DE_ICRS,Plx,e_Plx,pmRA,e_pmRA,pmDE,e_pmDE,RUWE,Gmag,BP-RP",
-        "-c": "205 -15", "-c.eq": "Galactic", "-c.bd": "31x31",
-        "Plx": "1.7..4.1", "RPlx": ">15"}, timeout=3600)
-    r.raise_for_status()
-    v = parse_single_table(io.BytesIO(r.content)).to_table()
+
+def orion_dr3(t):
+
+    # DR3 astrometry for the same DR3 ids, from VizieR I/355: 4-degree ICRS
+    # tiles that contain target stars, parallax-limited, joined on source_id.
+    # A single box over the whole region times out; tiles are cached.
+    ra, de = np.asarray(t["ra"], float), np.asarray(t["dec"], float)
+    T = 4.0
+    tiles = sorted(set(zip(np.floor(de / T).astype(int),
+                           np.floor(ra * np.cos(np.radians(de)) / T).astype(int))))
+    parts = []
+    for n, (jd, jr) in enumerate(tiles):
+        f = Path(data(f"gaia_dr3_orion_tile_{jd:+03d}_{jr:+03d}.ecsv"))
+        if f.exists():
+            parts.append(Table.read(f)); continue
+        dc = (jd + 0.5) * T
+        rc = (jr + 0.5) * T / np.cos(np.radians(dc))
+        w = T / np.cos(np.radians(min(abs(dc) + T / 2, 80))) + 0.2
+        for attempt in range(8):
+            try:
+                r = requests.get(VIZ, params={
+                    "-source": "I/355/gaiadr3", "-out.max": "unlimited",
+                    "-out": "Source,RA_ICRS,DE_ICRS,Plx,e_Plx,pmRA,e_pmRA,pmDE,e_pmDE,RUWE,Gmag,BP-RP",
+                    "-c": f"{rc % 360:.4f} {dc:+.4f}", "-c.bd": f"{w:.3f}x{T + 0.2:.3f}",
+                    "Plx": "1.5..4.5", "RPlx": ">10"}, timeout=900)
+                r.raise_for_status()
+                part = parse_single_table(io.BytesIO(r.content)).to_table()
+                break
+            except Exception as e:                   # noqa: BLE001 -- network retry
+                print(f"   tile retry: {e}", flush=True)
+                time.sleep(20 * (attempt + 1))
+        else:
+            raise RuntimeError("VizieR: gave up on a tile")
+        part.write(f, format="ascii.ecsv", overwrite=True)
+        parts.append(part)
+        print(f"   tile {n + 1}/{len(tiles)}: {len(part)} rows", flush=True)
+    v = vstack(parts)
+    _, keep = np.unique(np.asarray(v["Source"], np.int64), return_index=True)
+    v = v[keep]
     print(f"  VizieR DR3 box: {len(v)} rows", flush=True)
     v.rename_column("Source", "dr3_source_id")
     m = join(t[["dr2_source_id", "dr3_source_id"]], v, keys="dr3_source_id")
