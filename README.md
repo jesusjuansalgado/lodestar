@@ -14,6 +14,15 @@ configuration study, the comparison with six other methods, the line-of-sight mo
 the appendices. Both PDFs are `make preview` / `make preview-extended` builds, with the
 article class standing in for A&A's, whose files cannot be redistributed.
 
+<p align="center"><img src="figures/orion_3d_dr3_dr4.gif" width="800" alt="Orion's stars in a 3D box, viewed side-on to the line of sight, blending from Gaia DR3 to DR4 and back, then turning once"></p>
+
+*Orion in 3D, seen side-on to the line of sight (gold arrow: toward the Sun). Detected
+stars are coloured by their contrast Λ\* (yellow: cluster cores); the field is a faint haze.
+The view blends Gaia DR3 → DR4 and back, then turns once. Both releases show the same
+4 870 stars (`scripts/export_3d.py`). At DR4 the median distance error falls from 6.0 to
+4.4 pc, so the line-of-sight smear of the groups shrinks, except in the ONC, whose
+observed spread grows ([Gaia DR4](#gaia-dr4)).*
+
 ## The statistic
 
 For object *j* at neighbour order *k*:
@@ -175,18 +184,19 @@ distance matrices and sorts every row in pure Python: on Carina one index run ta
 
 `lodestar.regions` holds the astrometric selection, LODESTAR configuration and
 measured DR3 precision for each region, so a run can be rebuilt from the
-definition alone.
+definition alone. The DR4 column is measured on the stars common to both releases
+(`data/results_dr4.json`; details in [Gaia DR4](#gaia-dr4)).
 
 ```python
 from lodestar import REGIONS, readiness, forecast_table
 print(forecast_table())
 ```
 
-| region | d | n | σ_d (DR3) | dimensionality at DR3 |
-|---|---|---|---|---|
-| Sco-Cen | 140 pc | 13 103 | 1.01 pc | 3D, depth real |
-| Orion | 361 pc | 5 512 | 5.97 pc | 3D detection, depths unresolved |
-| Carina | 2.35 kpc | 2 790 | ~440 pc (G = 17) | 2D only |
+| region | d | n (DR3) | σ_d (DR3) | σ_d (DR4, measured) | at DR4 |
+|---|---|---|---|---|---|
+| Sco-Cen | 140 pc | 13 103 | 1.01 pc | **0.47 pc** (0.78 at DR3 on the same 9 111 stars) | 3D, depth real: 33/33 groups resolved |
+| Orion | 361 pc | 5 512 | 5.97 pc | **4.39 pc** (6.02 at DR3 on the same 4 870 stars) | 3D; 5/6 group depths resolved, but not consistent between releases |
+| Carina | 2.35 kpc | 2 790 | ~440 pc (G = 17) | not rerun (~330 pc by the model) | 2D only |
 
 > Carina's DR3 σ values are **assumed, not measured** — the Gaia crossmatch for that
 > field has not been run. They come from ESA's performance model at G = 17
@@ -366,6 +376,8 @@ census of Göppl & Preibisch (2025).
 
 ## Results
 
+These are the Gaia DR3 runs. How each result moves at DR4 is in [Gaia DR4](#gaia-dr4).
+
 ### Sco-Cen and Orion in 3D (`scripts/run_3d_extended.py`)
 
 The two regions differ by a factor six in depth precision while containing
@@ -436,7 +448,8 @@ SE separately.
 
 ```bash
 python scripts/run_3d_extended.py   # writes data/results_3d.json
-python scripts/paper_figures.py     # writes figures/fig1..fig7 as PDF + PNG
+python scripts/export_3d.py         # writes data/scocen_3d.json, data/orion_3d.json (for fig10)
+python scripts/paper_figures.py     # writes figures/fig1..fig10 as PDF + PNG
 ```
 
 Every number in the figures and in the manuscript is read from the result
@@ -451,6 +464,10 @@ tables or from `results_3d.json`; none is transcribed by hand.
 | `fig5_los` | line-of-sight alignment vs scrambled control |
 | `fig6_carina` | NW−SE gap vs local density, raw and matched |
 | `fig7_dr4` | σ_d and σ_v, DR3 → DR4: forecast bars, measured DR4 markers |
+| `fig8_comparison` | LODESTAR against the other methods: nulls, recovery and Carina |
+| `fig9_nullcal` | calibration of the complete procedure (`scripts/null_calibration.py`) |
+| `fig10_cube` | Sco-Cen and Orion at DR4 in a 3D box, detected stars coloured by Λ\* |
+| `orion_3d_dr3_dr4.gif` | the animation at the top: Orion's common stars, DR3 → DR4, from `export_3d.py`'s data |
 
 ## Comparison with other methods
 
@@ -607,10 +624,6 @@ scripts/
   profile_lodestar.py        where lodestar() spends time and memory, and how it scales
   bench_reference.py         the chunked, threaded reference against the v0.2 one
   bench_vs_indicate.py       speed and memory against INDICATE, original and vectorised
-
-tests/
-  test_reference.py          the fast reference is bit-identical to the plain one,
-                             whatever the chunk size or thread count (`pytest tests/`)
   dr4_readiness.py           DR4 forecast + per-region plan
   dr4_compare.py             DR3 vs DR4 on identical stars -> data/results_dr4.json
   core_split_test.py         Sco-Cen core splitting against a single smooth component
@@ -625,7 +638,13 @@ tests/
   scocen_followup.py         substructure inside the SigMA groups
   05_reproduce_table2.py, 06_solve_area.py, 07_table2_final.py   the reproduction
   08_ipos_iv.py              position vs velocity space (needs the Gaia crossmatch)
+  export_3d.py               per-star 3D positions and Λ* at DR3 and DR4 (fig10, animation)
   fetch/                     catalogue retrieval (TAP)
+
+tests/
+  test_reference.py          the fast reference is bit-identical to the plain one,
+                             whatever the chunk size or thread count (`pytest tests/`)
+  test_window.py             the border-corrected reference (lodestar.window)
 
 data/       small catalogues, committed; the large ones are fetched
 paper/      the A&A manuscript (numbers.tex is generated; see below)
