@@ -39,3 +39,4 @@ paper/linenoaa.sty
 
 # Replies to referees -- they quote confidential reports; kept local, never committed
 paper/response_referee*.md
+data/core_split_cache.json
