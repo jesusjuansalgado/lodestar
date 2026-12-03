@@ -569,30 +569,38 @@ def fig_comparison():
 
 
 def fig_cube():
-    """Fig. 4 of the short paper: the regions in a 3D box, Orion at DR3 and DR4.
+    """Fig. 6 of the short paper: the regions in a 3D box, Orion at DR3 and DR4.
 
     Reads data/scocen_3d.json and data/orion_3d.json (scripts/export_3d.py).
+    Detected stars are coloured by Lambda*, the rest are a faint grey haze.
     Orion's two panels share the box and the viewpoint, which looks across the
     line of sight, so the change between them is the astrometry alone.
     """
     from mpl_toolkits.mplot3d import Axes3D  # noqa: F401  (registers the projection)
-    S = {r: json.loads((DATA / f"{r}_3d.json").read_text()) for r in ("scocen", "orion")}
-    fig = plt.figure(figsize=(7.2, 2.6))
     from matplotlib.ticker import MaxNLocator
+    import matplotlib.patheffects as pe
+    S = {r: json.loads((DATA / f"{r}_3d.json").read_text()) for r in ("scocen", "orion")}
+    GR = {"sigma": r"$\sigma$", "delta": r"$\delta$", "beta": r"$\beta$", "nu": r"$\nu$",
+          "phi": r"$\phi$", "rho": r"$\rho$", "mu": r"$\mu$", "λ": r"$\lambda$", "σ": r"$\sigma$"}
+    tex = lambda n: " ".join(GR.get(w, w) for w in n.split(" "))
+    fig = plt.figure(figsize=(7.2, 2.7))
     panels = [("scocen", 4, "Sco-Cen, DR4"), ("orion", 3, "Orion, DR3"), ("orion", 4, "Orion, DR4")]
     for i, (reg, rel, title) in enumerate(panels):
         st = np.asarray(S[reg]["stars"], float)
         P3 = st[:, 0:3]
-        P = st[:, 0:3] if rel == 3 else st[:, 3:6]
+        P = P3 if rel == 3 else st[:, 3:6]
         lam = st[:, 6] if rel == 3 else st[:, 7]
+        det = (st[:, 8] if rel == 3 else st[:, 9]) > 0
         lo = np.percentile(P3, 2.5, axis=0); hi = np.percentile(P3, 97.5, axis=0)
         pad = 0.04 * (hi - lo); lo, hi = lo - pad, hi + pad
         inb = np.all((P >= lo) & (P <= hi), axis=1)
-        o = np.argsort(lam)
-        o = o[inb[o]]
         ax = fig.add_subplot(1, 3, i + 1, projection="3d")
-        sc = ax.scatter(P[o, 0], P[o, 1], P[o, 2], c=lam[o], cmap="viridis", vmin=-1, vmax=4,
-                        s=0.6, alpha=0.8, linewidths=0, depthshade=False, rasterized=True)
+        f = inb & ~det
+        ax.scatter(P[f, 0], P[f, 1], P[f, 2], color="0.75", s=0.15, alpha=0.25, linewidths=0,
+                   depthshade=False, rasterized=True)
+        o = np.argsort(lam); o = o[(inb & det)[o]]
+        sc = ax.scatter(P[o, 0], P[o, 1], P[o, 2], c=lam[o], cmap="viridis", vmin=0, vmax=4,
+                        s=1.3, alpha=0.9, linewidths=0, depthshade=False, rasterized=True)
         ax.set_xlim(lo[0], hi[0]); ax.set_ylim(lo[1], hi[1]); ax.set_zlim(lo[2], hi[2])
         ax.set_box_aspect(hi - lo)
         c = (lo + hi) / 2
@@ -603,18 +611,26 @@ def fig_cube():
         start = c - 0.5 * np.min(hi - lo) * los
         ax.quiver(*start, *(-L * los), color="#e0a21b", linewidth=1.6, arrow_length_ratio=0.35)
         ax.text(*(start - 1.35 * L * los), "to Sun", color="#9a6a00", fontsize=6.5)
+        groups = [g for g in sorted(S[reg]["groups"], key=lambda g: -g["n"]) if g["name"] != "nu Lup"]
+        for g in groups[:5]:
+            q = np.asarray(g["xyz3"] if rel == 3 else g["xyz4"], float)
+            dz = -0.13 if g["name"] == "ONC" else 0.07       # ONC under its group, clear of 25 Ori
+            if np.all((q >= lo) & (q <= hi)):
+                ax.text(*(q + [0, 0, dz * (hi[2] - lo[2])]), tex(g["name"]), fontsize=5.5,
+                        ha="center", zorder=10,
+                        path_effects=[pe.withStroke(linewidth=1.8, foreground="white")])
         ax.set_title(title, fontsize=9, pad=0)
         ax.set_xlabel("X [pc]", fontsize=7, labelpad=-6); ax.set_ylabel("Y [pc]", fontsize=7, labelpad=-6)
         ax.set_zlabel("Z [pc]", fontsize=7, labelpad=-6)
         ax.tick_params(labelsize=5, pad=-3)
+        ax.grid(False)
         for a in (ax.xaxis, ax.yaxis, ax.zaxis):
-            a.pane.set_alpha(0.0)
+            a.pane.set_facecolor((1, 1, 1, 0)); a.pane.set_edgecolor("0.6")
             a.set_major_locator(MaxNLocator(3))
-            a._axinfo["grid"]["linewidth"] = 0.3
     fig.subplots_adjust(left=0.0, right=0.89, bottom=0.03, top=0.93, wspace=0.08)
     cax = fig.add_axes([0.955, 0.22, 0.012, 0.56])
     cb = fig.colorbar(sc, cax=cax)
-    cb.set_label(r"$\Lambda^*$", fontsize=8); cb.ax.tick_params(labelsize=6)
+    cb.set_label(r"$\Lambda^*$ (detected stars)", fontsize=7); cb.ax.tick_params(labelsize=6)
     for ext in ("pdf", "png"):
         fig.savefig(figure(f"fig10_cube.{ext}"), bbox_inches="tight", dpi=300 if ext == "png" else None)
     plt.close(fig)
