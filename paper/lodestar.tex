@@ -70,7 +70,9 @@ Sco-Cen groups are resolved in depth against \OriGroupsRes{} of
 \DRScoPlxGain, against \DRModelPlxGain\ forecast; detections are unchanged
 to within a few stars, unstable detections halve, and \DRScoResFour{} of
 \DRScoNGroups{} groups are resolved in depth against \DRScoResThree{} at DR3,
-with no DR3 depth revised beyond its interval. In Orion the errors fall by
+with no DR3 depth revised beyond its interval; of the SigMA groups that
+split into several cores, \CSBoth{} fail a single-component null in both
+releases. In Orion the errors fall by
 \DROriPlxGain\ and \DROriResFour{} of \DROriNGroups{} groups are resolved
 against \DROriResThree, but the ONC and 25~Ori/OB1a come out deeper at DR4
 than the DR3 intervals allow, a sign that the parallax errors in that field
@@ -1192,9 +1194,39 @@ depths resolved in both releases agree within their intervals --- $\sigma$~Cen
 is \DRScoSigmaCenThree\ pc at DR3 and \DRScoSigmaCenFour\ pc at DR4 --- so the
 DR3 depths of Sect.~\ref{sec:depths} stand as measurements.
 
-The \ScoNSplit{} SigMA groups that split into multiple cores under this
-statistic were to be re-tested against SigMA's own mode-merging once
-$\sigd$ fell; that test is deferred to a dedicated follow-up.
+\paragraph{Core splitting.} On the full DR3 sample, single-linkage at
+2~pc on the detections splits \ScoNSplit{} SigMA groups into two or more
+cores of at least 15 stars. SigMA kept each of them as one group: its
+mode-merging step judged the density dips between them not significant.
+With $\sigd$ now well below the 2~pc linking length the question can be
+tested rather than read off a figure. The null hypothesis for a group is
+the one SigMA's merging accepted: a single smooth component, with the
+group's own mean and covariance, the covariance deconvolved of the
+line-of-sight error. We draw two shapes of it, a Gaussian and a uniform
+ellipsoid of the same covariance (the flattest unimodal shape, which a
+fixed linking length fragments most easily). Each realization replaces the
+group's members in the otherwise unchanged field, gives them the members'
+own parallax errors, and goes through the same pipeline as the data:
+\lodestar\ on the full field, 2~pc single-linkage on the group's detected
+members, cores of at least 15 stars. The statistic is the size of the
+second core; with \CSMocks{} realizations per group, null and release the
+smallest attainable $p$ is \CSPmin, and a split counts only if it is
+significant under both nulls after Benjamini--Hochberg across the
+\CSTested{} groups that split in either release on the common stars.
+
+\CSSigThree{} splits are significant at DR3 and \CSSigFour{} at DR4. The
+\CSNBoth{} significant in both releases --- \CSBoth{} --- are not reached
+by any null realization of either shape in either release, so their cores
+are separate structures that SigMA merged. \CSNewFour{} becomes significant
+only at DR4, as a real split should once the errors fall, and no split
+significant at DR3 loses significance at DR4. The remaining splits ---
+\CSNotSig{} --- are not significant. For $\delta$~Sco, $\sigma$~Sco and Acrux a single
+smooth group splits as often as not: the Gaussian null splits them in
+\CSSmoothLo--\CSSmoothHi\% of its realizations, and for $\delta$~Sco the
+uniform-ellipsoid null splits in every one.
+Chamaeleon-1 is significant at DR4 against the Gaussian but not the uniform
+null, and CrA-North splits only at DR3. For these SigMA's merging is
+supported.
 
 \subsection{Orion}
 
@@ -1337,7 +1369,10 @@ is the natural cross-check for the result.
       limit. At DR4, on identical stars, \DRScoResFour{} of \DRScoNGroups{}
       Sco-Cen groups are resolved against \DRScoResThree{} at DR3, no DR3
       depth is revised beyond its interval, and detections are unchanged
-      while unstable ones halve. In Orion \DROriResFour{} of
+      while unstable ones halve. Tested against a single smooth component,
+      the core splits of \CSBoth{} are significant in both releases and
+      that of \CSNewFour{} at DR4; the other split groups are consistent
+      with SigMA's merging. In Orion \DROriResFour{} of
       \DROriNGroups{} groups are resolved at DR4 against \DROriResThree,
       including $\lambda$~Ori and $\sigma$~Ori, but the ONC and 25~Ori/OB1a
       are deeper at DR4 than their DR3 intervals allow; the Orion depths

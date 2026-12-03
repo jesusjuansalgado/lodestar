@@ -6,7 +6,9 @@ A per-object indicator of spatial association for 2D/3D point sets, built to rep
 INDICATE (Buckner et al. 2019, A&A 622, A184) in applications where the reference
 level, the measurement errors, or the number of objects tested actually matter.
 
-The accompanying manuscript is in [`paper/`](paper/).
+The accompanying manuscript is in [`paper/`](paper/); a built copy is
+[`paper/lodestar-preview.pdf`](paper/lodestar-preview.pdf) (the `make preview` build,
+with the article class standing in for A&A's, whose files cannot be redistributed).
 
 ## The statistic
 
@@ -195,6 +197,7 @@ analysis has been rerun on it; the forecast that preceded it is kept below for c
 ```bash
 python scripts/fetch/12_fetch_dr4.py      # DR4 counterparts (and Orion's DR3) -> data/
 python scripts/dr4_compare.py             # DR3 vs DR4 on identical stars -> data/results_dr4.json
+python scripts/core_split_test.py         # Sco-Cen core splitting vs one smooth component (~2 h)
 python scripts/paper_numbers.py           # -> paper/numbers.tex, with the DR4 claims checked
 ```
 
@@ -232,6 +235,37 @@ those of the DR3 run; only the astrometry changes. Every comparison is on **iden
   within their intervals (σ Cen 14.5 → 14.6 pc). The DR3 depths stand.
 * **Precision gain ×1.63** against ×1.34 forecast — but the DR3 σ here is the SigMA posterior
   width, not the catalogue `parallax_error`; Orion is the clean test of the model.
+
+### Sco-Cen core splitting (`scripts/core_split_test.py`)
+
+At DR3, 2 pc single-linkage on the detections splits 8 SigMA groups into ≥ 2 cores of
+≥ 15 stars; SigMA's own mode-merging had kept each as one group. The test asks whether
+a **single smooth component** — the group's own mean and error-deconvolved covariance,
+drawn as a Gaussian and as a uniform ellipsoid — put through the same pipeline (members'
+real parallax errors, LODESTAR on the full field, same linking) produces a second core as
+large as the observed one. 100 realizations per group, null and release; a split counts if
+it is significant under **both** nulls after Benjamini–Hochberg across the 10 groups that
+split in either release on the common stars.
+
+| group | cores DR3 | cores DR4 | significant |
+|---|---|---|---|
+| σ Cen | 99, 51, 45, 16 | 103, 61, 37, 15 | **DR3 and DR4** |
+| ν Cen | 59, 29 | 47, 23, 17 | **DR3 and DR4** |
+| φ Lup | 28, 20, 15 | 25, 19, 18 | **DR3 and DR4** |
+| Antares | 73, 29 | 84, 26 | **DR3 and DR4** |
+| β Sco | 64, 18 | 52, 22, 20 | **DR4** |
+| δ Sco | 306, 17 | 336 | no |
+| σ Sco | 171 | 159, 22 | no |
+| Acrux | 89, 15 | 103, 16 | no |
+| CrA-North | 40, 18 | 72 | no |
+| Chamaeleon-1 | 80 | 50, 30 | no (Gaussian null only, at DR4) |
+
+* **Four splits are real in both releases:** no null realization of either shape reaches
+  their second core (p at the 1/101 floor). β Sco joins them at DR4, as a real split
+  should once the errors fall; nothing significant at DR3 loses significance at DR4.
+* **The others are what one smooth group does:** the Gaussian null splits δ Sco, σ Sco and
+  Acrux in 31–70% of realizations. For those, SigMA's merging stands.
+* The run takes ~2 h on 4 cores and resumes from `data/core_split_cache.json`.
 
 ### Orion (4 870 common stars)
 
@@ -575,6 +609,7 @@ tests/
                              whatever the chunk size or thread count (`pytest tests/`)
   dr4_readiness.py           DR4 forecast + per-region plan
   dr4_compare.py             DR3 vs DR4 on identical stars -> data/results_dr4.json
+  core_split_test.py         Sco-Cen core splitting against a single smooth component
   run_carina.py              Buckner+2019 conclusions tested one by one
   run_scocen.py, run_orion.py   the per-region 3D runs
   figures.py                 exploratory 12-panel dashboard (superseded by
@@ -610,6 +645,7 @@ official v9.4 file and refuses anything else.
 Every pipeline number in the text is a macro from `paper/numbers.tex`, written by
 `scripts/paper_numbers.py`. After re-running the pipeline (e.g. on Gaia DR4), re-run that
 script and rebuild; it fails loudly if a claim the prose makes no longer holds.
+`make preview` rebuilds the committed `lodestar-preview.pdf`; commit it with the text.
 
 ### Data
 
