@@ -457,6 +457,58 @@ def dr4(m):
     return claims
 
 
+
+# ============================================================== Sco-Cen core splitting
+TEX_GROUP = {"LCC/sigma Cen": r"$\sigma$~Cen", "UCL/nu Cen": r"$\nu$~Cen", "UCL/phi Lup": r"$\phi$~Lup",
+             "US/Antares": "Antares", "US/beta Sco": r"$\beta$~Sco", "US/delta Sco": r"$\delta$~Sco",
+             "US/sigma Sco": r"$\sigma$~Sco", "LCC/Acrux": "Acrux", "CrA/CrA-North": "CrA-North",
+             "Cham/Chamaeleon-1": "Chamaeleon-1"}
+
+
+def _and(names):
+    names = [TEX_GROUP.get(n, n) for n in names]
+    return ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else "".join(names)
+
+
+def core_split(m):
+    """Numbers for the core-splitting test (scripts/core_split_test.py)."""
+    path = DATA / "results_core_split.json"
+    if not path.exists():
+        for k in ("CSMocks", "CSTested", "CSSigThree", "CSSigFour", "CSBoth", "CSNewFour",
+                  "CSNotSig", "CSPmin", "CSNBoth", "CSSmoothLo", "CSSmoothHi"):
+            m[k] = PENDING
+        return {}
+    C = json.loads(path.read_text())
+    R, T = C["results"], C["tested"]
+    sig = {r: [g for g in T if R[r][g]["significant"]] for r in ("DR3", "DR4")}
+    both = [g for g in T if g in sig["DR3"] and g in sig["DR4"]]
+    new4 = [g for g in sig["DR4"] if g not in sig["DR3"]]
+    split_any = [g for g in T if any(R[r][g]["T_obs"] > 0 for r in R)]
+    notsig = [g for g in split_any if g not in sig["DR3"] and g not in sig["DR4"]]
+    m["CSMocks"] = i0(C["n_mocks"]); m["CSTested"] = i0(len(T))
+    m["CSSigThree"] = i0(len(sig["DR3"])); m["CSSigFour"] = i0(len(sig["DR4"]))
+    m["CSBoth"] = _and(both); m["CSNBoth"] = i0(len(both))
+    m["CSNewFour"] = _and(new4); m["CSNotSig"] = _and(notsig)
+    m["CSPmin"] = f2(1 / (1 + C["n_mocks"]))
+    pmin = 1 / (1 + C["n_mocks"]) + 1e-9
+    smooth = [R[r][g]["gauss"]["frac_split"] for g in ("US/delta Sco", "US/sigma Sco", "LCC/Acrux") for r in R]
+    m["CSSmoothLo"] = i0(100 * min(smooth)); m["CSSmoothHi"] = i0(100 * max(smooth))
+    return {
+        "core split: no split significant at DR3 loses significance at DR4": set(sig["DR3"]) <= set(sig["DR4"]),
+        "core split: the splits significant in both releases sit at the p floor under both nulls":
+            all(R[r][g][k]["p"] <= pmin for g in both for r in R for k in C["nulls"]),
+        "core split: the groups called smooth are not significant in either release":
+            all(not R[r][g]["significant"] for g in notsig for r in R),
+        "core split: the Gaussian null splits delta Sco, sigma Sco and Acrux in over a quarter of realizations":
+            min(smooth) > 0.25,
+        "core split: Chamaeleon-1 at DR4 passes the Gaussian null but not the uniform one (the text says so)":
+            R["DR4"]["Cham/Chamaeleon-1"]["gauss"]["q_bh"] < 0.05 <= R["DR4"]["Cham/Chamaeleon-1"]["tophat"]["q_bh"],
+        "core split: CrA-North splits only at DR3 (the text says so)":
+            R["DR3"]["CrA/CrA-North"]["T_obs"] > 0 == R["DR4"]["CrA/CrA-North"]["T_obs"],
+        "core split: delta Sco's tophat null splits in every realization (the text says so)":
+            R["DR3"]["US/delta Sco"]["tophat"]["frac_split"] == 1.0,
+    }
+
 def main():
     Rr = load("results_rules.json")
     J3 = load("results_3d.json")
@@ -798,6 +850,7 @@ def main():
     }
     claims.update(revision(m))
     claims.update(dr4(m))
+    claims.update(core_split(m))
     failed = [k for k, ok in claims.items() if not ok]
     assert not failed, "claims in the text no longer hold: " + "; ".join(failed)
 

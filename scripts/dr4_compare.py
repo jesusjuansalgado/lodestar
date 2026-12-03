@@ -217,8 +217,9 @@ def run_orion():
     return out, regs
 
 
-def run_scocen():
-    log("=" * 90 + "\nSCO-CEN\n" + "=" * 90)
+def load_scocen():
+    """The Sco-Cen common sample: SigMA members with a reliable DR4 counterpart that
+    did not move by > 5 sigma, with DR3 (SigMA posteriors) and DR4 (1/plx) positions."""
     s = Table.read(data("scocen_sigma.ecsv"))
     m4 = Table.read(data("scocen_dr4_match.ecsv"))
     s["dr3_source_id"] = np.asarray(s["GaiaDR3"], np.int64)
@@ -244,6 +245,19 @@ def run_scocen():
     l4, b4 = np.radians(np.asarray(t["l"], float)), np.radians(np.asarray(t["b"], float))
     XYZ4 = unit_vec(l4, b4) * (1000 / plx4)[:, None]
     G = np.asarray(t["phot_g_mean_mag"], float)
+    cl = Table.read(data("scocen_clusters.ecsv"))
+    cname = {int(a): f"{str(b_).strip()}/{str(c).strip()}"
+             for a, b_, c in zip(cl["SigMA"], cl["Region"], cl["Group"])}
+    groups = np.array([cname.get(int(v), f"SigMA{int(v)}") for v in t["SigMA"]])
+    return dict(t=t, XYZ3=XYZ3, plx3=plx3, eplx3=eplx3, XYZ4=XYZ4, plx4=plx4, eplx4=eplx4,
+                l4=l4, b4=b4, G=G, groups=groups, moved_info=moved_info)
+
+
+def run_scocen():
+    log("=" * 90 + "\nSCO-CEN\n" + "=" * 90)
+    S = load_scocen()
+    t, XYZ3, plx3, eplx3, XYZ4, plx4, eplx4 = (S[k] for k in ("t", "XYZ3", "plx3", "eplx3", "XYZ4", "plx4", "eplx4"))
+    l4, b4, G, groups, moved_info = S["l4"], S["b4"], S["G"], S["groups"], S["moved_info"]
 
     # sigma_pm at DR3 is not in the SigMA table: the gain is reported for parallax only,
     # with the DR3 sigma_plx implied by the published distance posteriors
@@ -268,10 +282,6 @@ def run_scocen():
                                    dr4_only=int((dets["DR4"] & ~dets["DR3"]).sum()),
                                    agreement=float((dets["DR3"] == dets["DR4"]).mean()))
 
-    cl = Table.read(data("scocen_clusters.ecsv"))
-    cname = {int(a): f"{str(b_).strip()}/{str(c).strip()}"
-             for a, b_, c in zip(cl["SigMA"], cl["Region"], cl["Group"])}
-    groups = np.array([cname.get(int(v), f"SigMA{int(v)}") for v in t["SigMA"]])
     names = {g: g for g in np.unique(groups)}
     # per-group recovery, both releases
     rec = {}
