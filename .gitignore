@@ -5,6 +5,7 @@ data/scocen_lodestar.ecsv
 data/gaia_*.ecsv
 data/carina_ipos_iv.ecsv
 data/scocen_dr4_match.ecsv
+data/*_3d.json
 data/raw/
 *.npy
 
@@ -18,6 +19,7 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/preview.*
+paper/preview-ext.*
 paper/lodestar.pdf
 
 # Python

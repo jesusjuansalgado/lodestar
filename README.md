@@ -6,9 +6,13 @@ A per-object indicator of spatial association for 2D/3D point sets, built to rep
 INDICATE (Buckner et al. 2019, A&A 622, A184) in applications where the reference
 level, the measurement errors, or the number of objects tested actually matter.
 
-The accompanying manuscript is in [`paper/`](paper/); a built copy is
-[`paper/lodestar-preview.pdf`](paper/lodestar-preview.pdf) (the `make preview` build,
-with the article class standing in for A&A's, whose files cannot be redistributed).
+The accompanying manuscript is in [`paper/`](paper/): a 9-page version
+([`lodestar-preview.pdf`](paper/lodestar-preview.pdf)) with the main results, and the
+full-length [`lodestar-extended.tex`](paper/lodestar-extended.tex)
+([`lodestar-extended-preview.pdf`](paper/lodestar-extended-preview.pdf), 26 pages) with the
+configuration study, the comparison with six other methods, the line-of-sight mocks and
+the appendices. Both PDFs are `make preview` / `make preview-extended` builds, with the
+article class standing in for A&A's, whose files cannot be redistributed.
 
 ## The statistic
 
@@ -645,7 +649,8 @@ official v9.4 file and refuses anything else.
 Every pipeline number in the text is a macro from `paper/numbers.tex`, written by
 `scripts/paper_numbers.py`. After re-running the pipeline (e.g. on Gaia DR4), re-run that
 script and rebuild; it fails loudly if a claim the prose makes no longer holds.
-`make preview` rebuilds the committed `lodestar-preview.pdf`; commit it with the text.
+`make preview` and `make preview-extended` rebuild the committed PDFs; commit them with the
+text. Both versions take their numbers from the same `numbers.tex`.
 
 ### Data
 
