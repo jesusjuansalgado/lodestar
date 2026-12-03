@@ -573,8 +573,9 @@ def fig_cube():
 
     Reads data/scocen_3d.json and data/orion_3d.json (scripts/export_3d.py).
     Detected stars are coloured by Lambda*, the rest are a faint grey haze. The
-    box fits the detected stars: for Orion those within 25 pc of a named group
-    (Monoceros included), so a few isolated detections do not set the scale;
+    box fits the detected stars: for Orion those within 25 pc of the four
+    central groups (ONC, 25 Ori/OB1a, lambda Ori, sigma Ori), leaving out
+    Monoceros and isolated detections, which would only stretch the scale;
     for Sco-Cen, whose groups fill the volume, the central 98%. The view looks
     across the mean line of sight.
     """
@@ -590,7 +591,7 @@ def fig_cube():
         st = np.asarray(S[reg]["stars"], float)
         P, lam, det = st[:, 3:6], st[:, 7], st[:, 9] > 0
         if reg == "orion":
-            names = S[reg]["groups"]
+            names = [g for g in S[reg]["groups"] if g["name"] != "Monoceros"]   # the central groups
             cen = np.array([g["xyz4"] for g in names])
             near = np.min(np.linalg.norm(P[:, None, :] - cen[None], axis=2), axis=1) < 25
             core = P[det & near]
@@ -615,6 +616,8 @@ def fig_cube():
         ax.view_init(elev=18, azim=np.degrees(np.arctan2(side[1], side[0])))
         L = 0.25 * np.min(hi - lo)
         start = c - 0.5 * np.min(hi - lo) * los
+        if reg == "orion":                                   # above the groups, in the empty corner
+            start = start + [0, 0, 0.3 * (hi[2] - lo[2])]
         ax.quiver(*start, *(-L * los), color="#e0a21b", linewidth=1.8, arrow_length_ratio=0.35)
         ax.text(*(start - 1.4 * L * los), "to Sun", color="#9a6a00", fontsize=7)
         for g in names:
