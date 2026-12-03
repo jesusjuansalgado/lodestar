@@ -4,12 +4,13 @@
 #                    https://www.aanda.org/for-authors/latex-issues/texnical-background-information
 #   make preview  -- rough build with the article class, for checking that the
 #                    body compiles when aa.cls is not installed
+#   make preview-extended -- the same for the full-length lodestar-extended.tex
 #   make clean
 
 TEX  := lodestar.tex
 BASE := $(basename $(TEX))
 
-.PHONY: all preview clean check-aa
+.PHONY: all preview preview-extended clean check-aa
 
 all: check-aa $(BASE).pdf
 
@@ -42,6 +43,15 @@ preview:
 	  && echo "wrote $(BASE)-preview.pdf" \
 	  || { echo "preview build FAILED; see preview.log"; exit 1; }
 
+preview-extended:
+	@sed -e 's/^\\documentclass{aa}/\\documentclass[a4paper,11pt]{article}\\input{aa-compat}/' \
+	     -e 's/^\\bibliographystyle{aa}/\\bibliographystyle{plainnat}/' \
+	     $(BASE)-extended.tex > preview-ext.tex
+	latexmk -pdf -interaction=nonstopmode preview-ext.tex >/dev/null 2>&1 || true
+	@test -f preview-ext.pdf && mv preview-ext.pdf $(BASE)-extended-preview.pdf \
+	  && echo "wrote $(BASE)-extended-preview.pdf" \
+	  || { echo "extended preview build FAILED; see preview-ext.log"; exit 1; }
+
 clean:
 	latexmk -C >/dev/null 2>&1 || true
-	rm -f preview.* $(BASE)-preview.pdf
+	rm -f preview.* preview-ext.* $(BASE)-preview.pdf $(BASE)-extended-preview.pdf

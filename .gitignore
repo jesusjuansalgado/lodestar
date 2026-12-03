@@ -18,6 +18,7 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/preview.*
+paper/preview-ext.*
 paper/lodestar.pdf
 
 # Python
