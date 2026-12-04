@@ -534,19 +534,22 @@ Orion sample from the GAVO Data Center (\texttt{gaia.dr3lite}).
 This work made use of data from the European Space Agency mission {\it Gaia},
 processed by the {\it Gaia} Data Processing and Analysis Consortium (DPAC).
 
-\emph{Use of generative AI.} The code, the analyses, the figures and the text
-of this paper were developed with Claude, a large language model by
-Anthropic, used as a programming and writing assistant under the author's
-direction; this includes the retrieval of \textit{Gaia} DR4, the DR3--DR4
-comparison and the core-splitting test. Its output was validated in the
-following ways. Every number in the paper is written by a script from the
-result files of the pipeline, and \NClaims\ statements the text makes are
-checked automatically against those files whenever the manuscript is
-rebuilt. The statistic and the comparison methods are tested on simulated
-fields with known truth, including held-out fields that played no part in
-choosing any setting (Sect.~\ref{sec:calib}), and the code has a unit-test
-suite. The DR3 analysis was reproduced before it was repeated on DR4. The
-code, configurations and random seeds are public, so every result can be
+\emph{Use of generative AI.} The code and the draft of this paper were
+developed with the help of Claude Code, an AI programming assistant by
+Anthropic based on the Claude large language models, used under the author's
+direction. It wrote and ran analysis code, including the retrieval of
+\textit{Gaia} DR4, the DR3--DR4 comparison and the core-splitting test,
+produced the figures, and drafted and edited the text. The author reviewed
+the code, the results and the text, and takes full responsibility for the
+content of this paper. The analysis was further validated in the following
+ways. Every number in the paper is written by a script from the result files
+of the pipeline, and \NClaims\ statements the text makes are checked
+automatically against those files whenever the manuscript is rebuilt. The
+statistic and the comparison methods are tested on simulated fields with
+known truth, including held-out fields that played no part in choosing any
+setting (Sect.~\ref{sec:calib}), and the code has a unit-test suite. The DR3
+analysis was reproduced before it was repeated on DR4. The code,
+configurations and random seeds are public, so every result can be
 regenerated independently.
 
 \bibliographystyle{aasjournal}
