@@ -6,13 +6,14 @@ A per-object indicator of spatial association for 2D/3D point sets, built to rep
 INDICATE (Buckner et al. 2019, A&A 622, A184) in applications where the reference
 level, the measurement errors, or the number of objects tested actually matter.
 
-The accompanying manuscript is in [`paper/`](paper/): a 9-page version
-([`lodestar-preview.pdf`](paper/lodestar-preview.pdf)) with the main results, and the
-full-length [`lodestar-extended.tex`](paper/lodestar-extended.tex)
+The accompanying manuscript is in [`paper/`](paper/): the paper for *The Open Journal of
+Astrophysics* ([`lodestar.pdf`](paper/lodestar.pdf), 7 pages, the journal's
+`openjournal` class) with the main results, and the full-length
+[`lodestar-extended.tex`](paper/lodestar-extended.tex)
 ([`lodestar-extended-preview.pdf`](paper/lodestar-extended-preview.pdf), 26 pages) with the
 configuration study, the comparison with six other methods, the line-of-sight mocks and
-the appendices. Both PDFs are `make preview` / `make preview-extended` builds, with the
-article class standing in for A&A's, whose files cannot be redistributed.
+the appendices. The extended version was written for A&A and is built with the article
+class standing in for `aa.cls`, whose files cannot be redistributed.
 
 <p align="center"><img src="figures/orion_3d_dr3_dr4.gif" width="800" alt="Orion's stars in a 3D box, viewed side-on to the line of sight, blending from Gaia DR3 to DR4 and back, then turning once"></p>
 
@@ -647,31 +648,32 @@ tests/
   test_window.py             the border-corrected reference (lodestar.window)
 
 data/       small catalogues, committed; the large ones are fetched
-paper/      the A&A manuscript (numbers.tex is generated; see below)
+paper/      the manuscript (numbers.tex is generated; see below)
 ```
 
 ### Building the manuscript
 
 ```bash
 cd paper
-make            # the real A&A layout (aa.cls v9.4)
-make preview    # article-class preview, no A&A files needed
+make                    # lodestar.pdf, the Open Journal of Astrophysics paper
+make arxiv              # lodestar-arxiv.tar.gz, its arXiv source, compiled and checked
+make preview-extended   # lodestar-extended-preview.pdf, the full-length version
 ```
 
-`make` needs three files from the official A&A macro package v9.4 (March 2026) —
-`aa.cls`, `aa.bst`, `linenoaa.sty` — from `macro-latex-aa.zip` on
-[aanda.org](https://www.aanda.org/for-authors/latex-issues/texnical-background-information).
-They are copyright EDP Sciences, "all rights reserved", so they are **gitignored and never
-committed**; drop them into `paper/`. The Makefile checks each against the SHA-256 of the
-official v9.4 file and refuses anything else.
+`make` uses `openjournal.cls`, the journal's class (from its
+[author page](https://astro.theoj.org/), LaTeX Project Public License, committed here);
+it needs REVTeX 4.1 and `epsf`, both in TeX Live. OJAp is an arXiv overlay journal: the
+paper is posted to arXiv first (CC-BY licence), then submitted to the journal by its arXiv
+identifier. `make arxiv` packs the source arXiv needs — the `.tex`, the class file, the
+figures it uses and the compiled `.bbl` (arXiv does not run BibTeX) — after compiling it
+from a clean copy. The A&A files (`aa.cls`, `aa.bst`, `linenoaa.sty`) for the extended
+version are copyright EDP Sciences and gitignored.
 
 Every pipeline number in the text is a macro from `paper/numbers.tex`, written by
 `scripts/paper_numbers.py`. After re-running the pipeline (e.g. on Gaia DR4), re-run that
 script and rebuild; it fails loudly if a claim the prose makes no longer holds.
-`make preview` and `make preview-extended` rebuild the committed PDFs; commit them with the
-text. Both versions take their numbers from the same `numbers.tex`.
-`make arxiv` writes `paper/lodestar-arxiv.tar.gz`, the arXiv source of the short paper
-(article class, the figures it uses and the compiled `.bbl`), after checking that it compiles.
+`make` and `make preview-extended` rebuild the committed PDFs; commit them with the text.
+Both versions take their numbers from the same `numbers.tex`.
 
 ### Data
 
