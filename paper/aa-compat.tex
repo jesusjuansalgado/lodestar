@@ -1,7 +1,7 @@
-% Minimal stand-ins for the aa.cls commands used by lodestar.tex, so that
-% `make preview` can build the manuscript body with the standard article
-% class. This is for checking that the text and tables compile -- it is NOT
-% the A&A layout. Real submissions use aa.cls.
+% Stand-ins for the aa.cls commands used by lodestar.tex, so the manuscript
+% builds with the standard article class: `make preview` and the arXiv
+% package (`make arxiv`). It is not the A&A layout; journal submissions use
+% aa.cls.
 \usepackage[margin=25mm]{geometry}
 \usepackage{natbib}
 \makeatletter
@@ -12,18 +12,31 @@
   \expandafter\gdef\expandafter\@title\expandafter{\@title
     \\[2pt]{\large\itshape #1}}}
 \makeatother
-\newcommand{\institute}[1]{\thanks{#1}}
+% the affiliation becomes a footnote to the author line, as \thanks in \author
+\makeatletter
+\newcommand{\institute}[1]{\expandafter\gdef\expandafter\@author\expandafter{\@author\thanks{#1}}}
+\makeatother
 \newcommand{\email}[1]{\texttt{#1}}
 \newcommand{\keywords}[1]{\par\medskip\noindent\textbf{Key words:} #1}
 \newcommand{\inst}[1]{\textsuperscript{#1}}
-\renewcommand{\abstract}[5]{%
+% aa.cls takes the abstract and keywords before \maketitle and prints them
+% after the title; do the same here.
+\makeatletter
+\renewcommand{\abstract}[5]{\gdef\@aaabstract{%
   \par\medskip\noindent\textbf{Abstract.}\par
   \noindent\textit{Context.} #1\par
   \noindent\textit{Aims.} #2\par
   \noindent\textit{Methods.} #3\par
   \noindent\textit{Results.} #4\par
-  \noindent\textit{Conclusions.} #5\par\medskip}
+  \noindent\textit{Conclusions.} #5\par}}
+\renewcommand{\keywords}[1]{\gdef\@aakeywords{\par\medskip\noindent\textbf{Key words:} #1\par\medskip}}
+\let\@aaabstract\relax \let\@aakeywords\relax
+\let\aa@maketitle\maketitle
+\renewcommand{\maketitle}{\aa@maketitle\@aaabstract\@aakeywords}
+\makeatother
 \newenvironment{acknowledgements}{\par\medskip\noindent\textbf{Acknowledgements.}}{\par}
 % aa.cls provides an appendix *environment*; article only has \appendix,
 % so \begin{appendix} works once \endappendix exists (\newcommand refuses \end...)
 \let\endappendix\relax
+% links without coloured boxes
+\AtBeginDocument{\hypersetup{hidelinks}}

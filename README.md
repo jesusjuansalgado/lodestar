@@ -670,6 +670,8 @@ Every pipeline number in the text is a macro from `paper/numbers.tex`, written b
 script and rebuild; it fails loudly if a claim the prose makes no longer holds.
 `make preview` and `make preview-extended` rebuild the committed PDFs; commit them with the
 text. Both versions take their numbers from the same `numbers.tex`.
+`make arxiv` writes `paper/lodestar-arxiv.tar.gz`, the arXiv source of the short paper
+(article class, the figures it uses and the compiled `.bbl`), after checking that it compiles.
 
 ### Data
 

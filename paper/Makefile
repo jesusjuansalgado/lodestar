@@ -5,12 +5,15 @@
 #   make preview  -- rough build with the article class, for checking that the
 #                    body compiles when aa.cls is not installed
 #   make preview-extended -- the same for the full-length lodestar-extended.tex
+#   make arxiv    -- lodestar-arxiv.tar.gz: the short paper with the article
+#                    class, its figures and the compiled .bbl, built and checked
 #   make clean
 
 TEX  := lodestar.tex
 BASE := $(basename $(TEX))
+FIGS  = $(shell sed -n 's/.*\\includegraphics[^{]*{\([^}]*\)}.*/\1/p' $(TEX))
 
-.PHONY: all preview preview-extended clean check-aa
+.PHONY: all preview preview-extended arxiv clean check-aa
 
 all: check-aa $(BASE).pdf
 
@@ -52,6 +55,27 @@ preview-extended:
 	  && echo "wrote $(BASE)-extended-preview.pdf" \
 	  || { echo "extended preview build FAILED; see preview-ext.log"; exit 1; }
 
+# arXiv does not run BibTeX, so the .bbl goes in. The package is compiled in
+# arxiv/ before it is packed, and the target fails if anything is undefined.
+arxiv:
+	@mkdir -p arxiv && find arxiv -mindepth 1 -delete
+	@sed -e '/^%%/d' \
+	     -e 's/^\\documentclass{aa}/\\documentclass[a4paper,11pt]{article}\n\\input{aa-compat}/' \
+	     -e 's/^\\graphicspath{{..\/figures\/}}/\\graphicspath{{.\/}}/' \
+	     -e 's/^\\bibliographystyle{aa}/\\bibliographystyle{plainnat}/' \
+	     -e 's/^\\date{Received ---; accepted ---}/\\date{}/' \
+	     $(TEX) > arxiv/$(BASE).tex
+	@cp aa-compat.tex numbers.tex refs.bib arxiv/
+	@for f in $(FIGS); do cp ../figures/$$f.pdf arxiv/; done
+	@cd arxiv && pdflatex -interaction=nonstopmode $(BASE) >/dev/null; bibtex $(BASE) >/dev/null; \
+	  pdflatex -interaction=nonstopmode $(BASE) >/dev/null; pdflatex -interaction=nonstopmode $(BASE) >/dev/null; true
+	@if grep -E 'undefined|^!' arxiv/$(BASE).log | grep -v 'Font shape'; then \
+	  echo "arXiv build has errors; see arxiv/$(BASE).log"; exit 1; fi
+	@cd arxiv && tar -czf ../$(BASE)-arxiv.tar.gz $(BASE).tex $(BASE).bbl aa-compat.tex numbers.tex \
+	  $(addsuffix .pdf,$(FIGS))
+	@echo "wrote $(BASE)-arxiv.tar.gz ($$(pdfinfo arxiv/$(BASE).pdf | awk '/Pages/{print $$2}') pages)"
+
 clean:
 	latexmk -C >/dev/null 2>&1 || true
-	rm -f preview.* preview-ext.* $(BASE)-preview.pdf $(BASE)-extended-preview.pdf
+	find arxiv -delete 2>/dev/null || true
+	rm -f preview.* preview-ext.* $(BASE)-preview.pdf $(BASE)-extended-preview.pdf $(BASE)-arxiv.tar.gz
