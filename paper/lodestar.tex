@@ -1,22 +1,19 @@
-%% LODESTAR -- A&A manuscript (short version)
+%% LODESTAR -- manuscript for The Open Journal of Astrophysics (short version)
 %%
 %% The full-length version, with the configuration study, the comparison with
 %% six other methods, the line-of-sight mocks and three appendices, is
 %% lodestar-extended.tex. Both take every pipeline number from numbers.tex.
 %%
-%% Requires the A&A class file aa.cls, available from
-%%   https://www.aanda.org/for-authors/latex-issues/texnical-background-information
-%% Place aa.cls and aa.bst in this directory (or your TEXMF tree) and run
-%%   make
-%% `make preview` builds a rough preview with the standard article class
-%% instead, for when aa.cls is not installed yet.
-\documentclass{aa}
+%% Uses openjournal.cls, the Open Journal of Astrophysics class (in this
+%% directory; it needs REVTeX 4.1). `make` builds lodestar.pdf; `make arxiv`
+%% the arXiv source package.
+\documentclass[twocolumn]{openjournal}
 
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{txfonts}
 \usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
 
 \graphicspath{{../figures/}}
 
@@ -29,60 +26,47 @@
 
 \begin{document}
 
-\title{A local-contrast statistic for stellar clustering in two and
-       three dimensions}
+\title{A local-contrast statistic for stellar clustering in two and three
+       dimensions: \lodestar\ applied to Sco-Cen, Orion and the Carina Nebula
+       with \textit{Gaia} DR3 and DR4}
 
-\subtitle{\lodestar\ applied to Sco-Cen, Orion and the Carina Nebula with
-          \textit{Gaia} DR3 and DR4}
+\author{J. Salgado}
+\affiliation{SKA Observatory, Jodrell Bank, Lower Withington, Macclesfield,
+             SK11 9FT, United Kingdom}
+\email{jesusjuansalgado@gmail.com}
 
-\author{J. Salgado\inst{1}}
-
-\institute{Affiliation to be completed\\
-           \email{jesusjuansalgado@gmail.com}}
-
-\date{Received ---; accepted ---}
-
-\abstract
-% context
-{Per-object clustering indices compare each star with a global reference
+\begin{abstract}
+Per-object clustering indices compare each star with a global reference
 whose density depends on an area drawn around the data, and so cannot tell a
-local overdensity from a large-scale density gradient.}
-% aims
-{We develop a statistic with a local reference and ask what the third
-dimension contributes at \textit{Gaia} DR3 precision and what changes with
-DR4.}
-% methods
-{\lodestar\ tests whether each object is denser than its own $k_{\rm bg}$
-nearest neighbours on a ladder of scales, with a $p$-value from the Gamma law
-of nearest-neighbour volumes and false-discovery-rate control. We calibrate it
-on simulated nulls, validate it on held-out fields, apply it to Sco-Cen and
-Orion in 3D and to the Carina Nebula in projection, and repeat the 3D analysis
-on \textit{Gaia} DR4 for identical stars.}
-% results
-{The procedure is calibrated to within a factor \NcTailLo--\NcTailHi\ down to
-$p = 10^{-4}$; a border correction removes the false discoveries that survey
-edges cause in 3D. On held-out fields \lodestar\ matches \indicate\ in 2D and
-leads in 3D. Depth adds \ScoOnlyThree{} detections in Sco-Cen and
-\OriOnlyThree{} in Orion. At DR4, on identical stars, \DRScoResFour{} of
-\DRScoNGroups{} Sco-Cen groups are resolved in depth against \DRScoResThree{}
-at DR3, with no DR3 depth revised beyond its interval, and the core splits of
-\CSBoth{} fail a single-component null in both releases. In Orion
-\DROriResFour{} of \DROriNGroups{} groups are resolved against
-\DROriResThree, but the ONC and 25~Ori/OB1a come out deeper than their DR3
-intervals allow. In Carina, a published NW/SE clustering difference of
-$\CmpIndCarRaw$ points is $\CarIndAME$ [$\CarIndAMELo$, $\CarIndAMEHi$] at
-matched local surface density.}
-% conclusions
-{A global reference measures density relative to the field mean, not local
-overdensity. Sco-Cen has resolved three-dimensional structure, confirmed and
-extended at DR4; Orion's absolute depths are limited by the calibration of
-the parallax errors rather than their size.}
+local overdensity from a large-scale density gradient. We develop a statistic
+with a local reference and ask what the third dimension contributes at
+\textit{Gaia} DR3 precision and what changes with DR4. \lodestar\ tests
+whether each object is denser than its own $k_{\rm bg}$ nearest neighbours on
+a ladder of scales, with a $p$-value from the Gamma law of nearest-neighbour
+volumes and false-discovery-rate control. We calibrate it on simulated nulls,
+validate it on held-out fields, apply it to Sco-Cen and Orion in 3D and to
+the Carina Nebula in projection, and repeat the 3D analysis on \textit{Gaia}
+DR4 for identical stars. The procedure is calibrated to within a factor
+\NcTailLo--\NcTailHi\ down to $p = 10^{-4}$; a border correction removes the
+false discoveries that survey edges cause in 3D. On held-out fields
+\lodestar\ matches \indicate\ in 2D and leads in 3D. Depth adds
+\ScoOnlyThree{} detections in Sco-Cen and \OriOnlyThree{} in Orion. At DR4,
+on identical stars, \DRScoResFour{} of \DRScoNGroups{} Sco-Cen groups are
+resolved in depth against \DRScoResThree{} at DR3, with no DR3 depth revised
+beyond its interval, and the core splits of \CSBoth{} fail a
+single-component null in both releases. In Orion \DROriResFour{} of
+\DROriNGroups{} groups are resolved against \DROriResThree, but the ONC and
+25~Ori/OB1a come out deeper than their DR3 intervals allow. In Carina, a
+published NW/SE clustering difference of $\CmpIndCarRaw$ points is
+$\CarIndAME$ [$\CarIndAMELo$, $\CarIndAMEHi$] at matched local surface
+density. A global reference measures density relative to the field mean, not
+local overdensity. Sco-Cen has resolved three-dimensional structure,
+confirmed and extended at DR4; Orion's absolute depths are limited by the
+calibration of the parallax errors rather than their size.
+\end{abstract}
 
-\keywords{methods: statistical --
-          open clusters and associations: general --
-          stars: formation --
-          astrometry --
-          ISM: individual objects: NGC 3372}
+\keywords{methods: statistical -- open clusters and associations: general --
+          stars: formation -- astrometry -- ISM: individual objects: NGC 3372}
 
 \maketitle
 
@@ -133,9 +117,11 @@ distance to its $k$-th nearest neighbour and $r_{\mathrm{ref},j}(k)$ the
 $q_{\mathrm{ref}}$ quantile of $r_k$ over its $k_{\rm bg}$ nearest neighbours.
 With $M_k$ the $q_{\mathrm{ref}}$ quantile of $\mathrm{Gamma}(k,1)$,
 \begin{equation}
-u_j(k) = M_k \left( \frac{r_k(j)}{r_{\mathrm{ref},j}(k)} \right)^{D},\quad
-\Lam_j(k) = \log_2 \frac{k}{u_j(k)},\quad
-p_j(k) = P\!\left[\mathrm{Gamma}(k,1) \le u_j(k)\right].
+\begin{aligned}
+u_j(k) &= M_k \left( \frac{r_k(j)}{r_{\mathrm{ref},j}(k)} \right)^{D},\qquad
+\Lam_j(k) = \log_2 \frac{k}{u_j(k)},\\
+p_j(k) &= P\!\left[\mathrm{Gamma}(k,1) \le u_j(k)\right].
+\end{aligned}
 \label{eq:lambda}
 \end{equation}
 Under a Poisson process of known intensity $\lambda$ the scaled volume
@@ -544,12 +530,26 @@ DR3 and DR4, and \citet{kuhn2014}. DR4 was retrieved from the TAP service of
 the Astronomisches Rechen-Institut, Heidelberg, and the DR3 astrometry of the
 Orion sample from the GAVO Data Center (\texttt{gaia.dr3lite}).
 
-\begin{acknowledgements}
+\section*{Acknowledgements}
 This work made use of data from the European Space Agency mission {\it Gaia},
 processed by the {\it Gaia} Data Processing and Analysis Consortium (DPAC).
-\end{acknowledgements}
 
-\bibliographystyle{aa}
+\emph{Use of generative AI.} The code, the analyses, the figures and the text
+of this paper were developed with Claude, a large language model by
+Anthropic, used as a programming and writing assistant under the author's
+direction; this includes the retrieval of \textit{Gaia} DR4, the DR3--DR4
+comparison and the core-splitting test. Its output was validated in the
+following ways. Every number in the paper is written by a script from the
+result files of the pipeline, and \NClaims\ statements the text makes are
+checked automatically against those files whenever the manuscript is
+rebuilt. The statistic and the comparison methods are tested on simulated
+fields with known truth, including held-out fields that played no part in
+choosing any setting (Sect.~\ref{sec:calib}), and the code has a unit-test
+suite. The DR3 analysis was reproduced before it was repeated on DR4. The
+code, configurations and random seeds are public, so every result can be
+regenerated independently.
+
+\bibliographystyle{aasjournal}
 \bibliography{refs}
 
 \end{document}

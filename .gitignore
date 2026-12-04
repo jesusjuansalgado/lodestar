@@ -20,7 +20,6 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 paper/preview.*
 paper/preview-ext.*
-paper/lodestar.pdf
 
 # Python
 __pycache__/
@@ -41,3 +40,6 @@ paper/linenoaa.sty
 # Replies to referees -- they quote confidential reports; kept local, never committed
 paper/response_referee*.md
 data/core_split_cache.json
+paper/arxiv/
+paper/lodestar-arxiv.tar.gz
+paper/*Notes.bib
