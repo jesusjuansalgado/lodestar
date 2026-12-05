@@ -6,12 +6,10 @@ A per-object indicator of spatial association for 2D/3D point sets, built to rep
 INDICATE (Buckner et al. 2019, A&A 622, A184) in applications where the reference
 level, the measurement errors, or the number of objects tested actually matter.
 
-The accompanying manuscript lives in its own repository,
-[jesusjuansalgado/lodestar-paper](https://github.com/jesusjuansalgado/lodestar-paper): the
-paper for *The Open Journal of Astrophysics* (7 pages) and a full-length extended version
-(26 pages) with the configuration study, the comparison with six other methods, the
-line-of-sight mocks and the appendices. Every number in it is generated from this
-repository's results (see *Building the manuscript*).
+Two papers use this code: the LODESTAR paper for *The Open Journal of Astrophysics*, and a
+study of protoplanetary discs against local stellar density in Upper Scorpius and Orion.
+Every number in them is generated from this repository's results (see *Numbers for the
+papers*).
 
 <p align="center"><img src="figures/orion_3d_dr3_dr4.gif" width="800" alt="Orion's stars in a 3D box, viewed side-on to the line of sight, blending from Gaia DR3 to DR4 and back, then turning once"></p>
 
@@ -211,7 +209,7 @@ analysis has been rerun on it; the forecast that preceded it is kept below for c
 python scripts/fetch/12_fetch_dr4.py      # DR4 counterparts (and Orion's DR3) -> data/
 python scripts/dr4_compare.py             # DR3 vs DR4 on identical stars -> data/results_dr4.json
 python scripts/core_split_test.py         # Sco-Cen core splitting vs one smooth component (~2 h)
-python scripts/paper_numbers.py           # -> ../lodestar-paper/numbers.tex, with the DR4 claims checked
+python scripts/paper_numbers.py           # -> data/numbers_lodestar.tex, with the DR4 claims checked
 ```
 
 **How the comparison is made.** DR4 sources are linked to the census identifiers through
@@ -648,23 +646,20 @@ tests/
 data/       small catalogues, committed; the large ones are fetched
 ```
 
-### Building the manuscript
+### Numbers for the papers
 
-The manuscript is in
-[jesusjuansalgado/lodestar-paper](https://github.com/jesusjuansalgado/lodestar-paper). Its
-numbers and figures come from here: every pipeline number in the text is a macro in its
-`numbers.tex`, written by `scripts/paper_numbers.py`, which also fails loudly if a claim the
-prose makes no longer holds; the figures are written by `scripts/paper_figures.py`. With
-both repositories side by side,
+Every number in the two papers is a LaTeX macro written here from the result files in
+`data/`, by a script that also fails loudly if a claim the text makes no longer holds:
 
 ```bash
-git clone https://github.com/jesusjuansalgado/lodestar-paper ../lodestar-paper
-python scripts/paper_numbers.py     # writes ../lodestar-paper/numbers.tex (or $LODESTAR_PAPER)
-cd ../lodestar-paper && make sync && make
+python scripts/paper_numbers.py       # LODESTAR paper      -> data/numbers_lodestar.tex
+python scripts/disc_paper_numbers.py  # discs and density   -> data/numbers_disc.tex
+python scripts/paper_figures.py       # LODESTAR figures    -> figures/
+python scripts/disc_figures.py        # disc figures        -> figures/disc_*.pdf
 ```
 
-`make sync` there runs `paper_numbers.py` and copies the figures; `make` and `make arxiv`
-build the paper and its arXiv source (see that repository's README).
+If a manuscript checkout is present (the directory in `LODESTAR_PAPER`), the two scripts also
+copy the macros there.
 
 ### Data
 

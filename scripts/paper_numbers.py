@@ -1,9 +1,8 @@
 """
 Every pipeline-derived number in the manuscript, written as LaTeX macros.
 
-Reads the result files the pipeline writes and generates numbers.tex in the
-manuscript repository (jesusjuansalgado/lodestar-paper),
-which lodestar.tex \\input's. Re-running the pipeline (for Gaia DR4, or after
+Reads the result files the pipeline writes and generates
+data/numbers_lodestar.tex, the macros the LODESTAR paper \\input's. Re-running the pipeline (for Gaia DR4, or after
 any change to the method) and then this script updates the paper; no number is
 transcribed by hand.
 
@@ -24,8 +23,9 @@ paper cannot quote a number the pipeline no longer produces.
 
     python scripts/paper_numbers.py
 
-The manuscript checkout is ../lodestar-paper next to this repository, or the
-directory in LODESTAR_PAPER (`make sync` in the paper repository sets it).
+If a manuscript checkout exists (the directory in LODESTAR_PAPER, or
+../lodestar-paper next to this repository), the macros are also copied there
+as numbers.tex.
 """
 import json
 import os
@@ -898,13 +898,14 @@ def main():
            "% Re-run the pipeline, then this script, to update the manuscript."]
     for k, v in sorted(m.items()):
         out.append(f"\\newcommand{{\\{k}}}{{{v}}}")
-    paper = Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper"))
-    if not paper.is_dir():
-        raise SystemExit(f"no manuscript checkout at {paper}: clone jesusjuansalgado/lodestar-paper "
-                         "there or set LODESTAR_PAPER (the claims above were all checked)")
-    (paper / "numbers.tex").write_text("\n".join(out) + "\n")
-    print(f"wrote {paper / 'numbers.tex'} ({len(m)} macros); cross-checks passed; "
+    text = "\n".join(out) + "\n"
+    (DATA / "numbers_lodestar.tex").write_text(text)
+    print(f"wrote {DATA / 'numbers_lodestar.tex'} ({len(m)} macros); cross-checks passed; "
           f"{len(claims)} claims in the text hold")
+    paper = Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper"))
+    if paper.is_dir():
+        (paper / "numbers.tex").write_text(text)
+        print(f"   copied to {paper / 'numbers.tex'}")
 
 
 if __name__ == "__main__":
