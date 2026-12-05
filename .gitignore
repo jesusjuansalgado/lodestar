@@ -12,6 +12,7 @@ data/ref_*.ecsv
 data/allwise_*.ecsv
 data/wise_discs_*.ecsv
 data/neighbours_*.ecsv
+data/tge_*.ecsv
 data/raw/
 *.npy
 

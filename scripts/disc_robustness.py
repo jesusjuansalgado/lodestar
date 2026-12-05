@@ -14,6 +14,18 @@ each suspected systematic is tested here.
              stars with and without neighbours, and the density tests are
              rerun on isolated stars only.
 
+  background  nebular emission raises the WISE background, so the same disc
+             gives a smaller excess in sigma: sensitivity falls where clouds
+             are bright, which in Orion are also the dense cores. Two proxies:
+             each star's W2 error relative to the median error at its W2
+             magnitude (the loss of sensitivity itself), and the DR4 total
+             Galactic extinction (gaiadr4.total_galactic_extinction_map_opt,
+             HEALPix level 9, looked up from the DR3 source_id; cached in
+             data/tge_{region}.ecsv). Tested: whether Lambda* and the
+             background correlate within groups, whether the disc rate and
+             the Spitzer recovery fall with background, and the density tests
+             with a background stratum and on low-background stars only.
+
     python scripts/disc_robustness.py   -> data/results_disc_robustness.json
 """
 import io
@@ -34,6 +46,7 @@ import disc_validation as dv
 
 warnings.filterwarnings("ignore")
 GAVO = "https://dc.zah.uni-heidelberg.de/tap/sync"
+ESA = "https://gea.esac.esa.int/tap-server/tap/sync"
 RADIUS_ARCSEC = 10.0
 DMAG = 3.0
 
@@ -115,6 +128,95 @@ def blend_rates(name, s):
     return r
 
 
+def tge(reg, dr3):
+    """DR4 total Galactic extinction A0 (median) at each star's HEALPix level-9 cell."""
+    f = Path(data(f"tge_{reg}.ecsv"))
+    hp = np.asarray(dr3, np.int64) // (2 ** 35 * 4 ** 3)          # level 12 -> level 9 (nested)
+    if not f.exists():
+        ids = np.unique(hp)
+        rows = []
+        for i in range(0, len(ids), 400):
+            q = ("SELECT healpix_id, a0_median FROM gaiadr4.total_galactic_extinction_map_opt "
+                 f"WHERE healpix_id IN ({','.join(str(x) for x in ids[i:i + 400])})")
+            for k in range(6):
+                r = requests.post(ESA, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable",
+                                             "QUERY": q}, timeout=600)
+                if r.status_code == 200:
+                    rows.append(parse_single_table(io.BytesIO(r.content)).to_table())
+                    break
+                time.sleep(15 * (k + 1))
+            else:
+                raise RuntimeError("ESA TAP: gave up on the extinction map")
+        vstack(rows).write(f, format="ascii.ecsv", overwrite=True)
+    m = Table.read(f)
+    lut = dict(zip(np.asarray(m["healpix_id"], np.int64), np.ma.filled(np.ma.asarray(m["a0_median"]).astype(float), np.nan)))
+    return np.array([lut.get(h, np.nan) for h in hp])
+
+
+def background(S):
+    """Attach the two background proxies to each region's sample."""
+    W = {reg: Table.read(data(f"allwise_{reg}.ecsv"))["dr3_source_id", "w2mpro", "w2mpro_error"] for reg in S}
+    for reg in S:
+        w = Table.read(data(f"wise_discs_{reg}.ecsv"))["dr4_source_id", "dr3_source_id"]
+        S[reg] = join(S[reg], w, keys="dr4_source_id", join_type="left")
+        S[reg] = join(S[reg], W[reg], keys="dr3_source_id", join_type="left")
+    x = np.concatenate([dv.fl(S[r], "w2mpro") for r in S])
+    y = np.log10(np.concatenate([dv.fl(S[r], "w2mpro_error") for r in S]))
+    edges = np.arange(np.nanmin(x), np.nanmax(x) + 0.25, 0.25)
+    cen, med = [], []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        k = (x >= lo) & (x < hi) & np.isfinite(y)
+        if k.sum() >= 20:
+            cen.append(0.5 * (lo + hi)); med.append(np.median(y[k]))
+    for reg in S:
+        e = np.log10(dv.fl(S[reg], "w2mpro_error"))
+        S[reg]["bg_err"] = e - np.interp(dv.fl(S[reg], "w2mpro"), cen, med)
+        S[reg]["a0"] = tge(reg, S[reg]["dr3_source_id"])
+    return S
+
+
+def background_checks(S):
+    from scipy.stats import spearmanr
+    out = {}
+    for reg in ("orion", "scocen"):
+        s = S[reg]
+        lam, disc = np.asarray(s["lam4"], float), np.asarray(s["disc"], int)
+        g = np.asarray(s["group"]).astype(str)
+        named = ~np.isin(g, list(dd.ORI_NOT_GROUPS)) if reg == "orion" else np.ones(len(s), bool)
+        r = {}
+        for px in ("bg_err", "a0"):
+            v = np.asarray(s[px], float)
+            ok = named & np.isfinite(v)
+            # Lambda against background within groups: Spearman of group-demeaned ranks
+            rl, rv = np.zeros(ok.sum()), np.zeros(ok.sum())
+            gi = g[ok]
+            for gg in np.unique(gi):
+                k = gi == gg
+                rl[k] = lam[ok][k] - lam[ok][k].mean(); rv[k] = v[ok][k] - v[ok][k].mean()
+            rho = spearmanr(rl, rv)
+            t = np.nanpercentile(v[ok], [33.3, 66.7])
+            ter = np.digitize(v, t)
+            rates = [float(disc[ok & (ter == i)].mean()) for i in range(3)]
+            r[px] = dict(spearman_lambda_within_groups=float(rho.statistic), p=float(rho.pvalue),
+                         tercile_edges=[float(x) for x in t], disc_rate_by_tercile=rates)
+            log(f"   {reg} {px:7s}: Lambda* vs background within groups, Spearman {rho.statistic:+.3f} "
+                f"(p={rho.pvalue:.2g});  disc rate low/mid/high background {rates[0]:.3f} / {rates[1]:.3f} / {rates[2]:.3f}")
+        out[reg] = r
+    # Spitzer recovery against background, Orion clouds
+    s = S["orion"]
+    me = dv.ref("J/AJ/144/192/table4", "megeath2012_ysos")
+    idx = dv.match(s, me["RAJ2000"], me["DEJ2000"])
+    sp = np.zeros(len(s), bool)
+    sp[idx[(idx >= 0) & (dv.st(me, "Cl") == "D")]] = True
+    v = np.asarray(s["bg_err"], float)
+    med = np.nanmedian(v[sp])
+    rec = [(int(np.sum(sp & (v <= med) & (np.asarray(s["disc"]) == 1))), int(np.sum(sp & (v <= med)))),
+           (int(np.sum(sp & (v > med) & (np.asarray(s["disc"]) == 1))), int(np.sum(sp & (v > med))))]
+    log(f"   Spitzer discs recovered by WISE, low background {rec[0][0]}/{rec[0][1]}, high background {rec[1][0]}/{rec[1][1]}")
+    out["spitzer_recovery"] = dict(low=rec[0], high=rec[1])
+    return out
+
+
 def main():
     out = dict(radius_arcsec=RADIUS_ARCSEC, dmag=DMAG)
     log("== blending")
@@ -129,6 +231,28 @@ def main():
         "orion_cells": dd.test("Orion, isolated stars, sky cell x colour x G", iso["orion"],
                                *dd.strata(iso["orion"], by="cell", gbins=dd.GBINS), by_group=False),
     }
+    log("\n== nebular background")
+    S = background(iso)
+    out["background"] = background_checks(S)
+    o = S["orion"]
+    for px in ("bg_err", "a0"):
+        v = np.asarray(o[px], float)
+        ok = np.isfinite(v)
+        ter = np.digitize(v, np.nanpercentile(v[ok], [33.3, 66.7])).astype(str)
+        lab, keep = dd.strata(o, gbins=dd.GBINS, drop=dd.ORI_NOT_GROUPS)
+        lab = np.char.add(np.char.add(lab, "|bg"), ter)
+        keep2 = np.zeros(len(o), bool)
+        for L in np.unique(lab[keep & ok]):
+            m = keep & ok & (lab == L)
+            if m.sum() >= 10 and 0 < o["disc"][m].sum() < m.sum():
+                keep2 |= m
+        out["background"][f"orion_groups_strat_{px}"] = dd.test(
+            f"Orion, isolated, named group x colour x G x {px} tercile", o, lab, keep2)
+        low = ok & (v <= np.nanmedian(v[ok]))
+        ol = o[low]
+        out["background"][f"orion_groups_low_{px}"] = dd.test(
+            f"Orion, isolated, {px} below median only, named group x colour x G", ol,
+            *dd.strata(ol, gbins=dd.GBINS, drop=dd.ORI_NOT_GROUPS))
     (DATA / "results_disc_robustness.json").write_text(json.dumps(out, indent=2))
     log(f"\nwrote {DATA / 'results_disc_robustness.json'}")
 
