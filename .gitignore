@@ -7,6 +7,7 @@ data/carina_ipos_iv.ecsv
 data/scocen_dr4_match.ecsv
 data/*_3d.json
 data/core_split_cache.json
+data/disc_env_*.ecsv
 data/raw/
 *.npy
 
