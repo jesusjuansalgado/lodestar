@@ -4,9 +4,12 @@ tests and every robustness check, as odds ratios per unit Lambda* (a factor 2
 in local density) with 95% intervals.
 
 A second figure shows the primary samples directly: disc fraction against
-Lambda* relative to the mean of each star's stratum.
+Lambda* relative to the mean of each star's stratum. A third explains the
+problem (25 Ori on the sky, and what else could make discs rarer where Lambda*
+is high), and a fourth separates age and environment (disc_age_env.py,
+disc_ges.py).
 
-    python scripts/disc_figures.py   -> figures/disc_forest.pdf/.png, figures/disc_fraction.pdf/.png
+    python scripts/disc_figures.py   -> figures/disc_{forest,fraction,problem,age_env}.pdf/.png
 """
 import json
 
@@ -139,6 +142,152 @@ def fraction():
         fig.savefig(figure(f"disc_fraction.{ext}"), dpi=250 if ext == "png" else None, bbox_inches="tight")
     print("wrote figures/disc_fraction.pdf/.png")
 
+RED, BLUE, GREY = "#c0392b", "#1f6fb2", "0.45"
+NAMES = {"$\\lambda$ Ori": r"$\lambda$ Ori", "$\\sigma$ Ori": r"$\sigma$ Ori", "25 Ori/OB1a": "25 Ori", "ONC": "ONC"}
+
+
+def save(fig, name):
+    for ext in ("pdf", "png"):
+        fig.savefig(figure(f"{name}.{ext}"), dpi=250 if ext == "png" else None, bbox_inches="tight")
+    print(f"wrote figures/{name}.pdf/.png")
+
+
+def box(ax, x, y, text, note=None, fc="white", ec="0.3", w=0.28, h=0.16, bold=False):
+    from matplotlib.patches import FancyBboxPatch
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.01,rounding_size=0.02",
+                                fc=fc, ec=ec, lw=1.0, transform=ax.transAxes))
+    two = "\n" in text
+    dy = (0.045 if two else 0.028) if note else 0.0
+    ax.text(x, y + dy, text, ha="center", va="center", fontsize=7.2, transform=ax.transAxes,
+            fontweight="bold" if bold else "normal", linespacing=1.05)
+    if note:
+        ax.text(x, y - (0.05 if two else 0.035), note, ha="center", va="center", fontsize=5.8, color="0.3",
+                transform=ax.transAxes, style="italic", linespacing=1.05)
+
+
+def arrow(ax, a, b, color="0.55", lw=0.9, rad=0.0):
+    ax.annotate("", xy=b, xytext=a, xycoords="axes fraction",
+                arrowprops=dict(arrowstyle="-|>", color=color, lw=lw, shrinkA=1, shrinkB=1,
+                                mutation_scale=8, connectionstyle=f"arc3,rad={rad}"))
+
+
+def problem():
+    """The problem: 25 Ori on the sky with its discs, and what else could make discs rarer where Lambda* is high."""
+    from astropy.table import Table
+    t = Table.read(DATA / "disc_orion_test_stars.ecsv")
+    g = np.asarray(t["group"]).astype(str)
+    k = g == "25 Ori/OB1a"
+    l, b = np.asarray(t["l"], float)[k], np.asarray(t["b"], float)[k]
+    lam, d = np.asarray(t["lam4"], float)[k], np.asarray(t["disc"], int)[k]
+    fig = plt.figure(figsize=(7.2, 3.25))
+    ax = fig.add_axes([0.065, 0.14, 0.32, 0.74])
+    o = np.argsort(lam)
+    sc = ax.scatter(l[o], b[o], c=lam[o], cmap="viridis", vmin=-1, vmax=4, s=7, lw=0)
+    ax.scatter(l[d == 1], b[d == 1], s=46, facecolors="none", edgecolors=RED, lw=1.3)
+    ax.set_xlim(*sorted(ax.get_xlim(), reverse=True))
+    ax.set_aspect("equal", adjustable="datalim")
+    ax.set_xlabel(r"Galactic longitude $\ell$ (deg)", fontsize=7.5)
+    ax.set_ylabel(r"Galactic latitude $b$ (deg)", fontsize=7.5)
+    ax.tick_params(labelsize=7)
+    ax.set_title(f"(a) 25 Ori: {k.sum()} test stars, {d.sum()} with a strong disc (red rings)", fontsize=7.5, loc="left")
+    cb = fig.colorbar(sc, ax=ax, fraction=0.05, pad=0.02)
+    cb.set_label(r"$\Lambda^*$ (log$_2$ density relative to surroundings)", fontsize=6.5)
+    cb.ax.tick_params(labelsize=6.5)
+
+    dx = fig.add_axes([0.50, 0.03, 0.49, 0.90])
+    dx.set_axis_off()
+    dx.set_xlim(0, 1); dx.set_ylim(0, 1)
+    dx.text(0.0, 1.0, "(b) Why fewer discs at high $\\Lambda^*$ need not mean encounters", fontsize=7.5, va="top",
+            transform=dx.transAxes)
+    L, D = (0.19, 0.47), (0.81, 0.47)
+    box(dx, *L, "high $\\Lambda^*$", "denser than the\nsurroundings", fc="#eef3fa", ec=BLUE, bold=True, w=0.25, h=0.15)
+    box(dx, *D, "fewer discs", "WISE strong discs,\ninfrared census", fc="#fbeceb", ec=RED, bold=True, w=0.25, h=0.15)
+    arrow(dx, (L[0] + 0.13, L[1]), (D[0] - 0.13, D[1]), color=RED, lw=1.8)
+    dx.text(0.5, 0.49, "encounters?", ha="center", va="bottom", fontsize=7.2, color=RED, transform=dx.transAxes)
+    dx.text(0.5, 0.445, "the question", ha="center", va="top", fontsize=6, color=RED, transform=dx.transAxes, style="italic")
+    top = [((0.16, 0.80), "group, mass,\nbrightness", "compared only\nwithin strata"),
+           ((0.50, 0.80), "age", "log g, lithium,\ngamma, photometry"),
+           ((0.84, 0.80), "far-UV from\nO stars", "computed for\nevery star")]
+    for (x, y), name, note in top:
+        box(dx, x, y, name, note, w=0.27, h=0.21)
+        dx.text(x, y + 0.045, "", transform=dx.transAxes)
+        arrow(dx, (x - 0.03, y - 0.105), (L[0] + (x - L[0]) * 0.25, L[1] + 0.075), rad=0.0)
+        arrow(dx, (x + 0.03, y - 0.105), (D[0] + (x - D[0]) * 0.25, D[1] + 0.075), rad=0.0)
+    box(dx, 0.5, 0.15, "census sensitivity", "blending, nebular background, extinction:\nrestricted samples", w=0.52, h=0.15)
+    arrow(dx, (0.36, 0.225), (L[0] + 0.04, L[1] - 0.075))
+    arrow(dx, (0.64, 0.225), (D[0] - 0.04, D[1] - 0.075))
+    save(fig, "disc_problem")
+
+
+def age_env():
+    """Age or environment: (a) the age gradient with Lambda* from each indicator; (b) the effect against absolute density."""
+    from astropy.table import Table
+    AE, GE = load("results_disc_age_env.json"), load("results_disc_ges.json")
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.75), gridspec_kw=dict(width_ratios=[1.05, 1]))
+    C = GE["combined"]
+    rows = [("APOGEE log g", AE["age_budget"]["age_logg"]["gradient"]["n"], C["estimates"]["age_logg"]),
+            ("photometric age", AE["age_budget"]["dM"]["gradient"]["n"], C["estimates"]["dM"]),
+            (r"Gaia-ESO $\gamma$ index", GE["age_gamma"]["gradient"]["n"], C["estimates"]["age_gamma"]),
+            ("combined", None, dict(dlogt=C["mean"], err=C["err"]))]
+    sens = GE["sensitivity_tau_2p5"]
+    for i, (name, n, e) in enumerate(rows):
+        y = len(rows) - 1 - i
+        last = name == "combined"
+        a1.errorbar(e["dlogt"], y, xerr=1.96 * e["err"], fmt="D" if last else "o", color="0.1" if last else RED,
+                    ms=5 if last else 4.5, capsize=2, lw=1.4 if last else 1.1)
+        a1.text(-0.21, y, name + (f" ({n})" if n else ""), ha="right", va="center", fontsize=7,
+                fontweight="bold" if last else "normal")
+        a1.text(0.43, y, f"{np.exp(e['dlogt'] * sens):.2f}", ha="left", va="center", fontsize=7)
+    need = C["needed"]
+    a1.axvline(0, color="0.6", lw=0.8)
+    a1.axvline(need, color=GREY, lw=1.2, ls="--")
+    a1.text(need + 0.006, 3.55, "needed for age\nto explain it all", fontsize=6.3, color="0.3", va="top")
+    a1.text(0.43, 3.35, "odds from\nage alone", fontsize=6.3, color="0.3", va="bottom")
+    a1.set_xlim(-0.2, 0.42)
+    a1.set_ylim(-0.6, 4.0)
+    a1.set_yticks([])
+    a1.set_xlabel(r"age gradient: dex of age per unit $\Lambda^*$", fontsize=7.5)
+    a1.tick_params(labelsize=7)
+    a1.set_title(f"(a) Are the dense parts old enough? Observed odds {AE['age_budget']['observed_or']:.2f}",
+                 fontsize=7.5, loc="left", x=-0.55)
+    for side in ("left", "right", "top"):
+        a1.spines[side].set_visible(False)
+
+    t = Table.read(DATA / "disc_orion_test_stars.ecsv")
+    ni = np.asarray(t["niso"], float)
+    G = AE["absolute_density"]["groups"]
+    a2.axvspan(AE["tidal_threshold"], 4e5, color="0.9", lw=0)
+    a2.text(1.4e4, 0.62, "tidal\ntruncation\nmatters\n(Winter et\nal. 2018)", fontsize=6.2, color="0.3", va="top")
+    a2.axhline(1, color="0.6", lw=0.8, ls="--")
+    gt = np.asarray(t["group"]).astype(str)
+    for gg, r in G.items():
+        v = ni[gt == gg]
+        q1, q3 = np.percentile(v, [25, 75])
+        x, (lo, hi) = r["median_niso"], r["or_ci95"]
+        a2.errorbar(x, r["odds_ratio_per_lambda"], yerr=[[r["odds_ratio_per_lambda"] - lo], [hi - r["odds_ratio_per_lambda"]]],
+                    xerr=[[x - q1], [q3 - x]], fmt="o", color=RED, ms=4.5, capsize=2, lw=1.0)
+        side = {"$\\lambda$ Ori": "left", "25 Ori/OB1a": "left", "ONC": "right", "$\\sigma$ Ori": "right"}.get(gg, "right")
+        a2.text(q1 * 0.8 if side == "left" else q3 * 1.25, r["odds_ratio_per_lambda"], NAMES.get(gg, gg), fontsize=6.8,
+                va="center", ha="right" if side == "left" else "left")
+    a2.plot(ni, np.full(len(ni), 0.165), "|", color="0.35", ms=5, alpha=0.25)
+    a2.text(0.035, 0.185, "each test star", fontsize=6.2, color="0.35", va="bottom")
+    a2.set_xscale("log"); a2.set_yscale("log")
+    a2.set_xlim(0.03, 4e5); a2.set_ylim(0.15, 2.0)
+    from matplotlib.ticker import NullFormatter
+    a2.set_yticks([0.25, 0.5, 1, 2]); a2.set_yticklabels(["0.25", "0.5", "1", "2"])
+    a2.yaxis.set_minor_formatter(NullFormatter())
+    a2.set_xlabel(r"stellar density, upper bound (pc$^{-3}$)", fontsize=7.5)
+    a2.set_ylabel(r"odds per unit $\Lambda^*$", fontsize=7.5)
+    a2.tick_params(labelsize=7)
+    a2.set_title("(b) Is the density high enough for encounters?", fontsize=7.5, loc="left")
+    for side in ("right", "top"):
+        a2.spines[side].set_visible(False)
+    fig.tight_layout(w_pad=2.5)
+    save(fig, "disc_age_env")
+
+
 if __name__ == "__main__":
     main()
     fraction()
+    problem()
+    age_env()

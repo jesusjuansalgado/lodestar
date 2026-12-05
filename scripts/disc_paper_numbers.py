@@ -20,6 +20,7 @@ import numpy as np
 
 from lodestar.paths import DATA, ROOT
 
+import disc_age_env as dae
 import disc_review as drv
 import dr4_compare as dc
 
@@ -66,6 +67,7 @@ def main():
     F, FF = load("results_disc_fuv.json"), load("results_disc_fuv_full.json")
     SA, SC = load("results_disc_specage.json"), load("results_disc_scale.json")
     RV = load("results_disc_review.json")
+    AE, GE = load("results_disc_age_env.json"), load("results_disc_ges.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -254,6 +256,99 @@ def main():
             RV["orion_lam_med"]["or_ci95"][1] < 1 and RV["upper_sco_lam_med"]["or_ci95"][0] < 1 < RV["upper_sco_lam_med"]["or_ci95"][1],
         "Orion figure: densest bin below the expected fraction, sparsest above":
             fig[-1]["frac"] < np.mean([q["expected"] for q in fig]) < fig[0]["frac"],
+    })
+
+    # ---- age or environment: the age budget (disc_age_env.py) and Gaia-ESO ages (disc_ges.py)
+    AB = AE["age_budget"]
+    m["AbTau"], m["AbTauLo"], m["AbTauHi"] = f1(dae.TAUS[1]), f1(dae.TAUS[0]), f1(dae.TAUS[2])
+    m["AbConvG"], m["AbConvM"] = f1(dae.CONV["age_logg"][0]), f1(dae.CONV["dM"][0])
+    m["AbConvGLo"], m["AbConvGHi"] = f1(dae.CONV["age_logg"][1][0]), f1(dae.CONV["age_logg"][1][1])
+    m["EncM"] = f"{dae.M_TOT:g}"
+    for ind, t in (("age_logg", "Lg"), ("dM", "Ph")):
+        r = AB[ind]
+        gr, L = r["gradient"], r["literature"]
+        m[f"Ab{t}N"] = i0(gr["n"])
+        m[f"Ab{t}Slope"], m[f"Ab{t}SlopeLo"], m[f"Ab{t}SlopeHi"] = f"{gr['slope']:+.3f}", f"{gr['ci95'][0]:+.3f}", f"{gr['ci95'][1]:+.3f}"
+        m[f"Ab{t}SlopeNd"] = f"{gr['slope_discless_only']:+.3f}"
+        m[f"Ab{t}Dt"] = f"{L['dlogt_per_lambda']:.3f}"
+        m[f"Ab{t}Pct"] = pct0(10 ** L["dlogt_per_lambda"] - 1)
+        m[f"Ab{t}Imp"], m[f"Ab{t}ImpLo"], m[f"Ab{t}ImpHi"] = f2(L["implied_or"]), f2(L["implied_or_ci95"][0]), f2(L["implied_or_ci95"][1])
+        m[f"Ab{t}ImpMin"], m[f"Ab{t}ImpMax"] = f2(L["implied_or_range"][0]), f2(L["implied_or_range"][1])
+        m[f"Ab{t}Share"], m[f"Ab{t}ShareHi"] = pct0(L["share_of_signal"]), pct0(L["share_ci95"][1])
+        m[f"Ab{t}NeedX"] = f1(L["needed_over_measured"])
+    m["AbNeed"] = f"{AB['age_logg']['literature']['needed_dlogt_per_lambda']:.2f}"
+    m["AbNeedPct"] = pct0(10 ** AB["age_logg"]["literature"]["needed_dlogt_per_lambda"] - 1)
+    m["AbSens"] = f1(AB["dlogit_dlogt"]["2.5"])
+    gam, li = GE["calibration"]["gamma"], GE["calibration"]["li"]
+    m["GesCalGam"], m["GesCalGamErr"] = f"{gam['slope_per_dex']:.3f}", f"{gam['slope_err']:.3f}"
+    m["GesNCal"] = i0(len(gam["clusters"]))
+    m["GesN"], m["GesNTest"], m["GesNd"] = i0(GE["matched"]["n"]), i0(GE["matched"]["n_test"]), i0(GE["matched"]["n_disc"])
+    for ind, t in (("age_gamma", "Gam"), ("age_li_ges", "Li")):
+        r = GE[ind]
+        m[f"Ges{t}Y"], m[f"Ges{t}M"], m[f"Ges{t}O"] = (pct(x) for x in r["disc_rate_young_mid_old"])
+        m[f"Ges{t}N"] = i0(r["gradient"]["n"])
+        m[f"Ges{t}Dt"], m[f"Ges{t}DtLo"], m[f"Ges{t}DtHi"] = (f"{x:+.2f}" for x in (r["dlogt_per_lambda"], *r["dlogt_ci95"]))
+        m[f"Ges{t}Imp"], m[f"Ges{t}ImpLo"], m[f"Ges{t}ImpHi"] = f2(r["implied_or"]), f2(r["implied_or_ci95"][0]), f2(r["implied_or_ci95"][1])
+        m[f"Ges{t}RhoLg"], m[f"Ges{t}RhoPh"] = f"{r['spearman_with_age_logg']:+.2f}", f"{r['spearman_with_dM']:+.2f}"
+    test(m, "GesT", GE["age_gamma"]["density_test"])
+    C = GE["combined"]
+    m["CombDt"], m["CombErr"] = f"{C['mean']:.3f}", f"{C['err']:.3f}"
+    m["CombImp"], m["CombImpLo"], m["CombImpHi"] = f2(C["implied_or"]), f2(C["implied_or_ci95"][0]), f2(C["implied_or_ci95"][1])
+    m["CombShare"], m["CombShareLo"], m["CombShareHi"] = pct0(C["share"]), pct0(C["share_ci95"][0]), pct0(C["share_ci95"][1])
+    m["CombChi"], m["CombDof"] = f1(C["chi2"]), i0(C["dof"])
+    AD = AE["absolute_density"]
+    T = AD["test_stars"]
+    m["AdMed"], m["AdPNine"], m["AdMax"] = f1(T["niso_pct_5_50_95_99"][1]), f"{T['niso_pct_5_50_95_99'][3]:.0f}", f"{T['max_niso']:.0f}"
+    m["AdMaxHi"] = f"{T['max_niso_max_completeness']:.0f}"
+    m["AdThreeMed"] = f1(T["n3d_pct_5_50_95_99"][1])
+    m["AdComp"], m["AdCompLo"], m["AdCompHi"] = i0(dae.COMPLETENESS), i0(dae.COMPLETENESS_RANGE[0]), i0(dae.COMPLETENESS_RANGE[1])
+    m["AdMiss"] = f"{100 * (1 - 1 / T['completeness_needed_for_tidal_at_max']):.1f}"
+    m["AdK"] = i0(dae.K_NN)
+    E = AD["encounters"]
+    m["EncB"], m["EncV"] = i0(E["b_au"]), f1(E["v_kms"])
+    m["EncP"], m["EncPHi"], m["EncMax"] = f"{100 * E['p_densest_fifth']:.2f}", f"{100 * E['p_densest_fifth_max_completeness']:.2f}", f"{100 * E['p_max']:.1f}"
+    m["EncDef"] = pct0(E["disc_deficit_densest_fifth"])
+    for gg, t in (("$\\lambda$ Ori", "GLam"), ("25 Ori/OB1a", "GTwf"), ("ONC", "GOnc"), ("$\\sigma$ Ori", "GSig")):
+        r = AD["groups"][gg]
+        odds(m, t, r)
+        m[f"{t}N"], m[f"{t}Nd"], m[f"{t}Dens"] = i0(r["n"]), i0(r["n_disc"]), f1(r["median_niso"])
+    I = AD["interaction"]
+    m["IntX"], m["IntXlo"], m["IntXhi"] = f1(I["or_ratio_per_dex"]), f1(I["or_ratio_per_dex_ci95"][0]), f1(I["or_ratio_per_dex_ci95"][1])
+    MC = AD["model_compare"]
+    rel, a2, a3 = MC["relative (Lambda*)"], MC["absolute (log2 n, 2D isotropic)"], MC["absolute (log2 n, 3D)"]
+    m["LLRel"], m["LLAbsTwo"], m["LLAbsThree"] = f1(rel["loglike"]), f1(a2["loglike"]), f1(a3["loglike"])
+    m["dLLTwo"], m["dLLThree"] = f1(rel["loglike"] - a2["loglike"]), f1(rel["loglike"] - a3["loglike"])
+    for t, r in (("AbsTwo", a2), ("AbsThree", a3)):
+        m[f"{t}OR"], m[f"{t}ORlo"], m[f"{t}ORhi"] = f2(r["or_per_unit"]), f2(r["or_ci95"][0]), f2(r["or_ci95"][1])
+    import disc_ges as dg
+    calname = {"Rho_Oph": ("$\\rho$~Oph", "wilking2008"), "Cha_I": ("Cha~I", "luhman2007"),
+               "NGC6530": ("NGC~6530", "prisinzano2019"), "NGC2264": ("NGC~2264", "dahm2008"),
+               "lam_Ori": ("$\\lambda$~Ori", "dolan2001"), "25_Ori": ("25~Ori", "briceno2019"),
+               "gamma2_Vel": ("$\\gamma^2$~Vel", "jeffries2017")}
+    m["GesCalList"] = ", ".join(f"{calname[c][0]} ({a:g}~Myr; \\citealt{{{calname[c][1]}}})" for c, a in dg.CAL.items())
+    m["GesTeffLo"], m["GesTeffHi"], m["GesPThreeD"] = i0(dg.TEFF[0]), i0(dg.TEFF[1]), f1(dg.P3D)
+    grpname = {"ONC": ("ONC", "hillenbrand1997"), "25 Ori/OB1a": ("25~Ori", "briceno2019"),
+               "$\\lambda$ Ori": ("$\\lambda$~Ori", "dolan2001"), "$\\sigma$ Ori": ("$\\sigma$~Ori", "hernandez2007")}
+    m["GroupAgeList"] = ", ".join(f"{grpname[g][0]} {a:g}~Myr \\citep{{{grpname[g][1]}}}" for g, a in dae.AGES.items())
+    claims.update({
+        "age: dense parts older by APOGEE log g and photometry (gradient intervals above 0)":
+            AB["age_logg"]["gradient"]["ci95"][0] > 0 and AB["dM"]["gradient"]["ci95"][0] > 0,
+        "age: log g and photometric gradients fall short of what is needed (by > 2x)":
+            AB["age_logg"]["literature"]["needed_over_measured"] > 2 and AB["dM"]["literature"]["needed_over_measured"] > 2,
+        "age: combined share of the signal below one half (upper 95% bound)": C["share_ci95"][1] < 0.5,
+        "Gaia-ESO: both indicators track disc loss (disc rate falls young -> old)":
+            all(GE[i]["disc_rate_young_mid_old"][0] > GE[i]["disc_rate_young_mid_old"][2] for i in ("age_gamma", "age_li_ges")),
+        "Gaia-ESO: the gamma interval allows age to explain everything (implied interval spans the observed odds)":
+            GE["age_gamma"]["implied_or_ci95"][0] < AB["observed_or"] < GE["age_gamma"]["implied_or_ci95"][1],
+        "Gaia-ESO subsample: density effect below 1": GE["age_gamma"]["density_test"]["or_ci95"][1] < 1,
+        "absolute density: every test star below 1e3 pc^-3 even at the largest completeness factor": T["max_niso_max_completeness"] < 1e3,
+        "encounters: < 1% expected in the densest fifth, where > 50% of discs are missing":
+            E["p_densest_fifth_max_completeness"] < 0.01 and E["disc_deficit_densest_fifth"] > 0.5,
+        "groups: the effect is below 1 in the two sparsest groups (lambda Ori, 25 Ori)":
+            AD["groups"]["$\\lambda$ Ori"]["or_ci95"][1] < 1 and AD["groups"]["25 Ori/OB1a"]["or_ci95"][1] < 1,
+        "groups: the effect does not grow with group density (interaction interval includes 1, point above 1)":
+            I["or_ratio_per_dex_ci95"][0] < 1 < I["or_ratio_per_dex_ci95"][1] and I["or_ratio_per_dex"] > 1,
+        "relative density fits better than absolute density (2D and 3D)": rel["loglike"] > max(a2["loglike"], a3["loglike"]),
     })
 
     bad = [k for k, v in claims.items() if not v]
