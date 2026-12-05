@@ -1,0 +1,150 @@
+{
+  "age_logg": {
+    "check": {
+      "n": 343,
+      "n_named": 245,
+      "n_disc": 71,
+      "disc_rate_young_mid_old": [
+        0.24561403508771928,
+        0.21739130434782608,
+        0.15789473684210525
+      ],
+      "spearman_with_photometric_dM": 0.4777243298088601,
+      "spearman_lambda_within_groups": 0.1960595353695257,
+      "p_lambda": 0.002048559106415813
+    },
+    "plain": {
+      "n": 194,
+      "n_disc": 34,
+      "n_strata": 10,
+      "delta_lambda": -0.7225573228903868,
+      "null_mean": -0.0007223357688528333,
+      "null_sd": 0.2831578048179572,
+      "p_perm": 0.007699230076992301,
+      "odds_ratio_per_lambda": 0.49004260861240223,
+      "or_ci95": [
+        0.31726360126088643,
+        0.7569155657984826
+      ],
+      "frac_disc_detected": 0.17525773195876287,
+      "frac_disc_undetected": NaN,
+      "mantel_haenszel_or": NaN,
+      "groups": {
+        "$\\lambda$ Ori": {
+          "n": 54,
+          "discs": 15,
+          "frac_det": 0.2777777777777778,
+          "frac_undet": null,
+          "lam_disc": 2.0436570147094835,
+          "lam_none": 3.0263150669578742
+        },
+        "$\\sigma$ Ori": {
+          "n": 14,
+          "discs": 3,
+          "frac_det": 0.21428571428571427,
+          "frac_undet": null,
+          "lam_disc": 3.5309082084848975,
+          "lam_none": 3.412014900110598
+        },
+        "25 Ori/OB1a": {
+          "n": 74,
+          "discs": 6,
+          "frac_det": 0.08108108108108109,
+          "frac_undet": null,
+          "lam_disc": 2.1556847879602845,
+          "lam_none": 2.7775862943889966
+        },
+        "ONC": {
+          "n": 52,
+          "discs": 10,
+          "frac_det": 0.19230769230769232,
+          "frac_undet": null,
+          "lam_disc": 2.592907110690338,
+          "lam_none": 3.327557723223978
+        }
+      }
+    },
+    "covariate": {
+      "n": 204,
+      "n_disc": 36,
+      "or_lambda_alone": 0.4776721393122861,
+      "or_lambda_alone_ci95": [
+        0.3151477685153752,
+        0.7240117033036971
+      ],
+      "or_lambda": 0.469611719048822,
+      "or_lambda_ci95": [
+        0.30740889265229415,
+        0.7174000880886484
+      ],
+      "coef_age": 1.0996214049902093,
+      "coef_age_se": 1.2863118693291307
+    }
+  },
+  "age_li": {
+    "check": {
+      "n": 478,
+      "n_named": 327,
+      "n_disc": 24,
+      "disc_rate_young_mid_old": [
+        0.06329113924050633,
+        0.037267080745341616,
+        0.050314465408805034
+      ],
+      "spearman_with_photometric_dM": 0.04204372676128642,
+      "spearman_lambda_within_groups": 0.1624515796578303,
+      "p_lambda": 0.003219344306648983
+    },
+    "plain": {
+      "n": 196,
+      "n_disc": 9,
+      "n_strata": 5,
+      "delta_lambda": -0.736127030065854,
+      "null_mean": -0.00383783475487847,
+      "null_sd": 0.4828286804365221,
+      "p_perm": 0.1321867813218678,
+      "odds_ratio_per_lambda": 0.5496005431062052,
+      "or_ci95": [
+        0.2676590244061797,
+        1.1285281998347658
+      ],
+      "frac_disc_detected": 0.04591836734693878,
+      "frac_disc_undetected": NaN,
+      "mantel_haenszel_or": NaN,
+      "groups": {
+        "$\\sigma$ Ori": {
+          "n": 27,
+          "discs": 3,
+          "frac_det": 0.1111111111111111,
+          "frac_undet": null,
+          "lam_disc": 3.3569423545984676,
+          "lam_none": 3.2545802244745077
+        },
+        "25 Ori/OB1a": {
+          "n": 169,
+          "discs": 6,
+          "frac_det": 0.03550295857988166,
+          "frac_undet": null,
+          "lam_disc": 1.9562766663417956,
+          "lam_none": 2.834831725138941
+        }
+      }
+    },
+    "covariate": {
+      "n": 295,
+      "n_disc": 10,
+      "or_lambda_alone": 0.5344437083463626,
+      "or_lambda_alone_ci95": [
+        0.2721363040430352,
+        1.0495846131056548
+      ],
+      "or_lambda": 0.5881671045596139,
+      "or_lambda_ci95": [
+        0.2911203103312518,
+        1.1883078253537533
+      ],
+      "coef_age": -3.6931839925371412,
+      "coef_age_se": 1.96016622776144
+    }
+  }
+}
