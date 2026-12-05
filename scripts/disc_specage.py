@@ -22,6 +22,15 @@ the disc fraction should fall with age. Then: does Lambda* correlate with it
 within the named groups, and does the density effect survive with it as a
 stratum (tercile) and as a covariate in one logistic model.
 
+Because the per-star log g errors are comparable to the age signal, adding
+it as a covariate under-corrects. SIMEX (Cook & Stefanski 1994) measures by
+how much: noise of variance zeta * sigma_u^2 is added to the indicator
+(zeta = 0.5, 1, 1.5, 2; 100 replicates each), the logistic model is refitted,
+and the Lambda* coefficient is extrapolated quadratically to zeta = -1, the
+error-free indicator. The catalogue gives no log g errors, so sigma_u = 0.10,
+0.15 and 0.20 dex are tried; a star bootstrap (200 resamples) gives the
+interval.
+
     python scripts/disc_specage.py   -> data/results_disc_specage.json
 """
 import json
@@ -146,6 +155,59 @@ def density_with(o, ind):
     return out
 
 
+ZETAS = (0.0, 0.5, 1.0, 1.5, 2.0)
+N_REP = 100
+N_BOOT = 200
+
+
+def simex_path(lam, age, disc, lab, sigma_u, rng):
+    """Mean Lambda* coefficient at each zeta, and its quadratic extrapolation to zeta = -1."""
+    path = []
+    for z in ZETAS:
+        reps = 1 if z == 0 else N_REP
+        b = [df.logit_terms(disc, [lam, age + np.sqrt(z) * sigma_u * rng.standard_normal(len(age))], lab)[0][0]
+             for _ in range(reps)]
+        path.append(float(np.mean(b)))
+    c = np.polyfit(ZETAS, path, 2)
+    return path, float(np.polyval(c, -1.0))
+
+
+def simex(o, ind="age_logg"):
+    v = np.asarray(o[ind], float)
+    sub = o[np.isfinite(v)]
+    lab, keep = dd.strata(sub, gbins=None, drop=dd.ORI_NOT_GROUPS)
+    disc = np.asarray(sub["disc"], int)
+    k = df.informative(lab, disc, keep)
+    lam, age, d, L = (np.asarray(sub["lam4"], float)[k], np.asarray(sub[ind], float)[k], disc[k], lab[k])
+    sd_total = float(np.std(age))
+    log(f"\n== SIMEX on {ind}: {k.sum()} stars ({d.sum()} discs), indicator scatter {sd_total:.3f} dex")
+    out = dict(n=int(k.sum()), n_disc=int(d.sum()), indicator_sd=sd_total, zetas=list(ZETAS))
+    rng = np.random.default_rng(1994)
+    for su in (0.10, 0.15, 0.20):
+        if su >= sd_total:
+            log(f"   sigma_u {su:.2f}: not below the indicator's total scatter -- skipped")
+            continue
+        path, ext = simex_path(lam, age, d, L, su, rng)
+        boots = []
+        for _ in range(N_BOOT):
+            i = rng.integers(0, len(d), len(d))
+            if d[i].sum() < 5 or len(np.unique(L[i])) < 2:
+                continue
+            try:
+                boots.append(simex_path(lam[i], age[i], d[i], L[i], su, rng)[1])
+            except np.linalg.LinAlgError:
+                continue
+        lo, hi = np.percentile(boots, [2.5, 97.5])
+        r = dict(path_odds=[float(np.exp(x)) for x in path], extrapolated_odds=float(np.exp(ext)),
+                 ci95=[float(np.exp(lo)), float(np.exp(hi))], n_boot=len(boots),
+                 reliability=float(1 - su ** 2 / sd_total ** 2))
+        out[f"sigma_u_{su:.2f}"] = r
+        log(f"   sigma_u {su:.2f} (reliability {r['reliability']:.2f}): Lambda* odds along zeta "
+            f"{' '.join(f'{x:.2f}' for x in r['path_odds'])}  ->  error-free {r['extrapolated_odds']:.2f} "
+            f"[{lo and np.exp(lo):.2f}, {np.exp(hi):.2f}]")
+    return out
+
+
 def main():
     o, nap, ncv = attach(sample())
     log(f"isolated, WISE-classified Orion stars: {len(o)};  APOGEE catalogue {nap} rows, CIDA catalogue {ncv} rows")
@@ -159,6 +221,7 @@ def main():
     for ind in ("age_logg", "age_li"):
         if out[ind]["check"].get("n", 0) >= 30:
             out[ind].update(density_with(o, ind))
+    out["simex_age_logg"] = simex(o, "age_logg")
     (DATA / "results_disc_specage.json").write_text(json.dumps(out, indent=2))
     log(f"\nwrote {DATA / 'results_disc_specage.json'}")
 
