@@ -9,7 +9,9 @@ problem (25 Ori on the sky, and what else could make discs rarer where Lambda*
 is high), and a fourth separates age and environment (disc_age_env.py,
 disc_ges.py).
 
-    python scripts/disc_figures.py   -> figures/disc_{forest,fraction,problem,age_env}.pdf/.png
+A fifth shows the DR4 traceback of the Orion groups (disc_traceback.py).
+
+    python scripts/disc_figures.py   -> figures/disc_{forest,fraction,problem,age_env,traceback}.pdf/.png
 """
 import json
 
@@ -286,8 +288,67 @@ def age_env():
     save(fig, "disc_age_env")
 
 
+GROUP_COLOURS = {"ONC": "#257de0", "25 Ori/OB1a": "#f47230", "$\\lambda$ Ori": "#00b894", "$\\sigma$ Ori": "#f2a600"}
+
+
+def traceback():
+    """The DR4 traceback: (a) group sizes against time; (b) densities now, at the group's age and at their peak."""
+    from astropy.table import Table
+    TB, AE = load("results_disc_traceback.json"), load("results_disc_age_env.json")
+    t = np.array(TB["times"])
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.75), gridspec_kw=dict(width_ratios=[1, 1.1]))
+    ages = {"ONC": 1.5, "25 Ori/OB1a": 8.0, "$\\lambda$ Ori": 5.0, "$\\sigma$ Ori": 3.0}
+    nudge = {"ONC": 0.3, "25 Ori/OB1a": -0.3}
+    for gg, r in TB["group_sizes"].items():
+        c = GROUP_COLOURS[gg]
+        y = np.array(r["size_pc"])
+        a1.plot(t, y, color=c, lw=1.8)
+        a = ages[gg]
+        a1.plot(a, np.interp(a, t, y), "o", ms=6, mfc="white", mec=c, mew=1.6, zorder=3)
+        a1.plot(r["t_min"], r["size_min"], "v", ms=5, color=c, zorder=3)
+        a1.text(t[-1] + 0.15, y[-1] + nudge.get(gg, 0), NAMES.get(gg, gg), fontsize=6.8, va="center", color="0.15")
+    a1.set_xlim(0, 11.6)
+    a1.set_ylim(0, None)
+    a1.set_xlabel("time before the present (Myr)", fontsize=7.5)
+    a1.set_ylabel("median distance from the group centre (pc)", fontsize=7.5)
+    a1.tick_params(labelsize=7)
+    a1.plot([], [], "o", ms=5, mfc="white", mec="0.3", label="literature age")
+    a1.plot([], [], "v", ms=5, color="0.3", label="smallest size")
+    a1.legend(fontsize=6.3, frameon=False, loc="upper left")
+    a1.set_title("(a) Traced back, 25 Ori and $\\lambda$ Ori contract", fontsize=7.5, loc="left")
+    for side in ("right", "top"):
+        a1.spines[side].set_visible(False)
+
+    st = Table.read(DATA / "disc_orion_test_stars.ecsv")
+    tb = Table.read(DATA / "disc_orion_traceback.ecsv")
+    rows = [("now", np.asarray(tb["n_now"], float)), ("at the group's age", np.asarray(tb["n_age"], float)),
+            ("highest along the track", np.asarray(tb["n_peak"], float))]
+    a2.axvspan(AE["tidal_threshold"], 3e5, color="0.9", lw=0)
+    a2.text(1.3e4, 2.55, "tidal\ntruncation\nmatters", fontsize=6.2, color="0.3", va="top")
+    for i, (name, v) in enumerate(rows):
+        y = len(rows) - 1 - i
+        q = np.percentile(v, [5, 25, 50, 75, 95])
+        a2.plot([q[0], q[4]], [y, y], color=RED, lw=1.0)
+        a2.add_patch(plt.Rectangle((q[1], y - 0.17), q[3] - q[1], 0.34, fc="#fbeceb", ec=RED, lw=1.0))
+        a2.plot([q[2], q[2]], [y - 0.17, y + 0.17], color=RED, lw=1.8)
+        a2.plot(v.max(), y, "x", color=RED, ms=5)
+        a2.text(0.035, y + 0.3, name, fontsize=6.8, va="bottom", color="0.15")
+    a2.set_xscale("log")
+    a2.set_xlim(0.03, 3e5)
+    a2.set_ylim(-0.6, 2.75)
+    a2.set_yticks([])
+    a2.set_xlabel(r"stellar density, upper bound (pc$^{-3}$)", fontsize=7.5)
+    a2.tick_params(labelsize=7)
+    a2.set_title("(b) Test stars: 5-25-50-75-95% and maximum (x)", fontsize=7.5, loc="left")
+    for side in ("left", "right", "top"):
+        a2.spines[side].set_visible(False)
+    fig.tight_layout(w_pad=2.0)
+    save(fig, "disc_traceback")
+
+
 if __name__ == "__main__":
     main()
     fraction()
     problem()
     age_env()
+    traceback()

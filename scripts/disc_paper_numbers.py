@@ -23,6 +23,7 @@ from lodestar.paths import DATA, ROOT
 
 import disc_age_env as dae
 import disc_review as drv
+import disc_traceback as dtb
 import dr4_compare as dc
 
 
@@ -69,6 +70,7 @@ def main():
     SA, SC = load("results_disc_specage.json"), load("results_disc_scale.json")
     RV = load("results_disc_review.json")
     AE, GE = load("results_disc_age_env.json"), load("results_disc_ges.json")
+    TB = load("results_disc_traceback.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -350,6 +352,55 @@ def main():
         "groups: the effect does not grow with group density (interaction interval includes 1, point above 1)":
             I["or_ratio_per_dex_ci95"][0] < 1 < I["or_ratio_per_dex_ci95"][1] and I["or_ratio_per_dex"] > 1,
         "relative density fits better than absolute density (2D and 3D)": rel["loglike"] > max(a2["loglike"], a3["loglike"]),
+    })
+
+    # ---- the DR4 traceback (disc_traceback.py) and the projection check
+    m["TbN"], m["TbNrv"] = i0(TB["n"]), i0(TB["n_rv"])
+    m["TbDref"] = i0(TB["reference_distance"])
+    tags = {"ONC": "Onc", "25 Ori/OB1a": "Twf", "$\\lambda$ Ori": "Lam", "$\\sigma$ Ori": "Sig"}
+    for gg, t in tags.items():
+        r, mc = TB["group_sizes"][gg], TB["mc_t_min"][gg]
+        m[f"Tb{t}Now"], m[f"Tb{t}Min"], m[f"Tb{t}Tmin"] = f1(r["size_now"]), f1(r["size_min"]), f1(r["t_min"])
+        m[f"Tb{t}TminLo"], m[f"Tb{t}TminHi"] = f1(mc["range"][0]), f1(mc["range"][1])
+    T = TB["test_stars"]
+    m["TbNowMed"], m["TbAgeMed"], m["TbPeakMed"] = f1(T["n_now"][0]), f1(T["n_age"][0]), f1(T["n_peak"][0])
+    m["TbAgeMax"], m["TbPeakMax"] = f"{T['n_age'][3]:.0f}", f"{T['n_peak'][3]:.0f}"
+    m["TbPEncMax"], m["TbPEncTop"] = f"{100 * T['p_enc'][3]:.1f}", f"{100 * T['p_enc_densest_fifth']:.2f}"
+    m["NMc"] = i0(dtb.N_MC)
+    for name, t in (("Lambda*_2D now", "LamTwoNow"), ("Lambda*_2D at the group's age", "LamTwoAge"),
+                    ("Lambda*_3D at the group's age", "LamThreeAge"), ("log2 density at the group's age", "DensAge"),
+                    ("log2 largest density along the track", "DensPeak")):
+        r = TB["disc_tests"][name]
+        m[f"Tb{t}"], m[f"Tb{t}lo"], m[f"Tb{t}hi"] = f2(r["or_per_unit"]), f2(r["or_ci95"][0]), f2(r["or_ci95"][1])
+        if name in TB["mc"]:
+            m[f"Tb{t}McLo"], m[f"Tb{t}McHi"] = f2(TB["mc"][name]["or_range"][0]), f2(TB["mc"][name]["or_range"][1])
+    PR = TB["projection"]
+    m["PrErrD"], m["PrErrN"] = f"{PR['rel_plx_err_disc']:.3f}", f"{PR['rel_plx_err_none']:.3f}"
+    m["PrRuweD"], m["PrRuweN"] = f"{PR['ruwe_disc']:.3f}", f"{PR['ruwe_none']:.3f}"
+    m["PrRho"], m["PrRhoErr"] = f2(PR["rho_3d_2d"]), f"{PR['rho_3d_relerr']:+.2f}"
+    J = PR["with_lambda2d"]
+    m["PrJointOR"], m["PrJointORlo"], m["PrJointORhi"] = f2(J["or_lambda3d"]), f2(J["or_ci95"][0]), f2(J["or_ci95"][1])
+    m["PrJointCoef"], m["PrJointSe"] = f"{J['coef_second']:+.2f}", f2(J["se_second"])
+    E2 = PR["with_rel_plx_err"]
+    m["PrErrOR"] = f2(E2["or_lambda3d"])
+    test(m, "PrPrec", PR["precise_parallaxes"])
+    lit = {"25 Ori/OB1a": 8.0, "$\\lambda$ Ori": 5.0}
+    claims.update({
+        "traceback: 25 Ori and lambda Ori contract (smallest size < 60% of today's)":
+            all(TB["group_sizes"][g]["size_min"] < 0.6 * TB["group_sizes"][g]["size_now"] for g in lit),
+        "traceback: 25 Ori and lambda Ori are smallest within 1.5 Myr of their literature ages":
+            all(abs(TB["group_sizes"][g]["t_min"] - a) <= 1.5 for g, a in lit.items()),
+        "traceback: sigma Ori does not contract": TB["group_sizes"]["$\\sigma$ Ori"]["t_min"] == 0.0,
+        "traceback: no test star exceeds 1e3 pc^-3 at any time": T["frac_peak_above_1e3"] == 0.0,
+        "traceback: encounters < 100 au below 1% for every test star": T["p_enc"][3] < 0.01,
+        "traceback: no past density measure reproduces the effect (all point estimates >= 1)":
+            all(TB["disc_tests"][n]["or_per_unit"] >= 1.0 for n in ("Lambda*_2D at the group's age", "Lambda*_3D at the group's age",
+                                                                   "log2 density at the group's age", "log2 largest density along the track")),
+        "projection: disc and discless stars have the same parallax errors and RUWE (within 2%)":
+            abs(PR["rel_plx_err_disc"] - PR["rel_plx_err_none"]) < 0.02 and abs(PR["ruwe_disc"] - PR["ruwe_none"]) < 0.02,
+        "projection: the effect holds for the more precise parallaxes": PR["precise_parallaxes"]["or_ci95"][1] < 1,
+        "projection: Lambda*_2D adds nothing next to Lambda*_3D (coefficient within 2 sigma of 0)":
+            abs(J["coef_second"]) < 2 * J["se_second"] and J["or_ci95"][1] < 1,
     })
 
     bad = [k for k, v in claims.items() if not v]
