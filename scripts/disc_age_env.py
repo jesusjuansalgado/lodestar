@@ -36,7 +36,7 @@ whether the densities involved are ones where encounters can act.
                against the group's density, and their interaction; and a model
                with absolute instead of relative density.
 
-    python scripts/disc_age_env.py   -> data/results_disc_age_env.json
+    python scripts/disc_age_env.py   -> data/results_disc_age_env.json, data/disc_orion_test_stars.ecsv
 """
 import json
 import warnings
@@ -61,7 +61,7 @@ COMPLETENESS = 3.0
 COMPLETENESS_RANGE = (2.0, 5.0)
 TIDAL = 1e4                 # pc^-3, Winter et al. (2018)
 # group ages in Myr: ONC (Hillenbrand 1997), 25 Ori (Briceno et al. 2019),
-# lambda Ori (Dolan & Mathieu 2001), sigma Ori (Oliveira et al. 2008)
+# lambda Ori (Dolan & Mathieu 2001), sigma Ori (Hernandez et al. 2007)
 AGES = {"ONC": 1.5, "25 Ori/OB1a": 8.0, "$\\lambda$ Ori": 5.0, "$\\sigma$ Ori": 3.0}
 TAUS = (2.0, 2.5, 5.0)      # Myr, e-folding of the inner-disc fraction (Mamajek 2009: 2.5)
 CONV = {"age_logg": (1.5, (1.3, 1.8)), "dM": (0.6, (0.5, 0.75))}
@@ -236,6 +236,10 @@ def absolute_density():
         m = keep & (lab == L)
         centred[m] = lam[m] - lam[m].mean()
     top = keep & (centred >= np.nanpercentile(centred[keep], 80))
+    l, b = drv.lb(o)
+    Table({"dr4_source_id": np.asarray(o["dr4_source_id"], np.int64)[keep], "l": l[keep], "b": b[keep],
+           "lam4": lam[keep], "lam_centred": centred[keep], "disc": disc[keep], "group": g[keep],
+           "niso": ni[keep], "n3d": n3[keep]}).write(DATA / "disc_orion_test_stars.ecsv", format="ascii.ecsv", overwrite=True)
     rv = json.loads((DATA / "results_disc_review.json").read_text())["figure"]["orion"]
     deficit = 1 - rv[-1]["frac"] / rv[-1]["expected"]
     out["encounters"] = dict(b_au=B_AU, v_kms=V_KMS, m_tot=M_TOT,
