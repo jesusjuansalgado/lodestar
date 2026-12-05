@@ -7,6 +7,15 @@ data/carina_ipos_iv.ecsv
 data/scocen_dr4_match.ecsv
 data/*_3d.json
 data/core_split_cache.json
+data/disc_env_*.ecsv
+data/ref_*.ecsv
+data/allwise_*.ecsv
+data/wise_discs_*.ecsv
+data/neighbours_*.ecsv
+data/tge_*.ecsv
+data/apxp_*.ecsv
+data/orion_hot.ecsv
+data/fuv_orion.ecsv
 data/raw/
 *.npy
 
