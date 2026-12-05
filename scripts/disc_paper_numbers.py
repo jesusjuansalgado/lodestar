@@ -20,6 +20,9 @@ import numpy as np
 
 from lodestar.paths import DATA, ROOT
 
+import disc_review as drv
+import dr4_compare as dc
+
 
 def load(name):
     return json.loads((DATA / name).read_text())
@@ -62,6 +65,7 @@ def main():
     D, R, A = load("results_disc_density.json"), load("results_disc_robustness.json"), load("results_disc_age.json")
     F, FF = load("results_disc_fuv.json"), load("results_disc_fuv_full.json")
     SA, SC = load("results_disc_specage.json"), load("results_disc_scale.json")
+    RV = load("results_disc_review.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -109,6 +113,13 @@ def main():
     test(m, "US", us)
     ori = R["isolated"]["orion_groups"]
     test(m, "Ori", ori)
+    test(m, "OriAll", D["orion_wise_groups"])
+    m["KbgSco"], m["KbgOri"] = i0(dc.KBG["Sco-Cen"]), i0(dc.KBG["Orion"])
+    m["Kmin"], m["Kmax"] = i0(min(dc.K)), i0(max(dc.K))
+    m["LinkPc"], m["MinGroup"] = i0(dc.dd.LINK_PC), i0(dc.dd.MIN_GROUP)
+    claims["Orion primary survives Bonferroni for three primary variants (3p < 0.01)"] = 3 * ori["p_perm"] < 0.01
+    claims["Orion: all stars give the isolated-star result (odds within 0.05)"] = \
+        abs(D["orion_wise_groups"]["odds_ratio_per_lambda"] - ori["odds_ratio_per_lambda"]) < 0.05 and D["orion_wise_groups"]["or_ci95"][1] < 1
     test(m, "ScoW", R["isolated"]["scocen_groups"])
     test(m, "ScoWall", D["scocen_wise"])
     gL = us["groups"]["US/delta Sco"]
@@ -213,6 +224,36 @@ def main():
             SC["named_cells_2deg"]["odds_ratio_per_lambda"] < 1 and SC["all_cells_2deg"]["or_ci95"][0] < 1 < SC["all_cells_2deg"]["or_ci95"][1],
         "Lambda varies within cells (> 50% of variance within 1-deg cells)": SC["variance"]["1.0"]["frac_within_cell"] > 0.5,
         "trend at every scale (all point estimates below 0.9)": all(SC["scale"][k]["odds_ratio_per_lambda"] < 0.9 for k in SC["scale"]),
+    })
+
+    # ---- review: sky-block bootstrap, disc type, noise in Lambda*
+    for reg, t in (("upper_sco", "US"), ("orion", "Ori")):
+        for size, st_ in (("1.0", "One"), ("2.0", "Two")):
+            r = RV["block"][reg][size]
+            m[f"Blk{t}{st_}lo"], m[f"Blk{t}{st_}hi"] = f2(r["ci95"][0]), f2(r["ci95"][1])
+            m[f"Blk{t}{st_}Nb"] = i0(r["n_blocks"])
+    m["BlkOriOneAbove"] = f"{RV['block']['orion']['1.0']['frac_above_1']:.3f}"
+    m["NBoot"] = i0(RV["block"]["orion"]["1.0"]["n_boot"])
+    m["MedRho"] = f"{RV['orion_lam_med']['corr_single_vs_median']:.2f}"
+    m["NDraws"] = i0(drv.N_DRAWS)
+    test(m, "USFull", RV["upper_sco_full"])
+    test(m, "USMed", RV["upper_sco_lam_med"])
+    test(m, "OriMed", RV["orion_lam_med"])
+    fig = RV["figure"]["orion"]
+    m["FigOriLo"], m["FigOriHi"] = pct(fig[0]["frac"]), pct(fig[-1]["frac"])
+    m["FigOriExp"] = pct(np.mean([q["expected"] for q in fig]))
+    claims.update({
+        "sky-block bootstrap: Orion interval below 1 at 1 and 2 deg":
+            all(RV["block"]["orion"][k]["ci95"][1] < 1 for k in ("1.0", "2.0")),
+        "sky-block bootstrap: Upper Sco interval includes 1 at 1 and 2 deg":
+            all(RV["block"]["upper_sco"][k]["ci95"][0] < 1 < RV["block"]["upper_sco"][k]["ci95"][1] for k in ("1.0", "2.0")),
+        "sky-block bootstrap: Orion interval within 0.05 of the model interval":
+            abs(RV["block"]["orion"]["1.0"]["ci95"][0] - ori["or_ci95"][0]) < 0.05 and abs(RV["block"]["orion"]["1.0"]["ci95"][1] - ori["or_ci95"][1]) < 0.05,
+        "Upper Sco full discs only: no effect": RV["upper_sco_full"]["or_ci95"][0] < 1 < RV["upper_sco_full"]["or_ci95"][1],
+        "resampled Lambda*: Orion below 1, Upper Sco includes 1":
+            RV["orion_lam_med"]["or_ci95"][1] < 1 and RV["upper_sco_lam_med"]["or_ci95"][0] < 1 < RV["upper_sco_lam_med"]["or_ci95"][1],
+        "Orion figure: densest bin below the expected fraction, sparsest above":
+            fig[-1]["frac"] < np.mean([q["expected"] for q in fig]) < fig[0]["frac"],
     })
 
     bad = [k for k, v in claims.items() if not v]
