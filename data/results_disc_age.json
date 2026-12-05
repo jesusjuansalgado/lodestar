@@ -1,0 +1,301 @@
+{
+  "age_proxy": {
+    "n": 3180,
+    "disc_rate_by_age_tercile": [
+      0.0906515580736544,
+      0.05555555555555555,
+      0.03493862134088763
+    ],
+    "spearman_lambda_dM_within_groups": 0.04281675609258111,
+    "p": 0.13059315239881444
+  },
+  "orion_age_strata": {
+    "n": 888,
+    "n_disc": 67,
+    "n_strata": 29,
+    "delta_lambda": -0.6173213325947109,
+    "null_mean": 0.0005830659228331084,
+    "null_sd": 0.20912058643597292,
+    "p_perm": 0.0028997100289971,
+    "odds_ratio_per_lambda": 0.6357161510438792,
+    "or_ci95": [
+      0.4786265477687053,
+      0.8443639964855046
+    ],
+    "frac_disc_detected": 0.07545045045045046,
+    "frac_disc_undetected": NaN,
+    "mantel_haenszel_or": NaN,
+    "groups": {
+      "$\\lambda$ Ori": {
+        "n": 75,
+        "discs": 16,
+        "frac_det": 0.21333333333333335,
+        "frac_undet": null,
+        "lam_disc": 2.020289180556281,
+        "lam_none": 2.747356884769651
+      },
+      "$\\sigma$ Ori": {
+        "n": 11,
+        "discs": 1,
+        "frac_det": 0.09090909090909091,
+        "frac_undet": null,
+        "lam_disc": 2.8841740803131644,
+        "lam_none": 2.290827133702268
+      },
+      "25 Ori/OB1a": {
+        "n": 614,
+        "discs": 27,
+        "frac_det": 0.043973941368078175,
+        "frac_undet": null,
+        "lam_disc": 1.987842912606865,
+        "lam_none": 2.5855016110805265
+      },
+      "ONC": {
+        "n": 188,
+        "discs": 23,
+        "frac_det": 0.12234042553191489,
+        "frac_undet": null,
+        "lam_disc": 2.4377202710132324,
+        "lam_none": 2.682945905529267
+      }
+    }
+  },
+  "orion_gspphot_age_strata": {
+    "n": 903,
+    "n_disc": 66,
+    "n_strata": 30,
+    "delta_lambda": -0.6237931076947631,
+    "null_mean": -0.000774845212124649,
+    "null_sd": 0.17687836183080158,
+    "p_perm": 0.00029997000299970003,
+    "odds_ratio_per_lambda": 0.6045538326982856,
+    "or_ci95": [
+      0.45530004873622193,
+      0.8027351142277838
+    ],
+    "frac_disc_detected": 0.07308970099667775,
+    "frac_disc_undetected": NaN,
+    "mantel_haenszel_or": NaN,
+    "groups": {
+      "$\\lambda$ Ori": {
+        "n": 68,
+        "discs": 12,
+        "frac_det": 0.17647058823529413,
+        "frac_undet": null,
+        "lam_disc": 1.862313680617713,
+        "lam_none": 2.6659160364473466
+      },
+      "$\\sigma$ Ori": {
+        "n": 48,
+        "discs": 4,
+        "frac_det": 0.08333333333333333,
+        "frac_undet": null,
+        "lam_disc": 3.077974569319493,
+        "lam_none": 2.9256998095546507
+      },
+      "25 Ori/OB1a": {
+        "n": 596,
+        "discs": 27,
+        "frac_det": 0.04530201342281879,
+        "frac_undet": null,
+        "lam_disc": 1.987842912606865,
+        "lam_none": 2.614753567937693
+      },
+      "ONC": {
+        "n": 191,
+        "discs": 23,
+        "frac_det": 0.12041884816753927,
+        "frac_undet": null,
+        "lam_disc": 2.4121310804791323,
+        "lam_none": 2.6824699765414257
+      }
+    }
+  },
+  "orion_youngest_tercile": {
+    "n": 263,
+    "n_disc": 25,
+    "n_strata": 10,
+    "delta_lambda": -0.4945296249178329,
+    "null_mean": -0.0010317703691868605,
+    "null_sd": 0.3337351854861695,
+    "p_perm": 0.1416858314168583,
+    "odds_ratio_per_lambda": 0.7143006466492623,
+    "or_ci95": [
+      0.4550958372585515,
+      1.1211383889536268
+    ],
+    "frac_disc_detected": 0.09505703422053231,
+    "frac_disc_undetected": NaN,
+    "mantel_haenszel_or": NaN,
+    "groups": {
+      "$\\lambda$ Ori": {
+        "n": 48,
+        "discs": 9,
+        "frac_det": 0.1875,
+        "frac_undet": null,
+        "lam_disc": 2.0790830008381658,
+        "lam_none": 2.719484210947341
+      },
+      "25 Ori/OB1a": {
+        "n": 148,
+        "discs": 9,
+        "frac_det": 0.060810810810810814,
+        "frac_undet": null,
+        "lam_disc": 1.86417330495809,
+        "lam_none": 2.618794796812172
+      },
+      "ONC": {
+        "n": 67,
+        "discs": 7,
+        "frac_det": 0.1044776119402985,
+        "frac_undet": null,
+        "lam_disc": 3.0404390991054724,
+        "lam_none": 2.6825471543647073
+      }
+    }
+  },
+  "orion_middle_tercile": {
+    "n": 323,
+    "n_disc": 24,
+    "n_strata": 10,
+    "delta_lambda": -0.7320043409785439,
+    "null_mean": -0.00029936723859994247,
+    "null_sd": 0.38957642099032597,
+    "p_perm": 0.0494950504949505,
+    "odds_ratio_per_lambda": 0.5055578483284527,
+    "or_ci95": [
+      0.30350781181472375,
+      0.84211584696383
+    ],
+    "frac_disc_detected": 0.07430340557275542,
+    "frac_disc_undetected": NaN,
+    "mantel_haenszel_or": NaN,
+    "groups": {
+      "$\\lambda$ Ori": {
+        "n": 17,
+        "discs": 4,
+        "frac_det": 0.23529411764705882,
+        "frac_undet": null,
+        "lam_disc": 1.7363632739172385,
+        "lam_none": 3.1597051417786965
+      },
+      "25 Ori/OB1a": {
+        "n": 216,
+        "discs": 7,
+        "frac_det": 0.032407407407407406,
+        "frac_undet": null,
+        "lam_disc": 2.2050114865713324,
+        "lam_none": 2.5202183844551325
+      },
+      "ONC": {
+        "n": 90,
+        "discs": 13,
+        "frac_det": 0.14444444444444443,
+        "frac_undet": null,
+        "lam_disc": 1.9356585239992903,
+        "lam_none": 2.659906435481386
+      }
+    }
+  },
+  "orion_oldest_tercile": {
+    "n": 302,
+    "n_disc": 18,
+    "n_strata": 9,
+    "delta_lambda": -0.6015981783266345,
+    "null_mean": -0.010616839079410452,
+    "null_sd": 0.34919839534174435,
+    "p_perm": 0.08539146085391461,
+    "odds_ratio_per_lambda": 0.7197807487320037,
+    "or_ci95": [
+      0.4226603635927613,
+      1.2257698399757795
+    ],
+    "frac_disc_detected": 0.059602649006622516,
+    "frac_disc_undetected": NaN,
+    "mantel_haenszel_or": NaN,
+    "groups": {
+      "$\\lambda$ Ori": {
+        "n": 10,
+        "discs": 3,
+        "frac_det": 0.3,
+        "frac_undet": null,
+        "lam_disc": 2.222475595229349,
+        "lam_none": 2.136857875905716
+      },
+      "$\\sigma$ Ori": {
+        "n": 11,
+        "discs": 1,
+        "frac_det": 0.09090909090909091,
+        "frac_undet": null,
+        "lam_disc": 2.8841740803131644,
+        "lam_none": 2.290827133702268
+      },
+      "25 Ori/OB1a": {
+        "n": 250,
+        "discs": 11,
+        "frac_det": 0.044,
+        "frac_undet": null,
+        "lam_disc": 1.9508289536148384,
+        "lam_none": 2.6232273079341186
+      },
+      "ONC": {
+        "n": 31,
+        "discs": 3,
+        "frac_det": 0.0967741935483871,
+        "frac_undet": null,
+        "lam_disc": 3.206977242525087,
+        "lam_none": 2.7471589149421365
+      }
+    }
+  },
+  "orion_lambda_complete": {
+    "n": 91,
+    "n_disc": 6,
+    "n_strata": 4,
+    "delta_lambda": 0.17965279486818844,
+    "null_mean": -0.002981924226307684,
+    "null_sd": 0.2903231671836777,
+    "p_perm": 0.5201479852014799,
+    "odds_ratio_per_lambda": 1.222318162365552,
+    "or_ci95": [
+      0.21886150289255368,
+      6.826516634047712
+    ],
+    "frac_disc_detected": 0.06593406593406594,
+    "frac_disc_undetected": NaN,
+    "mantel_haenszel_or": NaN,
+    "groups": {
+      "$\\lambda$ Ori": {
+        "n": 19,
+        "discs": 1,
+        "frac_det": 0.05263157894736842,
+        "frac_undet": null,
+        "lam_disc": 2.6982062649873972,
+        "lam_none": 2.402501102835464
+      },
+      "25 Ori/OB1a": {
+        "n": 38,
+        "discs": 1,
+        "frac_det": 0.02631578947368421,
+        "frac_undet": null,
+        "lam_disc": 1.9609846141427207,
+        "lam_none": 1.568609360780047
+      },
+      "ONC": {
+        "n": 34,
+        "discs": 4,
+        "frac_det": 0.11764705882352941,
+        "frac_undet": null,
+        "lam_disc": 2.9414160837611156,
+        "lam_none": 3.0555640460468654
+      }
+    }
+  },
+  "lambda_complete": {
+    "g_limit": 17.388359947204588,
+    "ag95": 4.6922649145126325,
+    "m_limit": 4.105446946413094,
+    "n_complete": 564,
+    "k_bg": 451
+  }
+}
