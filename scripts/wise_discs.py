@@ -153,6 +153,7 @@ def classify(t, L12, L13):
 
 
 def validate(R):
+    res = {"upper_sco": {}, "orion_spitzer": {}}
     log("\n== validation, Upper Sco: WISE classes against Luhman & Esplin 2020")
     sc = R["scocen"]
     lu = dv.ref("J/AJ/160/44/table5", "luhman2020_disks")
@@ -167,7 +168,10 @@ def validate(R):
             vv = v[idx[ok]]
             cl = vv >= 0
             Pk, Nk = P[ok] & cl, neg[ok] & cl
-            tp, fp = int(np.sum(vv[Pk[cl[:]] if False else Pk] == 1)), int(np.sum(vv[Nk] == 1))
+            tp, fp = int(np.sum(vv[Pk] == 1)), int(np.sum(vv[Nk] == 1))
+            res["upper_sco"][f"{flag}_{tname.replace(' ', '_')}"] = dict(
+                classifiable=int(cl.sum()), matched=int(ok.sum()), tp=tp, pos=int(Pk.sum()), fp=fp,
+                neg=int(Nk.sum()), recall=tp / max(Pk.sum(), 1), precision=tp / max(tp + fp, 1))
             log(f"  {name:15s} vs {tname:9s}: classifiable {cl.sum():4d}/{ok.sum()}   recall {tp}/{Pk.sum()}"
                 f" = {tp / max(Pk.sum(), 1):.2f}   false positives {fp}/{Nk.sum()} = {fp / max(Nk.sum(), 1):.3f}"
                 f"   precision {tp / max(tp + fp, 1):.2f}")
@@ -190,8 +194,11 @@ def validate(R):
         k = area & (v >= 0)
         tp, fn = int(np.sum(k & sp & (v == 1))), int(np.sum(k & sp & (v == 0)))
         extra = int(np.sum(k & ~sp & (v == 1)))
+        res["orion_spitzer"][flag] = dict(classifiable_in_area=int(k.sum()), recovered=tp, spitzer_discs=tp + fn,
+                                          wise_only=extra)
         log(f"  {name:15s}: in the Spitzer area and classifiable {k.sum():4d}; Spitzer discs recovered "
             f"{tp}/{tp + fn}; WISE discs without a Spitzer counterpart {extra}")
+    return res
 
 
 def main():
@@ -205,6 +212,7 @@ def main():
     log("photospheric locus (BP-RP: W1-W2 / W1-W3, scatter):")
     for xi in (1.0, 1.5, 2.0, 2.5, 3.0, 3.5):
         log(f"  {xi:.1f}: {L12[0](xi):+.3f} ({L12[1](xi):.3f})   {L13[0](xi):+.3f} ({L13[1](xi):.3f})")
+    summary = {}
     for reg in R:
         R[reg] = classify(R[reg], L12, L13)
         t = R[reg]
@@ -212,10 +220,18 @@ def main():
         log(f"{reg}: W1-W3 classifiable {np.sum(d13 >= 0)} -> discs {np.sum(d13 == 1)} "
             f"({np.mean(d13[d13 >= 0] == 1):.3f});   W1-W2 classifiable {np.sum(d12 >= 0)} -> "
             f"strong discs {np.sum(d12 == 1)} ({np.mean(d12[d12 >= 0] == 1):.3f})")
+        summary[reg] = dict(n=int(len(t)), with_allwise=int(np.sum(np.isfinite(dv.fl(t, "w1mpro")))),
+                            classifiable13=int(np.sum(d13 >= 0)), discs13=int(np.sum(d13 == 1)),
+                            classifiable12=int(np.sum(d12 >= 0)), discs12=int(np.sum(d12 == 1)))
         keep = ["dr4_source_id", "dr3_source_id", "bp_rp", "w1mpro", "w2mpro", "w3mpro", "ex12", "ex13",
                 "w3_pred", "disc13", "disc12"]
         t[keep].write(data(f"wise_discs_{reg}.ecsv"), format="ascii.ecsv", overwrite=True)
-    validate(R)
+    summary["validation"] = validate(R)
+    summary.update(cut_sigma=CUT, w3_limit=W3_LIM)
+    import json
+    from lodestar.paths import DATA
+    (DATA / "results_wise_discs.json").write_text(json.dumps(summary, indent=2))
+    log(f"wrote {DATA / 'results_wise_discs.json'}")
 
 
 if __name__ == "__main__":

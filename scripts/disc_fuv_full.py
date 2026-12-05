@@ -197,7 +197,12 @@ def main():
         log(f"   {k} against Anania et al.: n={ok.sum()}  Spearman {rho.statistic:+.2f}  median offset {ratio:+.2f} dex")
         out[f"anania_{k}"] = dict(n=int(ok.sum()), spearman=float(rho.statistic), median_offset_dex=float(ratio))
     for k in ("g0_proj", "g0_3d"):
-        log(f"   {k} percentiles 5/50/95 (log G0): {np.round(np.percentile(np.log10(o[k]), [5, 50, 95]), 2)}")
+        pc = np.percentile(np.log10(o[k]), [5, 50, 95])
+        out[f"{k}_log_percentiles_5_50_95"] = [float(x) for x in pc]
+        out[f"{k}_frac_above_100"] = float(np.mean(np.asarray(o[k]) > 100))
+        log(f"   {k} percentiles 5/50/95 (log G0): {np.round(pc, 2)}")
+    lf = np.asarray(src["Lfuv"], float)
+    out["literature_share_of_lfuv"] = float(lf[np.asarray(src["origin"]) == "literature"].sum() / lf.sum())
 
     for k in ("g0_3d", "g0_proj"):
         ok = np.asarray(o[k]) > 0

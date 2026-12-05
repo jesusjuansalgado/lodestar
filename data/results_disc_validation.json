@@ -1,0 +1,132 @@
+{
+  "upper_sco_any": {
+    "FA variability": {
+      "tp": 9,
+      "fp": 18,
+      "pos": 226,
+      "neg": 703,
+      "precision": 0.3333333333333333,
+      "recall": 0.03982300884955752
+    },
+    "any YSO colour class": {
+      "tp": 62,
+      "fp": 133,
+      "pos": 226,
+      "neg": 703,
+      "precision": 0.31794871794871793,
+      "recall": 0.2743362831858407
+    },
+    "in vari_yso": {
+      "tp": 188,
+      "fp": 552,
+      "pos": 226,
+      "neg": 703,
+      "precision": 0.25405405405405407,
+      "recall": 0.831858407079646
+    },
+    "prob_yso > 0.5": {
+      "tp": 221,
+      "fp": 646,
+      "pos": 226,
+      "neg": 703,
+      "precision": 0.2549019607843137,
+      "recall": 0.9778761061946902
+    },
+    "ESP-ELS T Tauri": {
+      "tp": 37,
+      "fp": 1,
+      "pos": 226,
+      "neg": 703,
+      "precision": 0.9736842105263158,
+      "recall": 0.16371681415929204
+    },
+    "ESP-CS log Mdot": {
+      "auc": 0.6145025839793282,
+      "n_pos": 36,
+      "n_neg": 172
+    },
+    "Ca II activity index": {
+      "auc": 0.480869391025641,
+      "n_pos": 48,
+      "n_neg": 208
+    },
+    "G amplitude": {
+      "auc": 0.7773280912735122,
+      "n_pos": 188,
+      "n_neg": 552
+    }
+  },
+  "upper_sco_full": {
+    "FA variability": {
+      "tp": 9,
+      "fp": 18,
+      "pos": 180,
+      "neg": 703,
+      "precision": 0.3333333333333333,
+      "recall": 0.05
+    },
+    "any YSO colour class": {
+      "tp": 53,
+      "fp": 133,
+      "pos": 180,
+      "neg": 703,
+      "precision": 0.2849462365591398,
+      "recall": 0.29444444444444445
+    },
+    "in vari_yso": {
+      "tp": 150,
+      "fp": 552,
+      "pos": 180,
+      "neg": 703,
+      "precision": 0.21367521367521367,
+      "recall": 0.8333333333333334
+    },
+    "prob_yso > 0.5": {
+      "tp": 177,
+      "fp": 646,
+      "pos": 180,
+      "neg": 703,
+      "precision": 0.21506682867557717,
+      "recall": 0.9833333333333333
+    },
+    "ESP-ELS T Tauri": {
+      "tp": 34,
+      "fp": 1,
+      "pos": 180,
+      "neg": 703,
+      "precision": 0.9714285714285714,
+      "recall": 0.18888888888888888
+    },
+    "ESP-CS log Mdot": {
+      "auc": 0.6263031275060145,
+      "n_pos": 29,
+      "n_neg": 172
+    },
+    "Ca II activity index": {
+      "auc": 0.49198717948717946,
+      "n_pos": 42,
+      "n_neg": 208
+    },
+    "G amplitude": {
+      "auc": 0.7918357487922705,
+      "n_pos": 150,
+      "n_neg": 552
+    }
+  },
+  "onc_2cd": {
+    "n": 0,
+    "n_espcs": 0
+  },
+  "onc_dario": {
+    "n": 0,
+    "n_espcs": 0
+  },
+  "lupus": {
+    "n": 25,
+    "n_espcs": 7,
+    "spearman": 0.4642857142857144,
+    "p": 0.29393410760025196,
+    "median_diff": -0.36802196502685547,
+    "mad": 0.4364325136184692
+  }
+}

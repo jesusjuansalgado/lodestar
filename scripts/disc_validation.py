@@ -172,15 +172,16 @@ def main():
     lu = ref("J/AJ/160/44/table5", "luhman2020_disks")
     dt = st(lu, "DiskType")
     idx = match(sc, lu["RAJ2000"], lu["DEJ2000"])
-    binary_report("disc vs no disc", np.isin(dt, list(DISC)), np.isin(dt, list(NODISC)), sc, idx)
+    res = {}
+    res["upper_sco_any"] = binary_report("disc vs no disc", np.isin(dt, list(DISC)), np.isin(dt, list(NODISC)), sc, idx)
     full = np.isin(dt, ["full", "full?", "full or class I"])
-    binary_report("full disc vs no disc", full, np.isin(dt, list(NODISC)), sc, idx)
+    res["upper_sco_full"] = binary_report("full disc vs no disc", full, np.isin(dt, list(NODISC)), sc, idx)
 
     log("\n== ONC: DR4 indicators against HST accretion rates (Manara et al. 2012)")
     for tab in ("2cd", "dario"):
         o = ref(f"J/ApJ/755/154/{tab}", f"manara2012_{tab}")
         idx = match(orr, o["RAJ2000"], o["DEJ2000"])
-        rate_report(f"Manara 2012 ({tab})", fl(o, "logMd1"), np.zeros(len(o), bool), orr, idx)
+        res[f"onc_{tab}"] = rate_report(f"Manara 2012 ({tab})", fl(o, "logMd1"), np.zeros(len(o), bool), orr, idx)
 
     log("\n== Lupus: DR4 indicators against X-shooter accretion rates (Alcala et al. 2017)")
     a = ref("J/A+A/600/A20/tablea23", "alcala2017_a23")
@@ -190,8 +191,13 @@ def main():
     a = a[keep]
     idx = match(sc, np.array([pos[str(n)][0] for n in a["Object"]]),
                 np.array([pos[str(n)][1] for n in a["Object"]]))
-    rate_report("Alcala 2017 (stars with coordinates)", fl(a, "logdMacc_dt_B15_"),
+    res["lupus"] = rate_report("Alcala 2017 (stars with coordinates)", fl(a, "logdMacc_dt_B15_"),
                 st(a, "l_logdMacc_dt_B15_") == "<", sc, idx)
+
+    import json
+    from lodestar.paths import DATA
+    (DATA / "results_disc_validation.json").write_text(json.dumps(res, indent=2, default=float))
+    log(f"wrote {DATA / 'results_disc_validation.json'}")
 
 
 if __name__ == "__main__":
