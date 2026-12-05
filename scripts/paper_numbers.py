@@ -1,7 +1,8 @@
 """
 Every pipeline-derived number in the manuscript, written as LaTeX macros.
 
-Reads the result files the pipeline writes and generates paper/numbers.tex,
+Reads the result files the pipeline writes and generates numbers.tex in the
+manuscript repository (jesusjuansalgado/lodestar-paper),
 which lodestar.tex \\input's. Re-running the pipeline (for Gaia DR4, or after
 any change to the method) and then this script updates the paper; no number is
 transcribed by hand.
@@ -22,8 +23,13 @@ The two independent routes to the same quantities are cross-checked, so the
 paper cannot quote a number the pipeline no longer produces.
 
     python scripts/paper_numbers.py
+
+The manuscript checkout is ../lodestar-paper next to this repository, or the
+directory in LODESTAR_PAPER (`make sync` in the paper repository sets it).
 """
 import json
+import os
+from pathlib import Path
 
 import numpy as np
 
@@ -892,8 +898,12 @@ def main():
            "% Re-run the pipeline, then this script, to update the manuscript."]
     for k, v in sorted(m.items()):
         out.append(f"\\newcommand{{\\{k}}}{{{v}}}")
-    (ROOT / "paper" / "numbers.tex").write_text("\n".join(out) + "\n")
-    print(f"wrote paper/numbers.tex ({len(m)} macros); cross-checks passed; "
+    paper = Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper"))
+    if not paper.is_dir():
+        raise SystemExit(f"no manuscript checkout at {paper}: clone jesusjuansalgado/lodestar-paper "
+                         "there or set LODESTAR_PAPER (the claims above were all checked)")
+    (paper / "numbers.tex").write_text("\n".join(out) + "\n")
+    print(f"wrote {paper / 'numbers.tex'} ({len(m)} macros); cross-checks passed; "
           f"{len(claims)} claims in the text hold")
 
 

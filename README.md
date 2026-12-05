@@ -6,14 +6,12 @@ A per-object indicator of spatial association for 2D/3D point sets, built to rep
 INDICATE (Buckner et al. 2019, A&A 622, A184) in applications where the reference
 level, the measurement errors, or the number of objects tested actually matter.
 
-The accompanying manuscript is in [`paper/`](paper/): the paper for *The Open Journal of
-Astrophysics* ([`lodestar.pdf`](paper/lodestar.pdf), 7 pages, the journal's
-`openjournal` class) with the main results, and the full-length
-[`lodestar-extended.tex`](paper/lodestar-extended.tex)
-([`lodestar-extended-preview.pdf`](paper/lodestar-extended-preview.pdf), 26 pages) with the
-configuration study, the comparison with six other methods, the line-of-sight mocks and
-the appendices. The extended version was written for A&A and is built with the article
-class standing in for `aa.cls`, whose files cannot be redistributed.
+The accompanying manuscript lives in its own repository,
+[jesusjuansalgado/lodestar-paper](https://github.com/jesusjuansalgado/lodestar-paper): the
+paper for *The Open Journal of Astrophysics* (7 pages) and a full-length extended version
+(26 pages) with the configuration study, the comparison with six other methods, the
+line-of-sight mocks and the appendices. Every number in it is generated from this
+repository's results (see *Building the manuscript*).
 
 <p align="center"><img src="figures/orion_3d_dr3_dr4.gif" width="800" alt="Orion's stars in a 3D box, viewed side-on to the line of sight, blending from Gaia DR3 to DR4 and back, then turning once"></p>
 
@@ -213,7 +211,7 @@ analysis has been rerun on it; the forecast that preceded it is kept below for c
 python scripts/fetch/12_fetch_dr4.py      # DR4 counterparts (and Orion's DR3) -> data/
 python scripts/dr4_compare.py             # DR3 vs DR4 on identical stars -> data/results_dr4.json
 python scripts/core_split_test.py         # Sco-Cen core splitting vs one smooth component (~2 h)
-python scripts/paper_numbers.py           # -> paper/numbers.tex, with the DR4 claims checked
+python scripts/paper_numbers.py           # -> ../lodestar-paper/numbers.tex, with the DR4 claims checked
 ```
 
 **How the comparison is made.** DR4 sources are linked to the census identifiers through
@@ -617,7 +615,7 @@ scripts/
   validate_s2d2.py           checks our S2D2 driver against S2D2's own classes
   scale_combination.py       how the four scales should be combined
   rule_comparison.py         the v0.1 and v0.2 rules side by side on every paper number
-  paper_numbers.py           writes paper/numbers.tex; asserts the claims the text makes
+  paper_numbers.py           writes the paper's numbers.tex; asserts the claims the text makes
   why_indicate_wins.py       3D benchmark: reference bias, oracle, candidate fixes
   reference_fix.py           qref 0.85, clipped reference, Lambda >= 1 cut, with guards
   kbg_dial.py                k_bg as the local/global dial on both benchmarks
@@ -648,32 +646,25 @@ tests/
   test_window.py             the border-corrected reference (lodestar.window)
 
 data/       small catalogues, committed; the large ones are fetched
-paper/      the manuscript (numbers.tex is generated; see below)
 ```
 
 ### Building the manuscript
 
+The manuscript is in
+[jesusjuansalgado/lodestar-paper](https://github.com/jesusjuansalgado/lodestar-paper). Its
+numbers and figures come from here: every pipeline number in the text is a macro in its
+`numbers.tex`, written by `scripts/paper_numbers.py`, which also fails loudly if a claim the
+prose makes no longer holds; the figures are written by `scripts/paper_figures.py`. With
+both repositories side by side,
+
 ```bash
-cd paper
-make                    # lodestar.pdf, the Open Journal of Astrophysics paper
-make arxiv              # lodestar-arxiv.tar.gz, its arXiv source, compiled and checked
-make preview-extended   # lodestar-extended-preview.pdf, the full-length version
+git clone https://github.com/jesusjuansalgado/lodestar-paper ../lodestar-paper
+python scripts/paper_numbers.py     # writes ../lodestar-paper/numbers.tex (or $LODESTAR_PAPER)
+cd ../lodestar-paper && make sync && make
 ```
 
-`make` uses `openjournal.cls`, the journal's class (from its
-[author page](https://astro.theoj.org/), LaTeX Project Public License, committed here);
-it needs REVTeX 4.1 and `epsf`, both in TeX Live. OJAp is an arXiv overlay journal: the
-paper is posted to arXiv first (CC-BY licence), then submitted to the journal by its arXiv
-identifier. `make arxiv` packs the source arXiv needs — the `.tex`, the class file, the
-figures it uses and the compiled `.bbl` (arXiv does not run BibTeX) — after compiling it
-from a clean copy. The A&A files (`aa.cls`, `aa.bst`, `linenoaa.sty`) for the extended
-version are copyright EDP Sciences and gitignored.
-
-Every pipeline number in the text is a macro from `paper/numbers.tex`, written by
-`scripts/paper_numbers.py`. After re-running the pipeline (e.g. on Gaia DR4), re-run that
-script and rebuild; it fails loudly if a claim the prose makes no longer holds.
-`make` and `make preview-extended` rebuild the committed PDFs; commit them with the text.
-Both versions take their numbers from the same `numbers.tex`.
+`make sync` there runs `paper_numbers.py` and copies the figures; `make` and `make arxiv`
+build the paper and its arXiv source (see that repository's README).
 
 ### Data
 

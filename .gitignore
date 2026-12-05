@@ -6,20 +6,9 @@ data/gaia_*.ecsv
 data/carina_ipos_iv.ecsv
 data/scocen_dr4_match.ecsv
 data/*_3d.json
+data/core_split_cache.json
 data/raw/
 *.npy
-
-# LaTeX build products
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.log
-paper/*.out
-paper/*.fls
-paper/*.fdb_latexmk
-paper/*.synctex.gz
-paper/preview.*
-paper/preview-ext.*
 
 # Python
 __pycache__/
@@ -30,16 +19,3 @@ build/
 dist/
 .ipynb_checkpoints/
 .DS_Store
-paper/.preview.*
-
-# A&A class files -- copyright EDP Sciences, "all rights reserved": used locally, never committed
-paper/aa.cls
-paper/aa.bst
-paper/linenoaa.sty
-
-# Replies to referees -- they quote confidential reports; kept local, never committed
-paper/response_referee*.md
-data/core_split_cache.json
-paper/arxiv/
-paper/lodestar-arxiv.tar.gz
-paper/*Notes.bib
