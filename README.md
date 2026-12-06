@@ -590,21 +590,25 @@ saturation (`res.saturated`) and the lower limit.
 6. **The Carina NW/SE boxes are reconstructed**, not published. See
    `lodestar.carina` — the error is in the conservative direction.
 
-## An application: discs and local density
+## An application: discs and local density — environment or formation history?
 
-Do protoplanetary discs depend on the local density of young stars? With Λ\* measured in
-3D from DR4 and infrared disc censuses, comparing stars only within the same group, colour
-and brightness:
+Do protoplanetary discs depend on the local density of young stars, and if they seem to, is
+that the environment or a record of how the region formed? With Λ\* measured in 3D from DR4
+and infrared disc censuses, comparing stars only within the same group, colour and
+brightness:
 
 - **Upper Scorpius:** no effect (0.99 [0.88, 1.12] per unit Λ\*).
 - **Orion:** fewer discs towards the dense parts of the groups (0.62 [0.48, 0.80]),
   robust to every confounder tested, but **not caused by encounters**: densities are two
   orders of magnitude too low, also when the groups are traced back with DR4 motions.
-- **Part of it is star-formation history:** in 25 Ori and the ONC the dense parts are
-  older, kinematically cold populations with almost no discs, and 25 Ori's younger,
-  disc-bearing population streams out of its cold cluster. A weaker effect remains within
-  the populations; spectroscopic gravities from GALAH, LAMOST, APOGEE and DR4 show it is
-  not an age gradient.
+- **A substantial part of it is formation history:** in 25 Ori and the ONC the dense parts
+  are older, kinematically cold populations with almost no discs; population membership
+  alone accounts for about a third of the effect. A weaker association remains within the
+  populations, not removed by spectroscopic ages, and its physical origin is not
+  established.
+
+So the spatial distribution of discs in a young association is not necessarily a direct
+tracer of its present-day environment.
 
 The full account, step by step with scripts and results, is in
 [`docs/disc_environment.md`](docs/disc_environment.md); the paper's numbers are in
