@@ -39,6 +39,14 @@ def pct(x): return f"{100 * x:.1f}"
 def pct0(x): return f"{100 * x:.0f}"
 
 
+def sci(p):
+    """A p-value for math mode: 0.011, or 4\\times10^{-5} below 0.001."""
+    if p >= 0.001:
+        return f"{p:.2g}"
+    e = int(np.floor(np.log10(p)))
+    return f"{p / 10 ** e:.1f}\\times10^{{{e}}}"
+
+
 def pval(p):
     if p < 0.001:
         return "0.001"
@@ -71,6 +79,7 @@ def main():
     RV = load("results_disc_review.json")
     AE, GE = load("results_disc_age_env.json"), load("results_disc_ges.json")
     TB = load("results_disc_traceback.json")
+    GN, PO = load("results_disc_generations.json"), load("results_disc_populations.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -401,6 +410,79 @@ def main():
         "projection: the effect holds for the more precise parallaxes": PR["precise_parallaxes"]["or_ci95"][1] < 1,
         "projection: Lambda*_2D adds nothing next to Lambda*_3D (coefficient within 2 sigma of 0)":
             abs(J["coef_second"]) < 2 * J["se_second"] and J["or_ci95"][1] < 1,
+    })
+
+    # ---- one generation or two? (disc_generations.py, disc_populations.py)
+    Y = GN["young_tail"]
+    for ind, t in (("age_li", "Li"), ("dM", "Ph")):
+        r = Y[ind]
+        m[f"Yt{t}N"] = i0(r["n"])
+        m[f"Yt{t}OR"], m[f"Yt{t}ORlo"], m[f"Yt{t}ORhi"] = f2(r["young_fifth"]["or_per_lambda"]), f2(r["young_fifth"]["or_ci95"][0]), f2(r["young_fifth"]["or_ci95"][1])
+        m[f"Yt{t}P"] = pval(r["young_fifth"]["p_perm"])
+        m[f"Yt{t}Qten"], m[f"Yt{t}Qmed"] = f"{r['quantile_shift']['in_sd'][0]:+.2f}", f"{r['quantile_shift']['in_sd'][2]:+.2f}"
+        m[f"Yt{t}Link"] = f2(GN["tail_link"][ind]["or_lambda_with_young"])
+    VP = GN["velocity_populations"]
+    G25, GON = VP["groups"]["25 Ori/OB1a"]["components"], VP["groups"]["ONC"]["components"]
+    m["VcTwfColdW"], m["VcTwfColdS"], m["VcTwfHotS"] = pct0(G25["cold"]["weight"]), f2(G25["cold"]["sigma_kms"]), f2(G25["hot"]["sigma_kms"])
+    m["VcOncColdS"], m["VcOncMidS"] = f2(GON["cold"]["sigma_kms"]), f2(GON["mid"]["sigma_kms"])
+    for gg, t in (("25 Ori/OB1a", "Twf"), ("ONC", "Onc"), ("$\\sigma$ Ori", "Sig")):
+        r = VP["cold_vs_hot"][gg]
+        m[f"Vc{t}ColdN"], m[f"Vc{t}ColdD"], m[f"Vc{t}WarmN"], m[f"Vc{t}WarmD"] = i0(r["cold_n"]), i0(r["cold_discs"]), i0(r["hot_n"]), i0(r["hot_discs"])
+        m[f"Vc{t}ColdF"], m[f"Vc{t}WarmF"] = pct(r["cold_discs"] / r["cold_n"]), pct(r["hot_discs"] / r["hot_n"])
+        m[f"Vc{t}P"] = sci(r["fisher_p"])
+        m[f"Vc{t}ColdLam"], m[f"Vc{t}WarmLam"] = f"{r['cold_lam_med']:+.1f}", f"{r['hot_lam_med']:+.1f}"
+        for ind, ti in (("age_li", "Li"), ("age_logg", "Lg")):
+            if ind in r:
+                m[f"Vc{t}{ti}P"] = sci(r[ind]["mannwhitney_p"])
+    for name, t in (("velocity components", "Strata"), ("hot and single components", "Warm"), ("cold components", "Cold")):
+        r = VP["tests"][name]
+        m[f"Vc{t}OR"], m[f"Vc{t}ORlo"], m[f"Vc{t}ORhi"] = f2(r["odds_ratio_per_lambda"]), f2(r["or_ci95"][0]), f2(r["or_ci95"][1])
+        m[f"Vc{t}P"], m[f"Vc{t}N"] = pval(r["p_perm"]), i0(r["n"])
+    m["VcRemoved"] = pct0(1 - np.log(VP["tests"]["velocity components"]["odds_ratio_per_lambda"]) / np.log(ori["odds_ratio_per_lambda"]))
+    RV = PO["radial"]
+    m["RvTwfColdSd"], m["RvTwfWarmSd"] = f2(RV["by_group"]["25 Ori/OB1a"]["cold"]["rv_sd"]), f2(RV["by_group"]["25 Ori/OB1a"]["hot"]["rv_sd"])
+    m["RvTwfColdN"], m["RvTwfWarmN"] = i0(RV["by_group"]["25 Ori/OB1a"]["cold"]["n"]), i0(RV["by_group"]["25 Ori/OB1a"]["hot"]["n"])
+    m["RvOncColdSd"], m["RvOncMidSd"] = f2(RV["by_group"]["ONC"]["cold"]["rv_sd"]), f2(RV["by_group"]["ONC"]["mid"]["rv_sd"])
+    M3 = RV["mixtures"]["25 Ori/OB1a"]
+    c3 = min(M3["components"], key=lambda c: c["sigma_kms"])
+    m["ThreeTwfAgree"], m["ThreeTwfColdS"] = pct0(M3["agreement_cold"]), f2(c3["sigma_kms"])
+    m["ThreeTwfColdN"], m["ThreeTwfColdD"] = i0(c3["n_test"]), i0(c3["discs"])
+    m["ThreeOncAgree"] = pct0(RV["mixtures"]["ONC"]["agreement_cold"])
+    L = PO["literature"]
+    core = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] in ("Briceno_1", "ASCC_20", "ASCC_21")]
+    m["HrCoreN"], m["HrCoreD"] = i0(sum(r["n"] for r in core)), i0(sum(r["discs"] for r in core))
+    dif = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] == "diffuse"][0]
+    m["HrDifN"], m["HrDifD"] = i0(dif["n"]), i0(dif["discs"])
+    br = [r for r in L["table"] if r["cluster"] == "Briceno_1"][0]
+    m["HrBriAge"] = f1(10 ** br["log_age"] / 1e6)
+    n80 = [r for r in L["table"] if r["cluster"] == "NGC_1980"][0]
+    m["HrNgcN"], m["HrNgcD"], m["HrNgcAge"] = i0(n80["n"]), i0(n80["discs"]), f1(10 ** n80["log_age"] / 1e6)
+    od = L["clustered_vs_diffuse"]["ONC"]
+    m["HrOncDifN"], m["HrOncDifD"], m["HrOncP"] = i0(od["diffuse_n"]), i0(od["diffuse_discs"]), f2(od["fisher_p"])
+    A = L["across_clusters"]
+    m["HrAcrossN"], m["HrAcrossRho"], m["HrAcrossP"] = i0(A["n"]), f"{A['spearman_disc_age']:+.2f}", f2(A["p_disc_age"])
+    for name, t in (("named group x cluster label", "HrStrata"), ("diffuse stars only", "HrDif")):
+        r = L["tests"][name]
+        m[f"{t}OR"], m[f"{t}ORlo"], m[f"{t}ORhi"], m[f"{t}P"] = f2(r["odds_ratio_per_lambda"]), f2(r["or_ci95"][0]), f2(r["or_ci95"][1]), pval(r["p_perm"])
+        m[f"{t}N"] = i0(r["n"])
+    claims.update({
+        "young tail: the youngest fifth by CIDA lithium avoids the dense parts (interval below 1)": Y["age_li"]["young_fifth"]["or_ci95"][1] < 1,
+        "young tail: the lithium difference is larger at the young end than at the median":
+            Y["age_li"]["quantile_shift"]["in_sd"][0] > Y["age_li"]["quantile_shift"]["in_sd"][2],
+        "populations: the cold 25 Ori component is disc-poor (Fisher p < 0.01) and older by lithium and log g (p < 0.01)":
+            VP["cold_vs_hot"]["25 Ori/OB1a"]["fisher_p"] < 0.01 and VP["cold_vs_hot"]["25 Ori/OB1a"]["age_li"]["mannwhitney_p"] < 0.01
+            and VP["cold_vs_hot"]["25 Ori/OB1a"]["age_logg"]["mannwhitney_p"] < 0.01,
+        "populations: the cold ONC component is disc-poorer (p < 0.05) and older by log g":
+            VP["cold_vs_hot"]["ONC"]["fisher_p"] < 0.05 and VP["cold_vs_hot"]["ONC"]["age_logg"]["cold_median"] > VP["cold_vs_hot"]["ONC"]["age_logg"]["hot_median"],
+        "populations: the cold components are cold in radial velocity too (sd below half the warm one)":
+            RV["by_group"]["25 Ori/OB1a"]["cold"]["rv_sd"] < 0.5 * RV["by_group"]["25 Ori/OB1a"]["hot"]["rv_sd"]
+            and RV["by_group"]["ONC"]["cold"]["rv_sd"] < 0.5 * RV["by_group"]["ONC"]["mid"]["rv_sd"],
+        "populations: the 3D mixture of 25 Ori agrees with the sky-plane split for > 90% of stars": M3["agreement_cold"] > 0.9,
+        "literature: the compact 25 Ori clusters (Briceno 1, ASCC 20, ASCC 21) have no discs": sum(r["discs"] for r in core) == 0,
+        "literature: across Hunt & Reffert clusters, older ones have fewer discs (rho < 0, p < 0.05)": A["spearman_disc_age"] < 0 and A["p_disc_age"] < 0.05,
+        "velocity-component strata weaken the effect (odds nearer 1, permutation p > 0.05)":
+            VP["tests"]["velocity components"]["odds_ratio_per_lambda"] > ori["odds_ratio_per_lambda"] and VP["tests"]["velocity components"]["p_perm"] > 0.05,
+        "the effect persists among the stars in no Hunt & Reffert cluster (interval below 1)": L["tests"]["diffuse stars only"]["or_ci95"][1] < 1,
     })
 
     bad = [k for k, v in claims.items() if not v]

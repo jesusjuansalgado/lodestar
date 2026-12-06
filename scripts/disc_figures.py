@@ -9,9 +9,10 @@ problem (25 Ori on the sky, and what else could make discs rarer where Lambda*
 is high), and a fourth separates age and environment (disc_age_env.py,
 disc_ges.py).
 
-A fifth shows the DR4 traceback of the Orion groups (disc_traceback.py).
+A fifth shows the DR4 traceback of the Orion groups (disc_traceback.py), and a
+sixth the two kinematic populations of 25 Ori (disc_generations.py, disc_populations.py).
 
-    python scripts/disc_figures.py   -> figures/disc_{forest,fraction,problem,age_env,traceback}.pdf/.png
+    python scripts/disc_figures.py   -> figures/disc_{forest,fraction,problem,age_env,traceback,populations}.pdf/.png
 """
 import json
 
@@ -346,9 +347,51 @@ def traceback():
     save(fig, "disc_traceback")
 
 
+def populations():
+    """25 Ori: the cold and the warm kinematic populations, in velocity and on the sky, with the discs."""
+    from astropy.table import Table
+    GN = load("results_disc_generations.json")["velocity_populations"]["cold_vs_hot"]["25 Ori/OB1a"]
+    t = Table.read(DATA / "disc_orion_components.ecsv")
+    t = t[np.asarray(t["grp_all"]).astype(str) == "25 Ori/OB1a"]
+    vc = np.asarray(t["vcomp"]).astype(str)
+    cold = vc == "25 Ori/OB1a|cold"
+    warm = np.isin(vc, ["25 Ori/OB1a|mid", "25 Ori/OB1a|hot"])
+    disc = np.asarray(t["disc"], int) == 1
+    vx, vy = np.asarray(t["vx"], float), np.asarray(t["vy"], float)
+    vx, vy = vx - np.median(vx[cold | warm]), vy - np.median(vy[cold | warm])
+    l, b = np.asarray(t["l"], float), np.asarray(t["b"], float)
+    COLD, WARM = "#257de0", "#f47230"
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 3.0))
+    for ax, x, y in ((a1, vx, vy), (a2, l, b)):
+        ax.scatter(x[warm], y[warm], s=6, color=WARM, lw=0, alpha=0.7)
+        ax.scatter(x[cold], y[cold], s=6, color=COLD, lw=0, alpha=0.8)
+        ax.scatter(x[disc & (cold | warm)], y[disc & (cold | warm)], s=40, facecolors="none", edgecolors="0.1", lw=1.1)
+        ax.tick_params(labelsize=7)
+        for side in ("right", "top"):
+            ax.spines[side].set_visible(False)
+    a1.set_xlim(-4.5, 4.5); a1.set_ylim(-4.5, 4.5); a1.set_aspect("equal")
+    a1.set_xlabel("tangential velocity, x (km/s)", fontsize=7.5)
+    a1.set_ylabel("tangential velocity, y (km/s)", fontsize=7.5)
+    a1.set_title("(a) 25 Ori in velocity", fontsize=7.5, loc="left")
+    a1.text(-4.3, 4.2, f"cold: {GN['cold_discs']} discs / {GN['cold_n']} test stars", fontsize=6.8, color="0.15", va="top")
+    a1.text(-4.3, 3.6, f"warm: {GN['hot_discs']} / {GN['hot_n']}", fontsize=6.8, color="0.15", va="top")
+    a2.set_xlim(*sorted(a2.get_xlim(), reverse=True))
+    a2.set_aspect("equal", adjustable="datalim")
+    a2.set_xlabel(r"Galactic longitude $\ell$ (deg)", fontsize=7.5)
+    a2.set_ylabel(r"Galactic latitude $b$ (deg)", fontsize=7.5)
+    a2.set_title("(b) the same stars on the sky", fontsize=7.5, loc="left")
+    a2.scatter([], [], s=12, color=COLD, label=f"cold (median $\\Lambda^*$ {GN['cold_lam_med']:+.1f})")
+    a2.scatter([], [], s=12, color=WARM, label=f"warm ({GN['hot_lam_med']:+.1f})")
+    a2.scatter([], [], s=40, facecolors="none", edgecolors="0.1", label="strong disc")
+    a2.legend(fontsize=6.5, frameon=False, loc="upper left")
+    fig.tight_layout(w_pad=2.5)
+    save(fig, "disc_populations")
+
+
 if __name__ == "__main__":
     main()
     fraction()
     problem()
     age_env()
     traceback()
+    populations()

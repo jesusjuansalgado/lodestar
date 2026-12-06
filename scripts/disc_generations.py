@@ -282,6 +282,13 @@ def velocity_populations(o, rng):
     and the cold components separately.
     """
     from scipy.stats import fisher_exact, mannwhitneyu
+    vel, out = assign_components()
+    oo = join(o, vel["dr4_source_id", "vcomp"], keys="dr4_source_id")
+    return _component_tests(oo, out)
+
+
+def assign_components():
+    """Velocity component ('<group>|cold', '|mid', '|hot', '|single' or '|none') for every star of the four named groups."""
     s, _, _ = dt.sample()
     _, Vp, _, _, _ = dt.frame(s)
     vel = Table({"dr4_source_id": np.asarray(s["dr4_source_id"], np.int64),
@@ -309,7 +316,11 @@ def velocity_populations(o, rng):
         log(f"   {gg:14s} {len(k)} stars: BIC prefers {kb} velocity component(s): "
             + ", ".join(f"{name[j]} {w[j]:.2f} ({disp[j]:.2f} km/s)" for j in order))
     vel["vcomp"] = comp_all.astype(str)
-    oo = join(o, vel["dr4_source_id", "vcomp"], keys="dr4_source_id")
+    return vel, out
+
+
+def _component_tests(oo, out):
+    from scipy.stats import fisher_exact, mannwhitneyu
     g = np.asarray(oo["group"]).astype(str)
     vc = np.asarray(oo["vcomp"]).astype(str)
     disc = np.asarray(oo["disc"], int)
