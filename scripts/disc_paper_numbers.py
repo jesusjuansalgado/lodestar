@@ -82,6 +82,7 @@ def main():
     GN, PO = load("results_disc_generations.json"), load("results_disc_populations.json")
     OG = load("results_disc_origins.json")
     SP = load("results_disc_spectra.json")
+    CK = load("results_disc_checks.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -579,6 +580,101 @@ def main():
         "spectra: within the warm populations, stars with discs do not differ in radial velocity (p > 0.1)": RW["p"] > 0.1,
         "spectra: the DR4 gravity gives nearly six times as many warm stars with a spectroscopic age as APOGEE (5-6x)":
             5 < WW["dr4_logg_res"]["n_test"] / WW["age_logg"]["n_test"] < 6,
+    })
+
+    # ---- step 20: checks of the census and the statistics (disc_checks.py)
+    CE, IJ, TH, SC_, MO, PN, SPA, EM = (CK[k] for k in ("census", "injection", "thresholds", "scale", "models", "populations", "spatial", "embedded"))
+    m["CkSpzN"], m["CkSpzNamed"] = i0(CE["n_classified"]), i0(CE["n_named"])
+    W = CE["wise_given_spitzer"]
+    m["CkSpzNd"] = i0(W["any"][1])
+    for tag, key in (("Strong", "strong"), ("Weak", "weak"), ("False", "none")):
+        m[f"CkRec{tag}K"], m[f"CkRec{tag}N"], m[f"CkRec{tag}"] = i0(W[key][0]), i0(W[key][1]), pct0(W[key][2])
+    DM = CE["detection_model"]["any"]
+    m["CkDetOR"], m["CkDetORlo"], m["CkDetORhi"] = f2(DM["or_lambda"]), f2(DM["or_lambda_ci95"][0]), f2(DM["or_lambda_ci95"][1])
+    BP = CE["by_population"]["strong"]
+    m["CkRecColdK"], m["CkRecColdN"], m["CkRecWarmK"], m["CkRecWarmN"] = (i0(BP["cold"][0]), i0(BP["cold"][1]), i0(BP["warm"][0]), i0(BP["warm"][1]))
+    for tag, key in (("SpzAny", "spitzer_any"), ("SpzStr", "spitzer_strong"), ("SpzWise", "wise_same_stars")):
+        test(m, f"Ck{tag}", CE["tests"][key])
+    m["CkInjPool"], m["CkInjMed"] = i0(IJ["pool_n"]), f2(IJ["pool_median_mag"])
+    m["CkInjP"] = f2(IJ["p_det_mean"])
+    m["CkInjTa"], m["CkInjTb"], m["CkInjTc"] = (f2(x) for x in IJ["p_det_by_tercile"])
+    m["CkInjOR"] = f2(IJ["detection_or_per_lambda"])
+    m["CkInjCold"], m["CkInjWarm"] = f2(IJ["p_det_by_population"]["cold"]), f2(IJ["p_det_by_population"]["warm"])
+    m["CkInjOne"] = pct0(max(IJ["fixed_excess_by_tercile"]["0.1"]))
+    m["CkInjTwo"] = pct0(min(IJ["fixed_excess_by_tercile"]["0.2"]))
+    thr = [v["odds_ratio_per_lambda"] for v in TH.values()]
+    m["CkThrLo"], m["CkThrHi"] = f2(min(thr)), f2(max(thr))
+    test(m, "CkThrEight", TH["8sigma"])
+    test(m, "CkThrAmp", TH["4sigma_0.3mag"])
+    m["CkKstar"] = pct0(SC_["k_star_fraction"]["32"])
+    for tag, k in (("Four", "4"), ("Eight", "8"), ("Sixteen", "16"), ("Tt", "32")):
+        test(m, f"CkK{tag}", SC_["fixed_k"][k])
+    test(m, "CkOos", SC_["tracers_without_test_stars"])
+    m["CkOosNtr"], m["CkOosRho"] = i0(SC_["tracers_without_test_stars"]["n_tracers"]), f2(SC_["tracers_without_test_stars"]["corr_with_lam4"])
+    RE = MO["random_effects"]
+    m["CkReOR"], m["CkReORlo"], m["CkReORhi"] = f2(RE["odds"]), f2(RE["ci95"][0]), f2(RE["ci95"][1])
+    m["CkReTau"], m["CkReP"] = f2(RE["tau"]), f2(RE["p_heterogeneity"])
+    for tag, gg in (("Onc", "ONC"), ("Twf", "25 Ori/OB1a"), ("Lam", "$\\lambda$ Ori"), ("Sig", "$\\sigma$ Ori")):
+        r = MO["per_group"][gg]
+        m[f"CkGr{tag}"], m[f"CkGr{tag}lo"], m[f"CkGr{tag}hi"] = f2(r["odds"]), f2(r["ci95"][0]), f2(r["ci95"][1])
+    QQ = MO["quartiles"]
+    m["CkQb"], m["CkQc"], m["CkQd"] = (f2(x) for x in QQ["odds_vs_lowest"][1:])
+    m["CkQra"], m["CkQrd"] = pct(QQ["disc_rate"][0]), pct(QQ["disc_rate"][3])
+    m["CkQp"], m["CkSplP"] = f2(QQ["p_vs_linear"]), f2(MO["spline"]["p_nonlinear"])
+    for tag, key in (("None", "neither"), ("Pop", "population only"), ("Lam", "density only"), ("Both", "both")):
+        r = PN[key]
+        m[f"CkPn{tag}G"], m[f"CkPn{tag}C"], m[f"CkPn{tag}W"] = f2(r["group"]["median"]), f2(r["components"]["median"]), f2(r["warm"]["median"])
+        m[f"CkPn{tag}Glo"], m[f"CkPn{tag}Ghi"] = f2(r["group"]["ci95"][0]), f2(r["group"]["ci95"][1])
+        m[f"CkPn{tag}Wlo"], m[f"CkPn{tag}Whi"] = f2(r["warm"]["ci95"][0]), f2(r["warm"]["ci95"][1])
+        m[f"CkPn{tag}Fp"] = pct0(r["warm_significant_fraction"])
+    m["CkPnPopShare"] = pct0(np.log(PN["population only"]["group"]["median"]) / np.log(PN["observed"]["group"]))
+    m["CkPnBothRem"] = pct0(PN["both"]["share_removed_by_components"])
+    for tag, amp in (("A", "0.5"), ("B", "1.0")):
+        for t_ in ("perm", "wald", "block"):
+            m[f"CkSpa{t_.capitalize()}{tag}"] = pct0(SPA[amp][t_])
+    p3 = [EM[g]["rows"]["0.3"]["p_enc"]["1.0"] for g in EM]
+    p1 = [EM[g]["rows"]["0.1"]["p_enc"]["1.0"] for g in EM]
+    pbig = [EM[g]["rows"]["1.0"]["p_enc"]["1.0"] for g in EM]
+    d3 = [EM[g]["rows"]["0.3"]["density"] for g in EM]
+    m["CkEmbThreeLo"], m["CkEmbThreeHi"] = pct0(min(p3)), pct0(max(p3))
+    m["CkEmbOneLo"], m["CkEmbOneHi"] = pct0(min(p1)), pct0(max(p1))
+    m["CkEmbBig"] = pct(max(pbig))
+    m["CkEmbRhoLo"], m["CkEmbRhoHi"] = sci(min(d3)), sci(max(d3))
+    claims.update({
+        "checks: injected discs are found equally at all Lambda* (detection odds per unit within 0.95-1.05; terciles within 0.03)":
+            0.95 < IJ["detection_or_per_lambda"] < 1.05 and np.ptp(IJ["p_det_by_tercile"]) < 0.03,
+        "checks: injected discs are found equally in the cold and warm populations (within 0.03)":
+            abs(IJ["p_det_by_population"]["cold"] - IJ["p_det_by_population"]["warm"]) < 0.03,
+        "checks: a 0.2 mag excess is found in > 90% and a 0.1 mag excess in < 10% of stars":
+            min(IJ["fixed_excess_by_tercile"]["0.2"]) > 0.9 and max(IJ["fixed_excess_by_tercile"]["0.1"]) < 0.1,
+        "checks: every WISE threshold variant gives odds < 0.7 with the interval below 1":
+            all(v["odds_ratio_per_lambda"] < 0.7 and v["or_ci95"][1] < 1 for v in TH.values()),
+        "checks: WISE finds most Spitzer strong discs (> 70%) and few weak ones (< 40%)": W["strong"][2] > 0.7 and W["weak"][2] < 0.4,
+        "checks: the Spitzer-classified subsample is inconclusive (all three intervals include 1)":
+            all(CE["tests"][k]["or_ci95"][0] < 1 < CE["tests"][k]["or_ci95"][1] for k in ("spitzer_any", "spitzer_strong", "wise_same_stars")),
+        "checks: the detection gradient among Spitzer discs is unconstrained (interval includes 1)": DM["or_lambda_ci95"][0] < 1 < DM["or_lambda_ci95"][1],
+        "checks: the largest scale is selected for > 90% of test stars, and fixing it changes the odds by < 0.05":
+            SC_["k_star_fraction"]["32"] > 0.9 and abs(SC_["fixed_k"]["32"]["odds_ratio_per_lambda"] - SC_["selected"]["odds"]) < 0.05,
+        "checks: every fixed scale gives odds < 1, growing weaker towards small scales":
+            all(SC_["fixed_k"][k]["odds_ratio_per_lambda"] < 1 for k in ("4", "8", "16", "32"))
+            and SC_["fixed_k"]["4"]["odds_ratio_per_lambda"] > SC_["fixed_k"]["32"]["odds_ratio_per_lambda"],
+        "checks: Lambda* from tracers without the test stars keeps the effect (odds < 0.7, p < 0.01)":
+            SC_["tracers_without_test_stars"]["odds_ratio_per_lambda"] < 0.7 and SC_["tracers_without_test_stars"]["p_perm"] < 0.01,
+        "checks: random group slopes keep the effect (interval below 1) with no significant heterogeneity (p > 0.1)":
+            RE["ci95"][1] < 1 and RE["p_heterogeneity"] > 0.1,
+        "checks: every group's odds are below 1": all(r["odds"] < 1 for r in MO["per_group"].values()),
+        "checks: disc odds fall monotonically over Lambda* quartiles, with no significant non-linearity":
+            all(np.diff(QQ["odds_vs_lowest"]) < 0) and QQ["p_vs_linear"] > 0.1 and MO["spline"]["p_nonlinear"] > 0.1,
+        "checks: with no effect, the population tests return ~1 (0.9-1.1) and the warm test is significant at the nominal rate (< 8%)":
+            all(0.9 < PN["neither"][k]["median"] < 1.1 for k in ("group", "components", "warm")) and PN["neither"]["warm_significant_fraction"] < 0.08,
+        "checks: with discs following population only, the component and warm tests return ~1 (0.9-1.1), significant in < 8%":
+            all(0.9 < PN["population only"][k]["median"] < 1.1 for k in ("components", "warm")) and PN["population only"]["warm_significant_fraction"] < 0.08,
+        "checks: with discs following density only, splitting by population removes nothing (components within 0.03 of groups)":
+            abs(PN["density only"]["components"]["median"] - PN["density only"]["group"]["median"]) < 0.03,
+        "checks: population membership alone produces a weaker group-level effect than observed (median > observed)":
+            PN["population only"]["group"]["median"] > PN["observed"]["group"],
+        "checks: a compact embedded phase (r_h 0.3 pc) gives encounter probabilities of 1-20%, a 1 pc one < 1%":
+            0.01 < min(p3) and max(p3) < 0.2 and max(pbig) < 0.01,
     })
 
     bad = [k for k, v in claims.items() if not v]

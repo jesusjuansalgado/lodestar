@@ -7,7 +7,7 @@ environment. This page records what was done, in which script, what each step
 found, and how the interpretation changed along the way. Every number in the
 accompanying paper is a macro in [`data/numbers_disc.tex`](../data/numbers_disc.tex),
 written by `scripts/disc_paper_numbers.py` from the result files in `data/`;
-that script also checks 86 statements the text makes. The numbers quoted
+that script also checks 104 statements the text makes. The numbers quoted
 below are from those files at the time of writing; the macros are
 authoritative.
 
@@ -21,32 +21,50 @@ authoritative.
   density have a strong disc, 2.6 % at the highest, 7.2 % expected with no
   effect. Robust to the clustering of stars on the sky, blending, the nebular
   background, extinction, the far-UV field, parallax noise and age as a
-  stratum or covariate.
-- **It is not caused by encounters.** The test stars sit at no more than
+  stratum or covariate. Not manufactured by the census or the statistics
+  (step 20): discs injected into the WISE photometry are recovered equally
+  at all Λ\* (0.61 / 0.61 / 0.61 by tercile) and in both populations; WISE
+  thresholds from 3 to 8σ give 0.57–0.63; every fixed neighbour scale gives
+  odds below 1 (k = 32: 0.61), and Λ\* from tracers that exclude all test
+  stars gives 0.58; per-group slopes agree (random-slope model 0.63
+  [0.49, 0.81]); and simulations show the population split neither creates
+  nor absorbs a density effect.
+- **Encounters are unlikely to explain it after the groups began to expand.**
+  The test stars sit at no more than
   ~10² stars pc⁻³ (upper bound), two orders of magnitude below the ~10⁴ pc⁻³
   where tidal truncation matters; traced back with DR4 proper motions they
   were at most a few times denser since their groups began to expand, and the
   past densities do not predict the missing discs. The effect is as strong in
   the sparsest groups, and the relative density predicts discs better than
-  the absolute density.
+  the absolute density. The traceback cannot reach the embedded phase: had
+  the groups begun as compact clusters with half-mass radii of 0.3 pc,
+  encounters within 100 au would have reached a few to ~10 % of stars in
+  1 Myr, so encounters at that stage cannot be excluded.
 - **Part of it records star-formation history.** In 25 Ori and the ONC the
   dense parts are kinematically cold populations (cold in radial velocity
   too), older by lithium and surface gravity, with almost no discs (25 Ori: 2
   of 278 test stars, against 25 of 459 in its warmer population). Their age
   difference predicts their difference in discs. In 25 Ori the warmer,
-  younger population streams out of the cold cluster: its material left the
-  cluster ~8.5 Myr ago, before its stars formed (≈5.7 Myr by log g).
+  younger population streams out of the cold cluster (traced back, together
+  ~8.5 Myr ago; ≈5.7 Myr old by log g), consistent with a second generation
+  formed from material that left the cluster, though formation in a cloud
+  whose fragments were already moving apart, or superposed independent
+  populations, fit the same data.
   Separating the populations removes about a quarter of the effect.
-- **A weaker effect remains within the populations** (0.68 [0.47, 0.97] in
+- **A weaker association remains within the populations, of unresolved
+  origin** (0.68 [0.47, 0.97] in
   the warmer components), not removed by finer kinematic splits, and not by
   age either: with spectroscopic gravities from GALAH DR4, LAMOST DR11,
   APOGEE DR17 and the DR4 source table for 641 warm stars (nearly six times
   the APOGEE sample), the odds go from 0.68 to 0.69 with age in the model, and
   the age gradient with Λ\* is close to zero (Spearman +0.05). The same
   gravities confirm that the cold 25 Ori population is older (p ≤ 0.004 in
-  each survey). Its cause is open: the embedded phase before the groups
-  expanded, the restriction to strong discs, or a weak non-dynamical
-  dependence on the surroundings. The denser parts of the warm populations
+  each survey). It is an observational relation, not evidence of an
+  environmental mechanism. Candidate origins: substructure finer than the
+  mixtures resolve, initial disc conditions that depend on the forming clump,
+  the embedded phase (encounters, past FUV), the restriction to strong discs
+  (WISE finds 19 of 23 Spitzer strong discs but 5 of 17 weak or evolved
+  ones), or a weak non-dynamical dependence on the surroundings. The denser parts of the warm populations
   are colder in DR4 radial velocity (Spearman −0.17, p = 0.003), a hint of
   structure that more precise velocities could resolve.
 
@@ -107,6 +125,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 17 | `disc_populations.py` | Hunt & Reffert clusters; radial velocities | the compact 25 Ori clusters have 0 discs in 123; the cold components are cold in radial velocity (96 % agreement in 3D) |
 | 18 | `disc_origins.py` | finer splits; population ages; where the warm stars came from; the residual | ages predict the disc ratio between populations; the warm 25 Ori population streams out of the cold cluster (expansion age 8.8 Myr); 0.68 remains within populations |
 | 19 | `disc_spectra.py` | GALAH, LAMOST, APOGEE DR17 and DR4 gravities and radial velocities: is the residual age? | GALAH lithium fails validation, the gravities pass (DR4: 3104 stars, discs 9.9 % → 2.2 %); the cold 25 Ori population is older in every survey; within the warm populations age leaves the odds at 0.69 (DR4, 641 stars), only GALAH moves them (0.76 → 1.20 in 120 stars); disc stars do not differ in radial velocity |
+| 20 | `disc_checks.py` | could the census or the statistics create the effect? | Spitzer classes for 323 test stars (inconclusive alone); injected discs recovered equally at all Λ\* and in both populations; thresholds 3–8σ give 0.57–0.63; fixed scales k = 4–32 give 0.83–0.61, tracers without test stars 0.58; random group slopes 0.63; population nulls: the split neither creates nor absorbs an effect; smooth-sky nulls calibrate the intervals; a compact embedded phase (r_h 0.3 pc) gives encounter probabilities of a few to ~10 % |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
 | — | `disc_figures.py` | the paper's six figures | `figures/disc_*.pdf` |
 
@@ -127,6 +146,11 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 6. Larger spectroscopic samples (step 19) confirm the older cold population
    but do not find an age gradient within the warm populations: age below
    the resolution of the earlier indicators is now unlikely to be the cause.
+7. A review asked whether the census or the statistics could manufacture the
+   effect, and whether the traceback excludes encounters (step 20). They do
+   not manufacture it; the traceback does not reach the embedded phase. The
+   within-population residual is now described as an association of
+   unresolved origin rather than an environmental effect.
 
 Two earlier readings were corrected on the way: that age was the leading
 explanation (SIMEX, step 10, did not support it as a covariate effect), and
@@ -169,6 +193,7 @@ python disc_generations.py
 python disc_populations.py
 python disc_origins.py
 python disc_spectra.py          # GALAH, LAMOST and APOGEE DR17 from VizieR; DR4 radial velocities from the Gaia archive
+python disc_checks.py           # Spitzer classes from VizieR; the spatial null takes ~20 min
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
 python disc_figures.py
 ```
