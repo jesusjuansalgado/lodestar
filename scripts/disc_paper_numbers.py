@@ -80,6 +80,7 @@ def main():
     AE, GE = load("results_disc_age_env.json"), load("results_disc_ges.json")
     TB = load("results_disc_traceback.json")
     GN, PO = load("results_disc_generations.json"), load("results_disc_populations.json")
+    OG = load("results_disc_origins.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -483,6 +484,59 @@ def main():
         "velocity-component strata weaken the effect (odds nearer 1, permutation p > 0.05)":
             VP["tests"]["velocity components"]["odds_ratio_per_lambda"] > ori["odds_ratio_per_lambda"] and VP["tests"]["velocity components"]["p_perm"] > 0.05,
         "the effect persists among the stars in no Hunt & Reffert cluster (interval below 1)": L["tests"]["diffuse stars only"]["or_ci95"][1] < 1,
+    })
+
+    # ---- how far populations explain it (disc_origins.py)
+    GR = OG["granularity"]
+    for kind, t in (("velocity", "Vel"), ("position", "Pos"), ("both", "Both")):
+        for K, tk in (("2", "Two"), ("4", "Four"), ("6", "Six")):
+            m[f"Gr{t}{tk}"], m[f"Gr{t}{tk}Sd"] = f2(GR[kind][K]["or_per_lambda"]), f2(GR[kind][K]["lambda_sd_within"])
+    AG = OG["ages"]
+    for gg, t in (("25 Ori/OB1a", "Twf"), ("ONC", "Onc")):
+        a = AG[gg]
+        m[f"Ag{t}TCold"] = f1(a["t_cold_myr"])
+        x = a["age_logg"]
+        m[f"Ag{t}Dt"], m[f"Ag{t}DtLo"], m[f"Ag{t}DtHi"] = f"{x['dlogt']:+.2f}", f"{x['ci95'][0]:+.2f}", f"{x['ci95'][1]:+.2f}"
+        m[f"Ag{t}TWarm"] = f1(x["t_warm_myr"])
+        m[f"Ag{t}PredLo"], m[f"Ag{t}PredHi"] = f1(x["predicted_ratio"]["2.5"]), f1(x["predicted_ratio"]["2.0"])
+        m[f"Ag{t}Obs"], m[f"Ag{t}ObsLo"], m[f"Ag{t}ObsHi"] = f1(a["observed"]["ratio"]), f1(a["observed"]["ratio_ci95"][0]), f1(a["observed"]["ratio_ci95"][1])
+    pr = AG["25 Ori/OB1a"]["dM_raw"]
+    m["AgTwfPhDt"], m["AgTwfPhLo"], m["AgTwfPhHi"], m["AgTwfPhP"] = f"{pr['dlogt']:+.2f}", f"{pr['ci95'][0]:+.2f}", f"{pr['ci95'][1]:+.2f}", sci(pr["p"])
+    O25 = OG["origin"]["25 Ori/OB1a"]
+    m["ExRho"], m["ExP"] = f"{O25['spearman_r_vout']:+.2f}", sci(O25["p_r_vout"])
+    m["ExAge"], m["ExOut"] = f1(O25["expansion_age_myr"]), pct0(O25["frac_moving_out"])
+    m["ExTmin"], m["ExSepMin"], m["ExSepNow"] = f1(O25["t_min_separation"]), f1(min(O25["separation_pc"])), f1(O25["separation_pc"][0])
+    m["ExWarmTmin"] = f1(O25["t_min_size"])
+    m["ExVoutD"], m["ExVoutN"], m["ExVoutP"] = f2(O25["vout_disc_kms"]), f2(O25["vout_nodisc_kms"]), f2(O25["p_vout_disc"])
+    m["ExOncRho"], m["ExOncP"] = f"{OG['origin']['ONC']['spearman_r_vout']:+.2f}", f2(OG["origin"]["ONC"]["p_r_vout"])
+    RS = OG["residual"]
+    W = RS["warm_test"]
+    m["ResOR"], m["ResORlo"], m["ResORhi"], m["ResORage"] = f2(W["or_lambda"]), f2(W["or_ci95"][0]), f2(W["or_ci95"][1]), f2(W["or_lambda_with_age"])
+    m["ResN"], m["ResNd"] = i0(W["n"]), i0(W["n_disc"])
+    grads = [x for g in RS["gradients"].values() for x in g.values()]
+    m["ResRhoMax"] = f2(max(abs(x["spearman"]) for x in grads))
+    obs_in = lambda a, lo, hi: a["observed"]["ratio_ci95"][0] <= lo and hi <= a["observed"]["ratio_ci95"][1] * 1.0001
+    claims.update({
+        "ages: the cold components of 25 Ori and the ONC are older by log g (interval above 0)":
+            all(AG[g]["age_logg"]["ci95"][0] > 0 for g in ("25 Ori/OB1a", "ONC")),
+        "ages: the predicted warm/cold disc ratio (tau 2-2.5 Myr) lies within the observed interval for 25 Ori and the ONC":
+            all(AG[g]["observed"]["ratio_ci95"][0] <= AG[g]["age_logg"]["predicted_ratio"]["2.5"] and
+                AG[g]["age_logg"]["predicted_ratio"]["2.0"] <= AG[g]["observed"]["ratio_ci95"][1] for g in ("25 Ori/OB1a", "ONC")),
+        "ages: photometry on clear sightlines also finds the cold 25 Ori component older (p < 0.05)": pr["p"] < 0.05 and pr["dlogt"] > 0,
+        "origin: the warm 25 Ori stars stream out of the cold cluster (Spearman > 0.5, > 90% moving out)":
+            O25["spearman_r_vout"] > 0.5 and O25["p_r_vout"] < 1e-10 and O25["frac_moving_out"] > 0.9,
+        "origin: traced back, the warm population sat on the cold cluster (within 5 pc) 7-10 Myr ago":
+            min(O25["separation_pc"]) < 5 and 7 <= O25["t_min_separation"] <= 10,
+        "origin: the warm population left the cluster earlier than its log g age (born on the move)":
+            O25["expansion_age_myr"] > AG["25 Ori/OB1a"]["age_logg"]["t_warm_myr"] and O25["t_min_separation"] > AG["25 Ori/OB1a"]["age_logg"]["t_warm_myr"],
+        "origin: warm stars with discs do not move out faster (p > 0.1)": O25["p_vout_disc"] > 0.1,
+        "granularity: the first velocity split weakens the effect more than the first position split":
+            GR["velocity"]["2"]["or_per_lambda"] > GR["position"]["2"]["or_per_lambda"],
+        "granularity: finer velocity splits do not remove the effect (odds 0.65-0.85 for K = 2-6)":
+            all(0.65 <= GR["velocity"][str(K)]["or_per_lambda"] <= 0.85 for K in range(2, 7)),
+        "residual: within the warm populations the effect remains (interval below 1) and an age covariate barely moves it":
+            W["or_ci95"][1] < 1 and abs(W["or_lambda_with_age"] - W["or_lambda"]) < 0.05,
+        "residual: no age gradient with Lambda* within the warm populations (all p > 0.05)": all(x["p"] > 0.05 for x in grads),
     })
 
     bad = [k for k, v in claims.items() if not v]

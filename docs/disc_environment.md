@@ -1,0 +1,164 @@
+# Discs and local stellar density in Upper Scorpius and Orion
+
+An application of LODESTAR to a physical question: **do protoplanetary discs
+depend on the local density of young stars?** Close encounters and far-UV
+radiation can both truncate discs, so disc survival may depend on a star's
+environment. This page records what was done, in which script, what each step
+found, and how the interpretation changed along the way. Every number in the
+accompanying paper is a macro in [`data/numbers_disc.tex`](../data/numbers_disc.tex),
+written by `scripts/disc_paper_numbers.py` from the result files in `data/`;
+that script also checks 78 statements the text makes. The numbers quoted
+below are from those files at the time of writing; the macros are
+authoritative.
+
+## The answer so far
+
+- **Upper Scorpius: no effect.** The odds of having a disc change by 0.99
+  [0.88, 1.12] per unit of Λ\* (a factor two in density relative to the
+  star's surroundings), for all discs and for full discs alike.
+- **Orion: fewer discs towards the dense parts of the groups.** 0.62 [0.48,
+  0.80] per unit Λ\* (p = 0.002); 9.1 % of the stars at the lowest relative
+  density have a strong disc, 2.6 % at the highest, 7.2 % expected with no
+  effect. Robust to the clustering of stars on the sky, blending, the nebular
+  background, extinction, the far-UV field, parallax noise and age as a
+  stratum or covariate.
+- **It is not caused by encounters.** The test stars sit at no more than
+  ~10² stars pc⁻³ (upper bound), two orders of magnitude below the ~10⁴ pc⁻³
+  where tidal truncation matters; traced back with DR4 proper motions they
+  were at most a few times denser since their groups began to expand, and the
+  past densities do not predict the missing discs. The effect is as strong in
+  the sparsest groups, and the relative density predicts discs better than
+  the absolute density.
+- **Part of it records star-formation history.** In 25 Ori and the ONC the
+  dense parts are kinematically cold populations (cold in radial velocity
+  too), older by lithium and surface gravity, with almost no discs (25 Ori: 2
+  of 278 test stars, against 25 of 459 in its warmer population). Their age
+  difference predicts their difference in discs. In 25 Ori the warmer,
+  younger population streams out of the cold cluster: its material left the
+  cluster ~8.5 Myr ago, before its stars formed (≈5.7 Myr by log g).
+  Separating the populations removes about a quarter of the effect.
+- **A weaker effect remains within the populations** (0.68 [0.47, 0.97] in
+  the warmer components), with no measurable age gradient and not removed by
+  finer kinematic splits. Its cause is open: age structure below our
+  resolution, the embedded phase before the groups expanded, or the
+  restriction to strong discs.
+
+The general lesson: a correlation between discs and density can record
+star-formation history rather than an effect of the environment; testing a
+mechanism needs the absolute density, the age, the history of the density and
+the kinematic populations.
+
+## Data
+
+| what | source | used for |
+|---|---|---|
+| samples | the DR3/DR4 common samples of the LODESTAR paper: 9 111 Sco-Cen stars (SigMA), 4 870 Orion stars (Zari et al. 2018) | positions, Λ\* in 3D with DR4 |
+| groups | SigMA groups (Sco-Cen); LODESTAR groups of detected stars (Orion: ONC, 25 Ori/OB1a, λ Ori, σ Ori) | strata |
+| discs, Upper Sco | Luhman & Esplin (2020) infrared census | primary Upper Sco test |
+| discs, both regions | AllWISE W1−W2 excess over the photospheric locus (4σ) | primary Orion test |
+| DR4 indicators | YSO variability, emission-line classes, accretion rates | tested and rejected as disc tracers |
+| far-UV | DR4 hot stars (ESP-HS) and bright O stars; Anania et al. (2026) | radiation tests |
+| extinction | DR4 total Galactic extinction map | clear-sightline tests |
+| ages | APOGEE log g (Kounkel et al. 2018), CIDA lithium (Briceño et al. 2019), Gaia-ESO γ and lithium (DR5.1), photometry | age budget, populations |
+| clusters | Hunt & Reffert (2023) | independent populations and ages |
+| radial velocities | APOGEE, Gaia-ESO | perspective, 3D populations |
+
+## Method
+
+Within strata of group × BP−RP × G (G only in Orion), the mean Λ\* of
+disc-bearing and discless stars is compared against 10 000 permutations of
+Λ\* within strata; the effect size is the odds ratio per unit Λ\* from a
+logistic regression with a fixed effect per stratum. Strata with fewer than
+ten stars, or with only discs or only none, are dropped. The Orion primary
+test uses isolated stars (no Gaia neighbour within 10″ brighter than G + 3),
+a restriction added after the blending check; on all stars the result is the
+same (0.63). A sky-block bootstrap (1° and 2°) gives intervals that respect
+the clustering of stars.
+
+## The pipeline
+
+Run in this order from `scripts/`; each writes a JSON file in `data/`.
+
+| step | script | question | main result |
+|---|---|---|---|
+| 1 | `disc_environment.py` | cross-match the samples with the DR4 disc and accretion indicators | `data/disc_env_*.ecsv` |
+| 2 | `disc_validation.py` | do DR4 indicators track discs? | no: against Luhman & Esplin, the YSO-variability flags carry no information (precision 0.25 at a base rate of 0.24); the T Tauri class is pure (0.97) but finds 16 % of discs |
+| 3, 5 | `disc_density.py` | the primary tests | Upper Sco 0.99; Orion (WISE) 0.63 |
+| 4 | `wise_discs.py` | a uniform WISE classifier | precision 0.99 against Luhman & Esplin; recovers 62 % of Spitzer discs in Orion |
+| 6 | `disc_robustness.py` | blending, nebular background | blending inflates WISE discs in Sco-Cen but cannot create the Orion trend; isolated-star primary 0.62 |
+| 7 | `disc_age.py` | photometric age | the age proxy tracks discs; with an age stratum 0.64 |
+| 8 | `disc_fuv.py` | far-UV (Anania et al.) and clear sightlines | Λ\* keeps its effect with the FUV flux in the model; 0.64 on A₀ ≤ 1 |
+| 9 | `disc_fuv_full.py` | FUV for every star from DR4 hot stars | 0.58 with FUV; FUV goes with more discs |
+| 10 | `disc_specage.py` | APOGEE log g and CIDA lithium; SIMEX | dense parts older; in the APOGEE subsample age does not remove the effect (SIMEX 0.47) |
+| 11 | `disc_scale.py` | sky cells instead of groups | the effect holds within 1–8° cells on group members |
+| 12 | `disc_review.py` | sky blocks, full discs, parallax resampling | Orion block intervals [0.44, 0.78] and [0.45, 0.81]; Upper Sco full discs 1.00 |
+| 13 | `disc_age_env.py` | age budget; absolute density | a smooth age gradient explains 13 % [5, 22]; densities ≤ ~10² pc⁻³, encounters 0.05 % in the densest fifth |
+| 14 | `disc_ges.py` | Gaia-ESO γ and lithium, calibrated on seven clusters of known age | both track disc loss; too few stars for the gradient |
+| 15 | `disc_traceback.py` | straight-line DR4 traceback; projection check | 25 Ori and λ Ori contract to their ages; peak densities ≤ 836 pc⁻³; past density does not predict discs; the signal is in 3D, not a parallax artefact |
+| 16 | `disc_generations.py` | a young tail? kinematic populations (own Gaussian-mixture EM) | cold, dense, older, disc-poor components in 25 Ori and the ONC; velocity-component strata give 0.71 |
+| 17 | `disc_populations.py` | Hunt & Reffert clusters; radial velocities | the compact 25 Ori clusters have 0 discs in 123; the cold components are cold in radial velocity (96 % agreement in 3D) |
+| 18 | `disc_origins.py` | finer splits; population ages; where the warm stars came from; the residual | ages predict the disc ratio between populations; the warm 25 Ori population streams out of the cold cluster (expansion age 8.8 Myr); 0.68 remains within populations |
+| — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
+| — | `disc_figures.py` | the paper's six figures | `figures/disc_*.pdf` |
+
+## How the interpretation changed
+
+1. The first reading of the Orion signal was **encounters**. Absolute
+   densities (step 13) and the traceback (step 15) ruled that out.
+2. The next was **age**, as a smooth gradient: the dense parts are older,
+   but a smooth gradient explains only ~13 % (step 13).
+3. The traceback showed that the disc-bearing outskirts came from the dense
+   centres, and that the projected (2D) contrast misses the signal: the
+   structure is three-dimensional (step 15).
+4. Because disc loss is exponential in age, distinct populations do more
+   than a smooth gradient with the same mean age. Kinematic populations
+   (steps 16–17) and their ages (step 18) explain the difference between
+   populations, and reveal 25 Ori's two-step history.
+5. A weaker within-population effect remains, unexplained (step 18).
+
+Two earlier readings were corrected on the way: that age was the leading
+explanation (SIMEX, step 10, did not support it as a covariate effect), and
+that the effect was group-scale only (step 11 showed that was sample
+composition).
+
+## Caveats
+
+- Orion discs are WISE W1−W2 strong discs; weak discs may behave
+  differently.
+- Λ\* is a contrast relative to each star's surroundings; absolute densities
+  are bounds, with an assumed completeness factor of 3 (2–5).
+- The traceback is ballistic and two-dimensional on the sky; it does not
+  follow bound stars or reach the embedded phase.
+- Velocity populations come from Gaussian mixtures; the ONC decomposition is
+  sensitive to the settings, 25 Ori's is stable and confirmed in radial
+  velocity.
+- Absolute ages rest on literature calibrations (Hunt & Reffert ages,
+  Hayashi contraction for log g, τ = 2–5 Myr for the disc decline).
+
+## Reproducing
+
+```bash
+cd scripts
+python disc_environment.py      # needs network access to the Gaia archives (see the README on DR4 access)
+python disc_validation.py
+python wise_discs.py
+python disc_density.py
+python disc_robustness.py
+python disc_age.py
+python disc_fuv.py
+python disc_fuv_full.py
+python disc_specage.py
+python disc_scale.py
+python disc_review.py
+python disc_age_env.py
+python disc_ges.py
+python disc_traceback.py
+python disc_generations.py
+python disc_populations.py
+python disc_origins.py
+python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
+python disc_figures.py
+```
+
+Reference catalogues are fetched from VizieR on first use and cached in
+`data/` (not committed).
