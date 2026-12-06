@@ -1,9 +1,21 @@
-# Discs and local stellar density in Upper Scorpius and Orion
+# Protoplanetary discs and local stellar density in Upper Scorpius and Orion: environment or formation history?
 
 An application of LODESTAR to a physical question: **do protoplanetary discs
-depend on the local density of young stars?** Close encounters and far-UV
-radiation can both truncate discs, so disc survival may depend on a star's
-environment. This page records what was done, in which script, what each step
+depend on the local density of young stars, and if they seem to, is that the
+environment acting on discs or a record of how the region formed?** Close
+encounters and far-UV radiation can both truncate discs, so disc survival may
+depend on a star's environment; but young associations are also built from
+populations of different ages and kinematic histories, superposed in space.
+
+**The central message.** The spatial distribution of protoplanetary discs in
+young stellar associations is not necessarily a direct tracer of the
+present-day physical environment. In Orion, a substantial part of the
+relation between density contrast and disc occurrence (about a third in
+log-odds) reflects the superposition of stellar populations with different
+ages and kinematic histories. A weaker association remains within these
+populations, but its physical origin is not established.
+
+This page records what was done, in which script, what each step
 found, and how the interpretation changed along the way. Every number in the
 accompanying paper is a macro in [`data/numbers_disc.tex`](../data/numbers_disc.tex),
 written by `scripts/disc_paper_numbers.py` from the result files in `data/`;
@@ -68,10 +80,12 @@ authoritative.
   are colder in DR4 radial velocity (Spearman −0.17, p = 0.003), a hint of
   structure that more precise velocities could resolve.
 
-The general lesson: a correlation between discs and density can record
-star-formation history rather than an effect of the environment; testing a
-mechanism needs the absolute density, the age, the history of the density and
-the kinematic populations.
+The general lesson: where discs are found in a young association is not
+necessarily a direct tracer of its present-day environment. A correlation
+between discs and density can record star-formation history rather than an
+effect of the environment; testing a mechanism needs the absolute density,
+the age, the history of the density and the kinematic populations, and an
+association that survives all of them is still not a mechanism.
 
 ## Data
 
