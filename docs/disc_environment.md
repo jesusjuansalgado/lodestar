@@ -7,7 +7,7 @@ environment. This page records what was done, in which script, what each step
 found, and how the interpretation changed along the way. Every number in the
 accompanying paper is a macro in [`data/numbers_disc.tex`](../data/numbers_disc.tex),
 written by `scripts/disc_paper_numbers.py` from the result files in `data/`;
-that script also checks 78 statements the text makes. The numbers quoted
+that script also checks 86 statements the text makes. The numbers quoted
 below are from those files at the time of writing; the macros are
 authoritative.
 
@@ -38,10 +38,17 @@ authoritative.
   cluster ~8.5 Myr ago, before its stars formed (≈5.7 Myr by log g).
   Separating the populations removes about a quarter of the effect.
 - **A weaker effect remains within the populations** (0.68 [0.47, 0.97] in
-  the warmer components), with no measurable age gradient and not removed by
-  finer kinematic splits. Its cause is open: age structure below our
-  resolution, the embedded phase before the groups expanded, or the
-  restriction to strong discs.
+  the warmer components), not removed by finer kinematic splits, and not by
+  age either: with spectroscopic gravities from GALAH DR4, LAMOST DR11,
+  APOGEE DR17 and the DR4 source table for 641 warm stars (nearly six times
+  the APOGEE sample), the odds go from 0.68 to 0.69 with age in the model, and
+  the age gradient with Λ\* is close to zero (Spearman +0.05). The same
+  gravities confirm that the cold 25 Ori population is older (p ≤ 0.004 in
+  each survey). Its cause is open: the embedded phase before the groups
+  expanded, the restriction to strong discs, or a weak non-dynamical
+  dependence on the surroundings. The denser parts of the warm populations
+  are colder in DR4 radial velocity (Spearman −0.17, p = 0.003), a hint of
+  structure that more precise velocities could resolve.
 
 The general lesson: a correlation between discs and density can record
 star-formation history rather than an effect of the environment; testing a
@@ -60,8 +67,9 @@ the kinematic populations.
 | far-UV | DR4 hot stars (ESP-HS) and bright O stars; Anania et al. (2026) | radiation tests |
 | extinction | DR4 total Galactic extinction map | clear-sightline tests |
 | ages | APOGEE log g (Kounkel et al. 2018), CIDA lithium (Briceño et al. 2019), Gaia-ESO γ and lithium (DR5.1), photometry | age budget, populations |
+| more ages | GALAH DR4 (Buder et al. 2025), LAMOST DR11 (low and medium resolution), APOGEE DR17 (Abdurro'uf et al. 2022), DR4 `gaia_source` log g | residual at fixed T_eff; validated against disc loss and APOGEE |
 | clusters | Hunt & Reffert (2023) | independent populations and ages |
-| radial velocities | APOGEE, Gaia-ESO | perspective, 3D populations |
+| radial velocities | APOGEE, Gaia-ESO, LAMOST MRS, DR4 `gaia_source` (median error 5.6 km/s) | perspective, 3D populations |
 
 ## Method
 
@@ -98,6 +106,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 16 | `disc_generations.py` | a young tail? kinematic populations (own Gaussian-mixture EM) | cold, dense, older, disc-poor components in 25 Ori and the ONC; velocity-component strata give 0.71 |
 | 17 | `disc_populations.py` | Hunt & Reffert clusters; radial velocities | the compact 25 Ori clusters have 0 discs in 123; the cold components are cold in radial velocity (96 % agreement in 3D) |
 | 18 | `disc_origins.py` | finer splits; population ages; where the warm stars came from; the residual | ages predict the disc ratio between populations; the warm 25 Ori population streams out of the cold cluster (expansion age 8.8 Myr); 0.68 remains within populations |
+| 19 | `disc_spectra.py` | GALAH, LAMOST, APOGEE DR17 and DR4 gravities and radial velocities: is the residual age? | GALAH lithium fails validation, the gravities pass (DR4: 3104 stars, discs 9.9 % → 2.2 %); the cold 25 Ori population is older in every survey; within the warm populations age leaves the odds at 0.69 (DR4, 641 stars), only GALAH moves them (0.76 → 1.20 in 120 stars); disc stars do not differ in radial velocity |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
 | — | `disc_figures.py` | the paper's six figures | `figures/disc_*.pdf` |
 
@@ -115,6 +124,9 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
    (steps 16–17) and their ages (step 18) explain the difference between
    populations, and reveal 25 Ori's two-step history.
 5. A weaker within-population effect remains, unexplained (step 18).
+6. Larger spectroscopic samples (step 19) confirm the older cold population
+   but do not find an age gradient within the warm populations: age below
+   the resolution of the earlier indicators is now unlikely to be the cause.
 
 Two earlier readings were corrected on the way: that age was the leading
 explanation (SIMEX, step 10, did not support it as a covariate effect), and
@@ -156,6 +168,7 @@ python disc_traceback.py
 python disc_generations.py
 python disc_populations.py
 python disc_origins.py
+python disc_spectra.py          # GALAH, LAMOST and APOGEE DR17 from VizieR; DR4 radial velocities from the Gaia archive
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
 python disc_figures.py
 ```
