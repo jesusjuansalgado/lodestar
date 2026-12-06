@@ -1,0 +1,144 @@
+{
+ "accretion": {
+  "n_matched": 355,
+  "by_group": {
+   "ONC": 15,
+   "25 Ori/OB1a": 297,
+   "$\\lambda$ Ori": 0,
+   "$\\sigma$ Ori": 43
+  },
+  "classes": {
+   "C": 9,
+   "CW": 12,
+   "W": 334
+  },
+  "wise_disc_rate_by_class": {
+   "C": [
+    6,
+    9
+   ],
+   "CW": [
+    2,
+    12
+   ],
+   "W": [
+    7,
+    334
+   ]
+  },
+  "tests": {
+   "C vs W": {
+    "n": 215,
+    "n_disc": 7,
+    "p_perm": 0.9197080291970803,
+    "odds_ratio_per_lambda": 0.7758884233463891,
+    "or_ci95": [
+     0.37206445651461134,
+     1.6180068666658682
+    ]
+   },
+   "C+CW vs W": {
+    "n": 319,
+    "n_disc": 18,
+    "p_perm": 0.10128987101289871,
+    "odds_ratio_per_lambda": 0.6254979719391977,
+    "or_ci95": [
+     0.38802253199049846,
+     1.0083118392455357
+    ]
+   },
+   "C vs W, WISE-discless only": {
+    "n": 151,
+    "n_disc": 2,
+    "p_perm": 0.9578042195780422,
+    "odds_ratio_per_lambda": 0.8842015420503232,
+    "or_ci95": [
+     0.27543739186582583,
+     2.8384394786348213
+    ]
+   },
+   "WISE disc, same stars": {
+    "n": 223,
+    "n_disc": 11,
+    "p_perm": 0.1932806719328067,
+    "odds_ratio_per_lambda": 0.6340517308324534,
+    "or_ci95": [
+     0.3404690502032472,
+     1.1807874963425842
+    ]
+   }
+  }
+ },
+ "alma_sigma_ori": {
+  "n_catalogue": 92,
+  "n_matched": 8,
+  "n_used": 8,
+  "n_detected": 3,
+  "lambda": {
+   "slope": 0.022386275186922617,
+   "se": 0.11352373670121199,
+   "mstar_slope": 0.6412808881596392,
+   "scatter": 0.26862766017512474
+  },
+  "lambda_and_distance": {
+   "lambda_slope": -0.10580445420316006,
+   "lambda_se": 0.16173115019054166,
+   "logd_slope": -0.6298233906302841,
+   "logd_se": 0.5576055595335406
+  },
+  "distance": {
+   "logd_slope": -0.42872263560475343,
+   "logd_se": 0.35493478005258555
+  },
+  "spearman_lambda_dsig": -0.38095238095238104
+ },
+ "alma_upper_sco": {
+  "n_catalogue": 106,
+  "n_matched": 74,
+  "n_used": 48,
+  "n_detected": 33,
+  "types": {
+   "": 9,
+   "III": 3,
+   "III?": 1,
+   "debris/ev trans": 13,
+   "debris/ev trans?": 7,
+   "evolved": 13,
+   "full": 56,
+   "transitional": 4
+  },
+  "lambda": {
+   "slope": 0.015852510949164404,
+   "se": 0.0746218018066714,
+   "mstar_slope": 1.7951622214345697,
+   "scatter": 0.7030069681192347
+  }
+ },
+ "mass": {
+  "interaction_per_mag": 0.906879734862165,
+  "interaction_ci95": [
+   0.13637511704440006,
+   6.030651861775556
+  ],
+  "bluer (BP-RP < 2)": {
+   "n": 166,
+   "n_disc": 23,
+   "odds": 0.662678445843343,
+   "ci95": [
+    0.4173210419266344,
+    1.0522899122411142
+   ],
+   "disc_fraction": 0.13855421686746988
+  },
+  "redder (BP-RP >= 2)": {
+   "n": 989,
+   "n_disc": 60,
+   "odds": 0.6044427341378619,
+   "ci95": [
+    0.4480001365120304,
+    0.8155154185812241
+   ],
+   "disc_fraction": 0.06066734074823053
+  }
+ }
+}

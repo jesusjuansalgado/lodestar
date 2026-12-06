@@ -347,6 +347,80 @@ def traceback():
     save(fig, "disc_traceback")
 
 
+def checks():
+    """Could the census, the choice of scale or the population split manufacture the correlation?"""
+    C = load("results_disc_checks.json")
+    I, S, M, P = C["injection"], C["scale"], C["models"], C["populations"]
+    COLD, WARM, ALL = "#257de0", "#f47230", "0.15"
+    fig, (a1, a2, a3) = plt.subplots(1, 3, figsize=(7.2, 2.7), gridspec_kw=dict(width_ratios=[1, 1.05, 1.25]))
+    for ax in (a1, a2, a3):
+        ax.tick_params(labelsize=7)
+        for side in ("right", "top"):
+            ax.spines[side].set_visible(False)
+    # (a) detection probability of injected discs against Lambda*, and Spitzer recovery
+    q = I["quintiles"]
+    x = [r["lam_within"] for r in q]
+    a1.plot(x, [r["p_det"] for r in q], "-o", color=ALL, ms=3.5, lw=1.2, label="injected, all", zorder=3)
+    a1.plot(x, [r["p_det_cold"] for r in q], "--", color=COLD, lw=1.0, label="injected, cold population")
+    a1.plot(x, [r["p_det_warm"] for r in q], ":", color=WARM, lw=1.3, label="injected, warm population")
+    cen = C["census"]
+    xm = cen["lambda_tercile_medians_within"]
+    for key, mk, lab in (("strong", "s", "Spitzer strong discs"), ("any", "D", "Spitzer, all discs")):
+        r = cen["by_lambda_tercile"][key]
+        k = np.array([v[0] for v in r]); n = np.array([v[1] for v in r])
+        f = k / n
+        e = np.sqrt(f * (1 - f) / n + 1e-4)
+        a1.errorbar(np.array(xm) + (0.04 if key == "any" else -0.04), f, yerr=e, fmt=mk, ms=3.5, mfc="white", color="0.45",
+                    lw=0.8, capsize=0, label=lab)
+    a1.set_ylim(0, 1.08)
+    a1.set_xlabel(r"$\Lambda^*$ relative to the group mean", fontsize=7.5)
+    a1.set_ylabel("fraction found by WISE", fontsize=7.5)
+    a1.set_title("(a) disc detection against density", fontsize=7.5, loc="left")
+    a1.legend(fontsize=5.6, frameon=False, loc="lower left")
+    # (b) odds at fixed scales and with other constructions of the density
+    rows = [(f"k = {k}", S["fixed_k"][k]["odds_ratio_per_lambda"], *S["fixed_k"][k]["or_ci95"]) for k in ("4", "8", "16", "32")]
+    rows += [(r"$\Lambda^*$ (primary)", S["selected"]["odds"], *S["selected"]["ci95"]),
+             ("tracers without\ntest stars", S["tracers_without_test_stars"]["odds_ratio_per_lambda"], *S["tracers_without_test_stars"]["or_ci95"]),
+             ("random slope\nper group", M["random_effects"]["odds"], *M["random_effects"]["ci95"])]
+    y = np.arange(len(rows))[::-1]
+    for yi, (lab, o, lo, hi) in zip(y, rows):
+        c = ALL if "primary" in lab else "0.4"
+        a2.plot([lo, hi], [yi, yi], color=c, lw=1.1)
+        a2.plot(o, yi, "o" if "primary" in lab else "s", color=c, ms=4 if "primary" in lab else 3.2)
+    a2.axvline(1, color="0.6", lw=0.8, ls="--")
+    a2.set_yticks(y)
+    a2.set_yticklabels([r[0] for r in rows], fontsize=6.5)
+    a2.set_xscale("log")
+    a2.set_xticks([0.4, 0.6, 1.0, 1.5]); a2.set_xticklabels(["0.4", "0.6", "1", "1.5"])
+    a2.set_xlabel(r"odds of a disc per unit $\Lambda$", fontsize=7.5)
+    a2.set_title("(b) choice of scale and of tracers", fontsize=7.5, loc="left")
+    # (c) population nulls
+    scen = [("neither", "neither"), ("population only", "population\nonly"), ("density only", "density\nonly"), ("both", "both\n(fitted)")]
+    tests = [("group", "groups", ALL), ("components", "components", "#7a5cc4"), ("warm", "warm only", WARM)]
+    for i, (key, _) in enumerate(scen):
+        for j, (t, lab, c) in enumerate(tests):
+            r = P[key][t]
+            xx = i + (j - 1) * 0.22
+            a3.plot([xx, xx], r["ci95"], color=c, lw=1.1)
+            a3.plot(xx, r["median"], "o", color=c, ms=3.5, label=lab if i == 0 else None)
+    for j, (t, lab, c) in enumerate(tests):
+        a3.axhline(P["observed"][t], color=c, lw=0.8, ls=(0, (4, 2)), alpha=0.8)
+    a3.axhline(1, color="0.6", lw=0.6)
+    a3.set_yscale("log")
+    a3.set_yticks([0.3, 0.4, 0.6, 1.0, 1.5]); a3.set_yticklabels(["0.3", "0.4", "0.6", "1", "1.5"])
+    a3.set_xticks(range(len(scen)))
+    a3.set_xticklabels([s[1] for s in scen], fontsize=6.3)
+    a3.set_ylabel(r"odds per unit $\Lambda^*$ (simulated)", fontsize=7.5)
+    a3.set_xlabel("simulated discs depend on", fontsize=7.5)
+    a3.set_title("(c) what the population split returns", fontsize=7.5, loc="left")
+    a3.plot([], [], color="0.3", lw=0.8, ls=(0, (4, 2)), label="observed")
+    a3.legend(fontsize=5.6, frameon=False, loc="lower left", ncol=1, handlelength=1.2)
+    a3.set_xlim(-0.5, 3.5)
+    a3.set_ylim(0.28, 1.6)
+    fig.tight_layout(w_pad=1.2)
+    save(fig, "disc_checks")
+
+
 def populations():
     """25 Ori: the cold and the warm kinematic populations, in velocity and on the sky, with the discs."""
     from astropy.table import Table
