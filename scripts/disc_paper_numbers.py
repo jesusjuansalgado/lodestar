@@ -39,6 +39,14 @@ def pct(x): return f"{100 * x:.1f}"
 def pct0(x): return f"{100 * x:.0f}"
 
 
+def sci(p):
+    """A p-value for math mode: 0.011, or 4\\times10^{-5} below 0.001."""
+    if p >= 0.001:
+        return f"{p:.2g}"
+    e = int(np.floor(np.log10(p)))
+    return f"{p / 10 ** e:.1f}\\times10^{{{e}}}"
+
+
 def pval(p):
     if p < 0.001:
         return "0.001"
@@ -71,6 +79,8 @@ def main():
     RV = load("results_disc_review.json")
     AE, GE = load("results_disc_age_env.json"), load("results_disc_ges.json")
     TB = load("results_disc_traceback.json")
+    GN, PO = load("results_disc_generations.json"), load("results_disc_populations.json")
+    OG = load("results_disc_origins.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -401,6 +411,132 @@ def main():
         "projection: the effect holds for the more precise parallaxes": PR["precise_parallaxes"]["or_ci95"][1] < 1,
         "projection: Lambda*_2D adds nothing next to Lambda*_3D (coefficient within 2 sigma of 0)":
             abs(J["coef_second"]) < 2 * J["se_second"] and J["or_ci95"][1] < 1,
+    })
+
+    # ---- one generation or two? (disc_generations.py, disc_populations.py)
+    Y = GN["young_tail"]
+    for ind, t in (("age_li", "Li"), ("dM", "Ph")):
+        r = Y[ind]
+        m[f"Yt{t}N"] = i0(r["n"])
+        m[f"Yt{t}OR"], m[f"Yt{t}ORlo"], m[f"Yt{t}ORhi"] = f2(r["young_fifth"]["or_per_lambda"]), f2(r["young_fifth"]["or_ci95"][0]), f2(r["young_fifth"]["or_ci95"][1])
+        m[f"Yt{t}P"] = pval(r["young_fifth"]["p_perm"])
+        m[f"Yt{t}Qten"], m[f"Yt{t}Qmed"] = f"{r['quantile_shift']['in_sd'][0]:+.2f}", f"{r['quantile_shift']['in_sd'][2]:+.2f}"
+        m[f"Yt{t}Link"] = f2(GN["tail_link"][ind]["or_lambda_with_young"])
+    VP = GN["velocity_populations"]
+    G25, GON = VP["groups"]["25 Ori/OB1a"]["components"], VP["groups"]["ONC"]["components"]
+    m["VcTwfColdW"], m["VcTwfColdS"], m["VcTwfHotS"] = pct0(G25["cold"]["weight"]), f2(G25["cold"]["sigma_kms"]), f2(G25["hot"]["sigma_kms"])
+    m["VcOncColdS"], m["VcOncMidS"] = f2(GON["cold"]["sigma_kms"]), f2(GON["mid"]["sigma_kms"])
+    for gg, t in (("25 Ori/OB1a", "Twf"), ("ONC", "Onc"), ("$\\sigma$ Ori", "Sig")):
+        r = VP["cold_vs_hot"][gg]
+        m[f"Vc{t}ColdN"], m[f"Vc{t}ColdD"], m[f"Vc{t}WarmN"], m[f"Vc{t}WarmD"] = i0(r["cold_n"]), i0(r["cold_discs"]), i0(r["hot_n"]), i0(r["hot_discs"])
+        m[f"Vc{t}ColdF"], m[f"Vc{t}WarmF"] = pct(r["cold_discs"] / r["cold_n"]), pct(r["hot_discs"] / r["hot_n"])
+        m[f"Vc{t}P"] = sci(r["fisher_p"])
+        m[f"Vc{t}ColdLam"], m[f"Vc{t}WarmLam"] = f"{r['cold_lam_med']:+.1f}", f"{r['hot_lam_med']:+.1f}"
+        for ind, ti in (("age_li", "Li"), ("age_logg", "Lg")):
+            if ind in r:
+                m[f"Vc{t}{ti}P"] = sci(r[ind]["mannwhitney_p"])
+    for name, t in (("velocity components", "Strata"), ("hot and single components", "Warm"), ("cold components", "Cold")):
+        r = VP["tests"][name]
+        m[f"Vc{t}OR"], m[f"Vc{t}ORlo"], m[f"Vc{t}ORhi"] = f2(r["odds_ratio_per_lambda"]), f2(r["or_ci95"][0]), f2(r["or_ci95"][1])
+        m[f"Vc{t}P"], m[f"Vc{t}N"] = pval(r["p_perm"]), i0(r["n"])
+    m["VcRemoved"] = pct0(1 - np.log(VP["tests"]["velocity components"]["odds_ratio_per_lambda"]) / np.log(ori["odds_ratio_per_lambda"]))
+    RV = PO["radial"]
+    m["RvTwfColdSd"], m["RvTwfWarmSd"] = f2(RV["by_group"]["25 Ori/OB1a"]["cold"]["rv_sd"]), f2(RV["by_group"]["25 Ori/OB1a"]["hot"]["rv_sd"])
+    m["RvTwfColdN"], m["RvTwfWarmN"] = i0(RV["by_group"]["25 Ori/OB1a"]["cold"]["n"]), i0(RV["by_group"]["25 Ori/OB1a"]["hot"]["n"])
+    m["RvOncColdSd"], m["RvOncMidSd"] = f2(RV["by_group"]["ONC"]["cold"]["rv_sd"]), f2(RV["by_group"]["ONC"]["mid"]["rv_sd"])
+    M3 = RV["mixtures"]["25 Ori/OB1a"]
+    c3 = min(M3["components"], key=lambda c: c["sigma_kms"])
+    m["ThreeTwfAgree"], m["ThreeTwfColdS"] = pct0(M3["agreement_cold"]), f2(c3["sigma_kms"])
+    m["ThreeTwfColdN"], m["ThreeTwfColdD"] = i0(c3["n_test"]), i0(c3["discs"])
+    m["ThreeOncAgree"] = pct0(RV["mixtures"]["ONC"]["agreement_cold"])
+    L = PO["literature"]
+    core = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] in ("Briceno_1", "ASCC_20", "ASCC_21")]
+    m["HrCoreN"], m["HrCoreD"] = i0(sum(r["n"] for r in core)), i0(sum(r["discs"] for r in core))
+    dif = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] == "diffuse"][0]
+    m["HrDifN"], m["HrDifD"] = i0(dif["n"]), i0(dif["discs"])
+    br = [r for r in L["table"] if r["cluster"] == "Briceno_1"][0]
+    m["HrBriAge"] = f1(10 ** br["log_age"] / 1e6)
+    n80 = [r for r in L["table"] if r["cluster"] == "NGC_1980"][0]
+    m["HrNgcN"], m["HrNgcD"], m["HrNgcAge"] = i0(n80["n"]), i0(n80["discs"]), f1(10 ** n80["log_age"] / 1e6)
+    od = L["clustered_vs_diffuse"]["ONC"]
+    m["HrOncDifN"], m["HrOncDifD"], m["HrOncP"] = i0(od["diffuse_n"]), i0(od["diffuse_discs"]), f2(od["fisher_p"])
+    A = L["across_clusters"]
+    m["HrAcrossN"], m["HrAcrossRho"], m["HrAcrossP"] = i0(A["n"]), f"{A['spearman_disc_age']:+.2f}", f2(A["p_disc_age"])
+    for name, t in (("named group x cluster label", "HrStrata"), ("diffuse stars only", "HrDif")):
+        r = L["tests"][name]
+        m[f"{t}OR"], m[f"{t}ORlo"], m[f"{t}ORhi"], m[f"{t}P"] = f2(r["odds_ratio_per_lambda"]), f2(r["or_ci95"][0]), f2(r["or_ci95"][1]), pval(r["p_perm"])
+        m[f"{t}N"] = i0(r["n"])
+    claims.update({
+        "young tail: the youngest fifth by CIDA lithium avoids the dense parts (interval below 1)": Y["age_li"]["young_fifth"]["or_ci95"][1] < 1,
+        "young tail: the lithium difference is larger at the young end than at the median":
+            Y["age_li"]["quantile_shift"]["in_sd"][0] > Y["age_li"]["quantile_shift"]["in_sd"][2],
+        "populations: the cold 25 Ori component is disc-poor (Fisher p < 0.01) and older by lithium and log g (p < 0.01)":
+            VP["cold_vs_hot"]["25 Ori/OB1a"]["fisher_p"] < 0.01 and VP["cold_vs_hot"]["25 Ori/OB1a"]["age_li"]["mannwhitney_p"] < 0.01
+            and VP["cold_vs_hot"]["25 Ori/OB1a"]["age_logg"]["mannwhitney_p"] < 0.01,
+        "populations: the cold ONC component is disc-poorer (p < 0.05) and older by log g":
+            VP["cold_vs_hot"]["ONC"]["fisher_p"] < 0.05 and VP["cold_vs_hot"]["ONC"]["age_logg"]["cold_median"] > VP["cold_vs_hot"]["ONC"]["age_logg"]["hot_median"],
+        "populations: the cold components are cold in radial velocity too (sd below half the warm one)":
+            RV["by_group"]["25 Ori/OB1a"]["cold"]["rv_sd"] < 0.5 * RV["by_group"]["25 Ori/OB1a"]["hot"]["rv_sd"]
+            and RV["by_group"]["ONC"]["cold"]["rv_sd"] < 0.5 * RV["by_group"]["ONC"]["mid"]["rv_sd"],
+        "populations: the 3D mixture of 25 Ori agrees with the sky-plane split for > 90% of stars": M3["agreement_cold"] > 0.9,
+        "literature: the compact 25 Ori clusters (Briceno 1, ASCC 20, ASCC 21) have no discs": sum(r["discs"] for r in core) == 0,
+        "literature: across Hunt & Reffert clusters, older ones have fewer discs (rho < 0, p < 0.05)": A["spearman_disc_age"] < 0 and A["p_disc_age"] < 0.05,
+        "velocity-component strata weaken the effect (odds nearer 1, permutation p > 0.05)":
+            VP["tests"]["velocity components"]["odds_ratio_per_lambda"] > ori["odds_ratio_per_lambda"] and VP["tests"]["velocity components"]["p_perm"] > 0.05,
+        "the effect persists among the stars in no Hunt & Reffert cluster (interval below 1)": L["tests"]["diffuse stars only"]["or_ci95"][1] < 1,
+    })
+
+    # ---- how far populations explain it (disc_origins.py)
+    GR = OG["granularity"]
+    for kind, t in (("velocity", "Vel"), ("position", "Pos"), ("both", "Both")):
+        for K, tk in (("2", "Two"), ("4", "Four"), ("6", "Six")):
+            m[f"Gr{t}{tk}"], m[f"Gr{t}{tk}Sd"] = f2(GR[kind][K]["or_per_lambda"]), f2(GR[kind][K]["lambda_sd_within"])
+    AG = OG["ages"]
+    for gg, t in (("25 Ori/OB1a", "Twf"), ("ONC", "Onc")):
+        a = AG[gg]
+        m[f"Ag{t}TCold"] = f1(a["t_cold_myr"])
+        x = a["age_logg"]
+        m[f"Ag{t}Dt"], m[f"Ag{t}DtLo"], m[f"Ag{t}DtHi"] = f"{x['dlogt']:+.2f}", f"{x['ci95'][0]:+.2f}", f"{x['ci95'][1]:+.2f}"
+        m[f"Ag{t}TWarm"] = f1(x["t_warm_myr"])
+        m[f"Ag{t}PredLo"], m[f"Ag{t}PredHi"] = f1(x["predicted_ratio"]["2.5"]), f1(x["predicted_ratio"]["2.0"])
+        m[f"Ag{t}Obs"], m[f"Ag{t}ObsLo"], m[f"Ag{t}ObsHi"] = f1(a["observed"]["ratio"]), f1(a["observed"]["ratio_ci95"][0]), f1(a["observed"]["ratio_ci95"][1])
+    pr = AG["25 Ori/OB1a"]["dM_raw"]
+    m["AgTwfPhDt"], m["AgTwfPhLo"], m["AgTwfPhHi"], m["AgTwfPhP"] = f"{pr['dlogt']:+.2f}", f"{pr['ci95'][0]:+.2f}", f"{pr['ci95'][1]:+.2f}", sci(pr["p"])
+    O25 = OG["origin"]["25 Ori/OB1a"]
+    m["ExRho"], m["ExP"] = f"{O25['spearman_r_vout']:+.2f}", sci(O25["p_r_vout"])
+    m["ExAge"], m["ExOut"] = f1(O25["expansion_age_myr"]), pct0(O25["frac_moving_out"])
+    m["ExTmin"], m["ExSepMin"], m["ExSepNow"] = f1(O25["t_min_separation"]), f1(min(O25["separation_pc"])), f1(O25["separation_pc"][0])
+    m["ExWarmTmin"] = f1(O25["t_min_size"])
+    m["ExVoutD"], m["ExVoutN"], m["ExVoutP"] = f2(O25["vout_disc_kms"]), f2(O25["vout_nodisc_kms"]), f2(O25["p_vout_disc"])
+    m["ExOncRho"], m["ExOncP"] = f"{OG['origin']['ONC']['spearman_r_vout']:+.2f}", f2(OG["origin"]["ONC"]["p_r_vout"])
+    RS = OG["residual"]
+    W = RS["warm_test"]
+    m["ResOR"], m["ResORlo"], m["ResORhi"], m["ResORage"] = f2(W["or_lambda"]), f2(W["or_ci95"][0]), f2(W["or_ci95"][1]), f2(W["or_lambda_with_age"])
+    m["ResN"], m["ResNd"] = i0(W["n"]), i0(W["n_disc"])
+    grads = [x for g in RS["gradients"].values() for x in g.values()]
+    m["ResRhoMax"] = f2(max(abs(x["spearman"]) for x in grads))
+    obs_in = lambda a, lo, hi: a["observed"]["ratio_ci95"][0] <= lo and hi <= a["observed"]["ratio_ci95"][1] * 1.0001
+    claims.update({
+        "ages: the cold components of 25 Ori and the ONC are older by log g (interval above 0)":
+            all(AG[g]["age_logg"]["ci95"][0] > 0 for g in ("25 Ori/OB1a", "ONC")),
+        "ages: the predicted warm/cold disc ratio (tau 2-2.5 Myr) lies within the observed interval for 25 Ori and the ONC":
+            all(AG[g]["observed"]["ratio_ci95"][0] <= AG[g]["age_logg"]["predicted_ratio"]["2.5"] and
+                AG[g]["age_logg"]["predicted_ratio"]["2.0"] <= AG[g]["observed"]["ratio_ci95"][1] for g in ("25 Ori/OB1a", "ONC")),
+        "ages: photometry on clear sightlines also finds the cold 25 Ori component older (p < 0.05)": pr["p"] < 0.05 and pr["dlogt"] > 0,
+        "origin: the warm 25 Ori stars stream out of the cold cluster (Spearman > 0.5, > 90% moving out)":
+            O25["spearman_r_vout"] > 0.5 and O25["p_r_vout"] < 1e-10 and O25["frac_moving_out"] > 0.9,
+        "origin: traced back, the warm population sat on the cold cluster (within 5 pc) 7-10 Myr ago":
+            min(O25["separation_pc"]) < 5 and 7 <= O25["t_min_separation"] <= 10,
+        "origin: the warm population left the cluster earlier than its log g age (born on the move)":
+            O25["expansion_age_myr"] > AG["25 Ori/OB1a"]["age_logg"]["t_warm_myr"] and O25["t_min_separation"] > AG["25 Ori/OB1a"]["age_logg"]["t_warm_myr"],
+        "origin: warm stars with discs do not move out faster (p > 0.1)": O25["p_vout_disc"] > 0.1,
+        "granularity: the first velocity split weakens the effect more than the first position split":
+            GR["velocity"]["2"]["or_per_lambda"] > GR["position"]["2"]["or_per_lambda"],
+        "granularity: finer velocity splits do not remove the effect (odds 0.65-0.85 for K = 2-6)":
+            all(0.65 <= GR["velocity"][str(K)]["or_per_lambda"] <= 0.85 for K in range(2, 7)),
+        "residual: within the warm populations the effect remains (interval below 1) and an age covariate barely moves it":
+            W["or_ci95"][1] < 1 and abs(W["or_lambda_with_age"] - W["or_lambda"]) < 0.05,
+        "residual: no age gradient with Lambda* within the warm populations (all p > 0.05)": all(x["p"] > 0.05 for x in grads),
     })
 
     bad = [k for k, v in claims.items() if not v]

@@ -590,6 +590,25 @@ saturation (`res.saturated`) and the lower limit.
 6. **The Carina NW/SE boxes are reconstructed**, not published. See
    `lodestar.carina` — the error is in the conservative direction.
 
+## An application: discs and local density
+
+Do protoplanetary discs depend on the local density of young stars? With Λ\* measured in
+3D from DR4 and infrared disc censuses, comparing stars only within the same group, colour
+and brightness:
+
+- **Upper Scorpius:** no effect (0.99 [0.88, 1.12] per unit Λ\*).
+- **Orion:** fewer discs towards the dense parts of the groups (0.62 [0.48, 0.80]),
+  robust to every confounder tested, but **not caused by encounters**: densities are two
+  orders of magnitude too low, also when the groups are traced back with DR4 motions.
+- **Part of it is star-formation history:** in 25 Ori and the ONC the dense parts are
+  older, kinematically cold populations with almost no discs, and 25 Ori's younger,
+  disc-bearing population streams out of its cold cluster. A weaker effect remains within
+  the populations.
+
+The full account, step by step with scripts and results, is in
+[`docs/disc_environment.md`](docs/disc_environment.md); the paper's numbers are in
+`data/numbers_disc.tex`.
+
 ## Layout
 
 ```
@@ -636,6 +655,9 @@ scripts/
   05_reproduce_table2.py, 06_solve_area.py, 07_table2_final.py   the reproduction
   08_ipos_iv.py              position vs velocity space (needs the Gaia crossmatch)
   export_3d.py               per-star 3D positions and Λ* at DR3 and DR4 (fig10, animation)
+  disc_*.py, wise_discs.py   the disc study, steps 1-18 (docs/disc_environment.md);
+                             disc_paper_numbers.py -> data/numbers_disc.tex,
+                             disc_figures.py -> figures/disc_*.pdf
   fetch/                     catalogue retrieval (TAP)
 
 tests/
@@ -644,6 +666,8 @@ tests/
   test_window.py             the border-corrected reference (lodestar.window)
 
 data/       small catalogues, committed; the large ones are fetched
+docs/
+  disc_environment.md        the disc study: question, data, method, pipeline, results
 ```
 
 ### Numbers for the papers
