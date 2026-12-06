@@ -395,8 +395,8 @@ def checks():
     a2.set_xlabel(r"odds of a disc per unit $\Lambda$", fontsize=7.5)
     a2.set_title("(b) choice of scale and of tracers", fontsize=7.5, loc="left")
     # (c) population nulls
-    scen = [("neither", "discs follow\nneither"), ("population only", "population\nonly"), ("density only", "density\nonly"), ("both", "both\n(fitted)")]
-    tests = [("group", "groups", ALL), ("components", "velocity components", "#7a5cc4"), ("warm", "warm components only", WARM)]
+    scen = [("neither", "neither"), ("population only", "population\nonly"), ("density only", "density\nonly"), ("both", "both\n(fitted)")]
+    tests = [("group", "groups", ALL), ("components", "components", "#7a5cc4"), ("warm", "warm only", WARM)]
     for i, (key, _) in enumerate(scen):
         for j, (t, lab, c) in enumerate(tests):
             r = P[key][t]
@@ -407,13 +407,16 @@ def checks():
         a3.axhline(P["observed"][t], color=c, lw=0.8, ls=(0, (4, 2)), alpha=0.8)
     a3.axhline(1, color="0.6", lw=0.6)
     a3.set_yscale("log")
-    a3.set_yticks([0.4, 0.6, 1.0, 1.5]); a3.set_yticklabels(["0.4", "0.6", "1", "1.5"])
+    a3.set_yticks([0.3, 0.4, 0.6, 1.0, 1.5]); a3.set_yticklabels(["0.3", "0.4", "0.6", "1", "1.5"])
     a3.set_xticks(range(len(scen)))
     a3.set_xticklabels([s[1] for s in scen], fontsize=6.3)
     a3.set_ylabel(r"odds per unit $\Lambda^*$ (simulated)", fontsize=7.5)
+    a3.set_xlabel("simulated discs depend on", fontsize=7.5)
     a3.set_title("(c) what the population split returns", fontsize=7.5, loc="left")
-    a3.legend(fontsize=5.6, frameon=False, loc="upper left", ncol=1)
-    a3.text(3.45, P["observed"]["group"], "observed", fontsize=5.6, color="0.3", va="top", ha="right")
+    a3.plot([], [], color="0.3", lw=0.8, ls=(0, (4, 2)), label="observed")
+    a3.legend(fontsize=5.6, frameon=False, loc="lower left", ncol=1, handlelength=1.2)
+    a3.set_xlim(-0.5, 3.5)
+    a3.set_ylim(0.28, 1.6)
     fig.tight_layout(w_pad=1.2)
     save(fig, "disc_checks")
 

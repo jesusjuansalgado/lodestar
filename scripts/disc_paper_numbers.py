@@ -71,6 +71,14 @@ def test(m, tag, r):
     odds(m, tag, r)
 
 
+def ck(m, tag, r):
+    """N, discs, permutation p and odds of a compact test record (disc_checks.py)."""
+    m[f"{tag}N"], m[f"{tag}Nd"] = i0(r["n"]), i0(r["n_disc"])
+    if "p_perm" in r:
+        m[f"{tag}P"] = pval(r["p_perm"])
+    odds(m, tag, r)
+
+
 def main():
     V, W = load("results_disc_validation.json"), load("results_wise_discs.json")
     D, R, A = load("results_disc_density.json"), load("results_disc_robustness.json"), load("results_disc_age.json")
@@ -83,6 +91,7 @@ def main():
     OG = load("results_disc_origins.json")
     SP = load("results_disc_spectra.json")
     CK = load("results_disc_checks.json")
+    IE, IP, IF = load("results_inv_environment.json"), load("results_inv_populations.json"), load("results_inv_followups.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -594,7 +603,7 @@ def main():
     BP = CE["by_population"]["strong"]
     m["CkRecColdK"], m["CkRecColdN"], m["CkRecWarmK"], m["CkRecWarmN"] = (i0(BP["cold"][0]), i0(BP["cold"][1]), i0(BP["warm"][0]), i0(BP["warm"][1]))
     for tag, key in (("SpzAny", "spitzer_any"), ("SpzStr", "spitzer_strong"), ("SpzWise", "wise_same_stars")):
-        test(m, f"Ck{tag}", CE["tests"][key])
+        ck(m, f"Ck{tag}", CE["tests"][key])
     m["CkInjPool"], m["CkInjMed"] = i0(IJ["pool_n"]), f2(IJ["pool_median_mag"])
     m["CkInjP"] = f2(IJ["p_det_mean"])
     m["CkInjTa"], m["CkInjTb"], m["CkInjTc"] = (f2(x) for x in IJ["p_det_by_tercile"])
@@ -604,12 +613,12 @@ def main():
     m["CkInjTwo"] = pct0(min(IJ["fixed_excess_by_tercile"]["0.2"]))
     thr = [v["odds_ratio_per_lambda"] for v in TH.values()]
     m["CkThrLo"], m["CkThrHi"] = f2(min(thr)), f2(max(thr))
-    test(m, "CkThrEight", TH["8sigma"])
-    test(m, "CkThrAmp", TH["4sigma_0.3mag"])
+    ck(m, "CkThrEight", TH["8sigma"])
+    ck(m, "CkThrAmp", TH["4sigma_0.3mag"])
     m["CkKstar"] = pct0(SC_["k_star_fraction"]["32"])
     for tag, k in (("Four", "4"), ("Eight", "8"), ("Sixteen", "16"), ("Tt", "32")):
-        test(m, f"CkK{tag}", SC_["fixed_k"][k])
-    test(m, "CkOos", SC_["tracers_without_test_stars"])
+        ck(m, f"CkK{tag}", SC_["fixed_k"][k])
+    ck(m, "CkOos", SC_["tracers_without_test_stars"])
     m["CkOosNtr"], m["CkOosRho"] = i0(SC_["tracers_without_test_stars"]["n_tracers"]), f2(SC_["tracers_without_test_stars"]["corr_with_lam4"])
     RE = MO["random_effects"]
     m["CkReOR"], m["CkReORlo"], m["CkReORhi"] = f2(RE["odds"]), f2(RE["ci95"][0]), f2(RE["ci95"][1])
@@ -675,6 +684,44 @@ def main():
             PN["population only"]["group"]["median"] > PN["observed"]["group"],
         "checks: a compact embedded phase (r_h 0.3 pc) gives encounter probabilities of 1-20%, a 1 pc one < 1%":
             0.01 < min(p3) and max(p3) < 0.2 and max(pbig) < 0.01,
+    })
+
+    # ---- investigation results used in the paper (disc_inv_environment.py, disc_inv_populations.py, disc_inv_followups.py)
+    WS = IE["within_strata"]
+    def sd_odds(tag, key):
+        r = WS[key]
+        m[f"{tag}"], m[f"{tag}lo"], m[f"{tag}hi"] = f2(r["odds_per_sd"]), f2(r["ci95"][0]), f2(r["ci95"][1])
+    sd_odds("InvPeak", "peak density along the track")
+    sd_odds("InvEnc", "integrated encounter probability")
+    sd_odds("InvAge", "density at the group's age")
+    sd_odds("InvSkyHalf", "sky density, 0.5 pc")
+    sd_odds("InvSkyTwo", "sky density, 2 pc")
+    sd_odds("InvCentre", "distance from population centre")
+    sd_odds("InvLamSd", "Lambda* (3D contrast)")
+    LG = IE["logo"]["Lambda* (3D contrast)"]
+    m["InvLogoN"] = i0(LG["n_positive"])
+    PP = IP["per_population"]
+    for tag, key in (("InvCompLam", "$\\lambda$ Ori|single"), ("InvCompTwf", "25 Ori/OB1a|hot"), ("InvCompOncC", "ONC|cold"), ("InvCompOncM", "ONC|mid")):
+        r = PP[key]
+        m[tag], m[f"{tag}lo"], m[f"{tag}hi"] = f2(r["odds"]), f2(r["ci95"][0]), f2(r["ci95"][1])
+    m["InvWarmCv"], m["InvWarmCvSd"] = f1(IP["finer"]["1"]["cv_gain_lambda"]), f1(IP["finer"]["1"]["cv_gain_sd"])
+    m["InvMiWarm"], m["InvMiWarmlo"], m["InvMiWarmhi"] = (f2(IP["membership"]["warm"]["odds"]), f2(IP["membership"]["warm"]["ci95"][0]),
+                                                          f2(IP["membership"]["warm"]["ci95"][1]))
+    LM = IF["massive"]["$\\lambda$ Ori"]
+    m["InvLamRho"] = f"{LM['rho_lambda_logd']:+.2f}"
+    claims.update({
+        "investigation: stars with higher past density and encounter exposure have more discs, not fewer (odds per sd > 1; peak density interval above 1)":
+            all(WS[k]["odds_per_sd"] > 1 for k in ("density at the group's age", "peak density along the track", "integrated encounter probability"))
+            and WS["peak density along the track"]["ci95"][0] > 1,
+        "investigation: sky densities within 0.5-2 pc carry no significant signal (all intervals include 1)":
+            all(WS[k]["ci95"][0] < 1 < WS[k]["ci95"][1] for k in ("sky density, 0.5 pc", "sky density, 1 pc", "sky density, 2 pc")),
+        "investigation: distance from the population centre predicts discs (interval above 1)": WS["distance from population centre"]["ci95"][0] > 1,
+        "investigation: Lambda* fitted on three groups improves the prediction in at least three held-out groups": LG["n_positive"] >= 3,
+        "investigation: the per-component odds are all below 1, and only lambda Ori's interval excludes 1":
+            all(PP[k]["odds"] < 1 for k in ("$\\lambda$ Ori|single", "25 Ori/OB1a|hot", "ONC|cold", "ONC|mid"))
+            and PP["$\\lambda$ Ori|single"]["ci95"][1] < 1 and all(PP[k]["ci95"][1] > 1 for k in ("25 Ori/OB1a|hot", "ONC|cold", "ONC|mid")),
+        "investigation: in lambda Ori Lambda* and the distance from lambda Ori A are strongly correlated (|rho| > 0.7)": abs(LM["rho_lambda_logd"]) > 0.7,
+        "investigation: within the warm components Lambda* adds little out of sample (cross-validated gain < 2)": IP["finer"]["1"]["cv_gain_lambda"] < 2,
     })
 
     bad = [k for k, v in claims.items() if not v]

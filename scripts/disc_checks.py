@@ -539,14 +539,17 @@ def spatial_null(o, rng, nsim=200, n_perm=1000, n_boot=200):
             f = amp * (f - f.mean()) / f.std()
             y = rng.binomial(1, 1 / (1 + np.exp(-(base + f))))
             corr.append(spearmanr(lam, f).statistic)
-            obs = dd.stat(lam, y, labs)
-            null = np.array([dd.stat(dd.permute(lam, labs, rng), y, labs) for _ in range(n_perm)])
+            inf = df.informative(labs, y, np.ones(len(y), bool))      # as in the real test: strata with both classes
+            li, yi, si = lam[inf], y[inf], labs[inf]
+            obs = dd.stat(li, yi, si)
+            null = np.array([dd.stat(dd.permute(li, si, rng), yi, si) for _ in range(n_perm)])
             hits["perm"] += (1 + np.sum(np.abs(null) >= abs(obs))) / (1 + n_perm) < 0.05
-            bb, ee = orfit(lam, y, labs)
+            bb, ee = orfit(li, yi, si)
             hits["wald"] += abs(bb / ee) > 1.96
             bs = []
             for _ in range(n_boot):
                 idx = np.concatenate([members[u] for u in rng.choice(ub, len(ub), replace=True)])
+                idx = idx[inf[idx]]
                 if y[idx].sum() >= 5:
                     bs.append(orfit(lam[idx], y[idx], labs[idx])[0])
             lo, hi = np.percentile(bs, [2.5, 97.5])
