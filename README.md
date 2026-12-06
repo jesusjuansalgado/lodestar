@@ -603,7 +603,8 @@ and brightness:
 - **Part of it is star-formation history:** in 25 Ori and the ONC the dense parts are
   older, kinematically cold populations with almost no discs, and 25 Ori's younger,
   disc-bearing population streams out of its cold cluster. A weaker effect remains within
-  the populations.
+  the populations; spectroscopic gravities from GALAH, LAMOST, APOGEE and DR4 show it is
+  not an age gradient.
 
 The full account, step by step with scripts and results, is in
 [`docs/disc_environment.md`](docs/disc_environment.md); the paper's numbers are in
@@ -655,7 +656,7 @@ scripts/
   05_reproduce_table2.py, 06_solve_area.py, 07_table2_final.py   the reproduction
   08_ipos_iv.py              position vs velocity space (needs the Gaia crossmatch)
   export_3d.py               per-star 3D positions and Λ* at DR3 and DR4 (fig10, animation)
-  disc_*.py, wise_discs.py   the disc study, steps 1-18 (docs/disc_environment.md);
+  disc_*.py, wise_discs.py   the disc study, steps 1-19 (docs/disc_environment.md);
                              disc_paper_numbers.py -> data/numbers_disc.tex,
                              disc_figures.py -> figures/disc_*.pdf
   fetch/                     catalogue retrieval (TAP)

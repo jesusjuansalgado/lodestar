@@ -446,6 +446,8 @@
     "DR4": 1171,
     "LAMOST MRS": 40
   },
+  "dr4_rv_err_median": 5.61242151260376,
+  "dr4_rv_n": 1481,
   "rv_components": {
     "ONC": {
       "cold": {

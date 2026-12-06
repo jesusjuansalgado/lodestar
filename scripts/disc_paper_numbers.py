@@ -81,6 +81,7 @@ def main():
     TB = load("results_disc_traceback.json")
     GN, PO = load("results_disc_generations.json"), load("results_disc_populations.json")
     OG = load("results_disc_origins.json")
+    SP = load("results_disc_spectra.json")
     m, claims = {}, {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
@@ -537,6 +538,47 @@ def main():
         "residual: within the warm populations the effect remains (interval below 1) and an age covariate barely moves it":
             W["or_ci95"][1] < 1 and abs(W["or_lambda_with_age"] - W["or_lambda"]) < 0.05,
         "residual: no age gradient with Lambda* within the warm populations (all p > 0.05)": all(x["p"] > 0.05 for x in grads),
+    })
+
+    # ---- more spectra (disc_spectra.py)
+    V = SP["validation"]
+    for ind, t in (("dr4_logg_res", "Dr"), ("galah_logg", "Gal"), ("lamost_m_logg", "Lm"), ("apogee17_logg", "Ap")):
+        r = V[ind]
+        m[f"Sp{t}N"] = i0(r["n"])
+        m[f"Sp{t}Y"], m[f"Sp{t}O"] = pct(r["disc_rate_young_mid_old"][0]), pct(r["disc_rate_young_mid_old"][2])
+        m[f"Sp{t}Rho"] = f"{r['rho_age_logg']:+.2f}"
+    m["SpGalLiRho"] = f"{V['galah_li']['rho_age_logg']:+.2f}"
+    CW = SP["cold_vs_warm"]["25 Ori/OB1a"]
+    for ind, t in (("galah_logg", "Gal"), ("apogee17_logg", "Ap"), ("dr4_logg_res", "Dr")):
+        m[f"SpCw{t}P"] = sci(CW[ind]["p"])
+    WW = SP["within_warm"]
+    for ind, t in (("dr4_logg_res", "Dr"), ("age_comb", "Comb"), ("age_logg", "Ap"), ("apogee17_logg", "ApSev"), ("galah_logg", "Gal")):
+        r = WW[ind]
+        m[f"SpWw{t}N"], m[f"SpWw{t}Nd"] = i0(r["n_test"]), i0(r["n_test_disc"])
+        m[f"SpWw{t}OR"], m[f"SpWw{t}ORage"] = f2(r["or_lambda"]), f2(r["or_lambda_with_age"])
+        m[f"SpWw{t}ORagelo"], m[f"SpWw{t}ORagehi"] = f2(r["or_lambda_with_age_ci95"][0]), f2(r["or_lambda_with_age_ci95"][1])
+        m[f"SpWw{t}Rho"] = f"{r['rho_lambda']:+.2f}"
+    m["SpRvAp"], m["SpRvDr"], m["SpRvLm"] = i0(SP["rv_sources"]["APOGEE"]), i0(SP["rv_sources"]["DR4"]), i0(SP["rv_sources"]["LAMOST MRS"])
+    m["SpRvDrErr"], m["SpRvDrAll"] = f1(SP["dr4_rv_err_median"]), i0(SP["dr4_rv_n"])
+    RC = SP["rv_components"]["25 Ori/OB1a"]
+    m["SpRvTwfCold"], m["SpRvTwfWarm"] = f1(RC["cold"]["mean"]), f1(RC["warm"]["mean"])
+    RW = SP["rv_warm_discs"]
+    m["SpRvDiscP"], m["SpRvRho"], m["SpRvP"] = f2(RW["p"]), f"{RW['rho_lambda_rv']:+.2f}", f"{RW['p_lambda_rv']:.3f}"
+    claims.update({
+        "spectra: the DR4 log g tracks disc loss and agrees with APOGEE (rho > 0.3)":
+            V["dr4_logg_res"]["valid"] and V["dr4_logg_res"]["rho_age_logg"] > 0.3,
+        "spectra: GALAH lithium fails the validation and is not used": not V["galah_li"]["valid"],
+        "spectra: the cold 25 Ori population is older by GALAH, APOGEE DR17 and DR4 gravities (p < 0.01)":
+            all(CW[i]["p"] < 0.01 and CW[i]["diff_sd"] > 0 for i in ("galah_logg", "apogee17_logg", "dr4_logg_res")),
+        "spectra: within the warm populations, age moves the density odds by < 0.05 (DR4, combined, both APOGEE)":
+            all(abs(WW[i]["or_lambda_with_age"] - WW[i]["or_lambda"]) < 0.05 for i in ("dr4_logg_res", "age_comb", "age_logg", "apogee17_logg")),
+        "spectra: the age gradient with Lambda* within the warm populations is weak (|rho| < 0.1, DR4 and combined)":
+            abs(WW["dr4_logg_res"]["rho_lambda"]) < 0.1 and abs(WW["age_comb"]["rho_lambda"]) < 0.1,
+        "spectra: the cold and warm 25 Ori populations differ in mean radial velocity by > 0.5 km/s":
+            abs(RC["cold"]["mean"] - RC["warm"]["mean"]) > 0.5,
+        "spectra: within the warm populations, stars with discs do not differ in radial velocity (p > 0.1)": RW["p"] > 0.1,
+        "spectra: the DR4 gravity gives nearly six times as many warm stars with a spectroscopic age as APOGEE (5-6x)":
+            5 < WW["dr4_logg_res"]["n_test"] / WW["age_logg"]["n_test"] < 6,
     })
 
     bad = [k for k, v in claims.items() if not v]

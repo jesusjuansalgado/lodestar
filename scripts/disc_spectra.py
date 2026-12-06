@@ -269,6 +269,9 @@ def main():
     log("\n== radial velocities (APOGEE DR17, LAMOST MRS, Gaia DR4; maximum likelihood with the errors)")
     rv, rve, src = np.asarray(o["rv_comb"], float), np.asarray(o["rv_comb_err"], float), dv.st(o, "rv_src")
     out["rv_sources"] = {s_: int(np.sum(src == s_)) for s_ in np.unique(src) if s_}
+    e4 = dv.fl(o, "dr4_rv_err")
+    out["dr4_rv_err_median"] = float(np.nanmedian(e4))
+    out["dr4_rv_n"] = int(np.isfinite(e4).sum())
     log("   stars with a radial velocity: " + ", ".join(f"{k} {v}" for k, v in out["rv_sources"].items()))
     out["rv_components"] = {}
     for gg in NAMED:
