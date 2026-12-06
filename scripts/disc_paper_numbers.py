@@ -722,6 +722,9 @@ def main():
             and PP["$\\lambda$ Ori|single"]["ci95"][1] < 1 and all(PP[k]["ci95"][1] > 1 for k in ("25 Ori/OB1a|hot", "ONC|cold", "ONC|mid")),
         "investigation: in lambda Ori Lambda* and the distance from lambda Ori A are strongly correlated (|rho| > 0.7)": abs(LM["rho_lambda_logd"]) > 0.7,
         "investigation: within the warm components Lambda* adds little out of sample (cross-validated gain < 2)": IP["finer"]["1"]["cv_gain_lambda"] < 2,
+        "checks: moderate smooth sky patterns barely inflate the tests (< 10% at sd 0.5); strong ones inflate all, the block bootstrap least":
+            max(SPA["0.5"].get(k, 1) for k in ("perm", "wald", "block")) < 0.10
+            and SPA["1.0"]["block"] <= min(SPA["1.0"]["perm"], SPA["1.0"]["wald"]),
     })
 
     bad = [k for k, v in claims.items() if not v]

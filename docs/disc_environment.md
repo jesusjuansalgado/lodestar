@@ -7,7 +7,7 @@ environment. This page records what was done, in which script, what each step
 found, and how the interpretation changed along the way. Every number in the
 accompanying paper is a macro in [`data/numbers_disc.tex`](../data/numbers_disc.tex),
 written by `scripts/disc_paper_numbers.py` from the result files in `data/`;
-that script also checks 104 statements the text makes. The numbers quoted
+that script also checks 112 statements the text makes. The numbers quoted
 below are from those files at the time of writing; the macros are
 authoritative.
 
@@ -125,7 +125,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 17 | `disc_populations.py` | Hunt & Reffert clusters; radial velocities | the compact 25 Ori clusters have 0 discs in 123; the cold components are cold in radial velocity (96 % agreement in 3D) |
 | 18 | `disc_origins.py` | finer splits; population ages; where the warm stars came from; the residual | ages predict the disc ratio between populations; the warm 25 Ori population streams out of the cold cluster (expansion age 8.8 Myr); 0.68 remains within populations |
 | 19 | `disc_spectra.py` | GALAH, LAMOST, APOGEE DR17 and DR4 gravities and radial velocities: is the residual age? | GALAH lithium fails validation, the gravities pass (DR4: 3104 stars, discs 9.9 % → 2.2 %); the cold 25 Ori population is older in every survey; within the warm populations age leaves the odds at 0.69 (DR4, 641 stars), only GALAH moves them (0.76 → 1.20 in 120 stars); disc stars do not differ in radial velocity |
-| 20 | `disc_checks.py` | could the census or the statistics create the effect? | Spitzer classes for 323 test stars (inconclusive alone); injected discs recovered equally at all Λ\* and in both populations; thresholds 3–8σ give 0.57–0.63; fixed scales k = 4–32 give 0.83–0.61, tracers without test stars 0.58; random group slopes 0.63; population nulls: the split neither creates nor absorbs an effect; smooth-sky nulls calibrate the intervals; a compact embedded phase (r_h 0.3 pc) gives encounter probabilities of a few to ~10 % |
+| 20 | `disc_checks.py` | could the census or the statistics create the effect? | Spitzer classes for 323 test stars (inconclusive alone); injected discs recovered equally at all Λ\* and in both populations; thresholds 3–8σ give 0.57–0.63; fixed scales k = 4–32 give 0.83–0.61, tracers without test stars 0.58; random group slopes 0.63; population nulls: the split neither creates nor absorbs an effect; smooth sky patterns in the disc odds (sd 0.5 / 1.0 in log-odds) are called significant in 6.5–8.5 % / 16–23 % of realisations, the 1° block bootstrap least, so the block intervals are primary; a compact embedded phase (r_h 0.3 pc) gives encounter probabilities of a few to ~10 % |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
 | — | `disc_figures.py` | the paper's six figures | `figures/disc_*.pdf` |
 
