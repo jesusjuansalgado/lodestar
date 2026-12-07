@@ -8,7 +8,24 @@
    32
   ],
   "M_POOL": 200,
-  "Q_FDR": 0.01
+  "Q_FDR": 0.01,
+  "coupling": {
+   "K_S": [
+    8,
+    16,
+    32
+   ],
+   "POOLS": [
+    200,
+    800
+   ],
+   "scores": "Savage",
+   "null": "exact"
+  },
+  "temperature": {
+   "K_T": 32,
+   "M_TEMP": 800
+  }
  },
  "real": {
   "v_all": {
@@ -65,53 +82,53 @@
   },
   "c_all": {
    "cold components": [
-    25,
+    458,
     735
    ],
    "25 Ori warm": [
-    29,
+    313,
     695
    ],
    "ONC warm": [
-    6,
+    36,
     102
    ],
    "sigma Ori warm": [
-    5,
+    38,
     109
    ],
    "lambda Ori": [
-    66,
+    197,
     222
    ],
    "field": [
-    349,
+    1394,
     2695
    ]
   },
   "c_all_res": {
    "cold components": [
-    40,
+    408,
     735
    ],
    "25 Ori warm": [
-    19,
+    214,
     695
    ],
    "ONC warm": [
-    5,
+    25,
     102
    ],
    "sigma Ori warm": [
-    7,
+    40,
     109
    ],
    "lambda Ori": [
-    31,
+    197,
     222
    ],
    "field": [
-    246,
+    920,
     2695
    ]
   },
@@ -169,53 +186,53 @@
   },
   "c_group": {
    "cold components": [
-    53,
+    452,
     735
    ],
    "25 Ori warm": [
-    80,
+    463,
     695
    ],
    "ONC warm": [
-    15,
+    53,
     102
    ],
    "sigma Ori warm": [
-    10,
+    17,
     109
    ],
    "lambda Ori": [
-    94,
+    167,
     222
    ],
    "field": [
-    372,
+    1468,
     2695
    ]
   },
   "c_group_res": {
    "cold components": [
-    28,
+    210,
     735
    ],
    "25 Ori warm": [
-    15,
+    197,
     695
    ],
    "ONC warm": [
-    5,
+    28,
     102
    ],
    "sigma Ori warm": [
-    2,
+    16,
     109
    ],
    "lambda Ori": [
-    10,
+    59,
     222
    ],
    "field": [
-    271,
+    1067,
     2695
    ]
   },
@@ -276,8 +293,8 @@
   "gaussian per group": {
    "v_all": 152,
    "v_all_res": 102,
-   "c_all": 12,
-   "c_all_res": 3,
+   "c_all": 181,
+   "c_all_res": 127,
    "v_group": 0,
    "v_group_res": 0,
    "c_group": 0,
@@ -288,8 +305,8 @@
   "shuffled within groups": {
    "v_all": 536,
    "v_all_res": 373,
-   "c_all": 2,
-   "c_all_res": 13,
+   "c_all": 143,
+   "c_all_res": 134,
    "v_group": 214,
    "v_group_res": 137,
    "c_group": 0,

@@ -5,7 +5,7 @@ Each mock is one group of about 1000 stars on the plane of the sky (pc) with 2D 
 built to the scale of an Orion group. Statistics, all at q = 0.01 with the prototype's settings:
   spatial      LODESTAR in 2D on the positions (k = 4..32, k_bg = 400)
   clump        velocity clump against a smooth model of the local velocities (raw / flow removed)
-  coupling     neighbours share velocity (raw / flow removed)
+  coupling     the star moves with its own sky neighbours (rank-score test; raw / flow removed)
   temperature  neighbourhood colder than the group (raw / flow removed)
 Scenarios (truth in brackets):
   S0  smooth null: Plummer positions (a = 8 pc), Gaussian velocities (1.3 km/s)          [no structure]
@@ -24,6 +24,14 @@ Scenarios (truth in brackets):
   S7  S4 plus 300 field stars (60 x 60 pc, 4 km/s) in the same group                       [as S4]
 Reported per statistic: detection rate among the injected structure's members (power) and among the
 other stars (false positives), mean and spread over N_REAL realisations.
+What each statistic is built to find (EXPECT; outlined in the figure), fixed before the runs:
+  spatial      the spatial clumps (S1) and the cold core (S4, S7)
+  clump        the velocity-offset groups (S5a, S5b) and the narrow velocity component of S2
+  coupling     stars that move with their sky neighbours: the cold core and the stream (S4, S5b, S7);
+               with the flow kept, also the expansion (S3). Not S5a: its members are spread like
+               everyone else, so their sky neighbours are mostly other stars.
+  temperature  cold neighbourhoods: the cold core and the stream; with the flow kept, also S3
+Everything else counts as a false positive, including stars around a structure.
 
     python scripts/phase_mocks.py   -> data/results_phase_mocks.json, figures/phase_mocks.{pdf,png}
 """
@@ -100,6 +108,15 @@ def scenario(name, rng):
     raise ValueError(name)
 
 
+EXPECT = {  # scenario: (statistics expected to flag the injected members, statistics expected to flag the other stars)
+    "S1 spatial clumps only": (["spatial"], []),
+    "S2 non-Gaussian velocities": ([], ["clump", "clump_res"]),
+    "S3 expansion": ([], ["coupling", "temperature"]),
+    "S4 cold core": (["spatial", "coupling", "coupling_res", "temperature", "temperature_res"], []),
+    "S5a diffuse co-moving group": (["clump", "clump_res"], []),
+    "S5b stream": (["clump", "clump_res", "coupling", "coupling_res", "temperature", "temperature_res"], []),
+    "S7 cold core with field": (["spatial", "coupling", "coupling_res", "temperature", "temperature_res"], []),
+}
 SCEN = ["S0 smooth null", "S1 spatial clumps only", "S2 non-Gaussian velocities", "S3 expansion", "S4 cold core",
         "S5a diffuse co-moving group", "S5b stream", "S6 errors growing outwards", "S7 cold core with field"]
 
@@ -161,11 +178,16 @@ def plot(out):
                 if np.isfinite(M[i, j]):
                     ax.text(j, i, f"{M[i, j]:.0f}" if key == "power" else f"{M[i, j]:.1f}", ha="center", va="center", fontsize=5.8,
                             color="white" if (M[i, j] > (60 if key == "power" else 12)) else "black")
+        for i, nm in enumerate(rows):
+            for s in EXPECT.get(nm, ([], []))[0 if key == "power" else 1]:
+                j = STATS.index(s)
+                ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec="#1f1f1f", lw=1.1))
         ax.set_xticks(range(len(STATS))); ax.set_xticklabels([lab[s] for s in STATS], fontsize=6, rotation=40, ha="right")
         ax.set_yticks(range(len(rows))); ax.set_yticklabels([short[n] for n in rows], fontsize=6.3)
         ax.set_title(ttl + (" (%)" if True else ""), fontsize=7.5, loc="left")
         ax.tick_params(length=0)
-    fig.tight_layout()
+    fig.text(0.01, 0.005, "Outlined: what the statistic is built to find. Unoutlined cells should be near zero.", fontsize=6.2, color="0.25")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
     for ext in ("pdf", "png"):
         fig.savefig(figure(f"phase_mocks.{ext}"), dpi=250 if ext == "png" else None, bbox_inches="tight")
     log("wrote figures/phase_mocks.pdf/.png")

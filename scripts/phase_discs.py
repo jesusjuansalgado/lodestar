@@ -10,12 +10,15 @@ group x colour x G) and, from phase_prototype.py, for every star:
              members); its detection flag at q = 0.01
   cold_raw   the same with the flow kept
   clump      velocity clump within the own group (a second kinematic population)
-  coupling   neighbours share velocity within the own group
+  coupling   the star moves with its sky neighbours within the own group (rank-score test, flow kept)
+  coupling_res  the same with the local linear flow removed
 Analyses (the primary one, specified before looking: lam_x and cold_res together within strata):
   1 each quantity alone and the two together (odds per standard deviation), and their correlation
   2 disc fractions in the 2x2 of dense half (lam_x above the group median) x intrinsically cold
-  3 the same model within the warm populations only (where the residual association lives)
-  4 cross-validated gain over strata alone (sky-block folds), and leave one group out
+  3 the same model within the warm populations only (where the residual association lives); coupling
+    within velocity components (warm only, and all), with the components as strata
+  4 cross-validated gain over strata alone (sky-block folds), and leave one group out, for Lambda*,
+    intrinsic coldness, coupling (with and without the flow) and Lambda* with coupling
 
     python scripts/phase_discs.py   -> data/results_phase_discs.json
 """
@@ -38,7 +41,7 @@ warnings.filterwarnings("ignore")
 NAMED = dc.NAMED
 COLS = {"spatial density (Lambda*)": "lam_x", "intrinsic coldness (flow removed)": "cold_res",
         "coldness with the flow": "cold_raw", "second kinematic population (clump)": "clump",
-        "neighbours share velocity (coupling)": "coupling"}
+        "neighbours share velocity (coupling)": "coupling", "coupling, flow removed": "coupling_res"}
 
 
 def log(*a):
@@ -64,7 +67,7 @@ def main():
     o = o[np.isin(g, NAMED) & (np.asarray(o["disc12"], int) >= 0)]
     ph = Table.read(data("phase_prototype_orion.ecsv"))
     ph = Table({"dr4_source_id": ph["dr4_source_id"], "cold_res": ph["lam_t_group_res"], "cold_raw": ph["lam_t_group"],
-                "cold_det": ph["det_t_group_res"], "clump": ph["lam_v_group"], "coupling": ph["lam_c_group"],
+                "cold_det": ph["det_t_group_res"], "clump": ph["lam_v_group"], "coupling": ph["lam_c_group"], "coupling_res": ph["lam_c_group_res"],
                 "core_ph": ph["core"]})
     o = join(o, ph, keys="dr4_source_id", join_type="left")
     o["lam_x"] = fl(o, "lam4")
@@ -99,7 +102,7 @@ def main():
     zs = [z(V[n], kk)[kk] for n in COLS]
     ja = odds(y[kk], zs, lab[kk])
     out["joint_all"] = {n: r for n, r in zip(COLS, ja)}
-    log("   all five together: " + "; ".join(f"{n.split(' (')[0]} {r[0]:.2f} [{r[1]:.2f}, {r[2]:.2f}]" for n, r in zip(COLS, ja)))
+    log("   all together: " + "; ".join(f"{n.split(' (')[0]} {r[0]:.2f} [{r[1]:.2f}, {r[2]:.2f}]" for n, r in zip(COLS, ja)))
     # 2 the 2x2
     core = np.zeros(len(o), bool)
     for G_ in NAMED:
@@ -133,10 +136,31 @@ def main():
     log(f"\n== 3 warm populations only ({k3.sum()} stars, {y3[k3].sum()} discs): Lambda* alone {a3[0]:.2f} [{a3[1]:.2f}, {a3[2]:.2f}], "
         f"coldness alone {b3[0]:.2f} [{b3[1]:.2f}, {b3[2]:.2f}]; together Lambda* {j3[0][0]:.2f} [{j3[0][1]:.2f}, {j3[0][2]:.2f}], "
         f"coldness {j3[1][0]:.2f} [{j3[1][1]:.2f}, {j3[1][2]:.2f}]")
+    # 3b coupling within velocity components: does it survive once the kinematic populations are strata?
+    out["coupling_within_components"] = {}
+    for nm, sel in (("warm components", warm), ("all components", vc != "")):
+        t = o[sel].copy()
+        t["group"] = t["vcomp"]
+        lb, kp = dc.quiet(dd.strata, t, gbins=dd.GBINS, drop=dd.ORI_NOT_GROUPS)
+        yb = np.asarray(t["disc"], int)
+        lx, cp, cr = fl(t, "lam_x"), fl(t, "coupling"), fl(t, "coupling_res")
+        kb = dc.df.informative(lb, yb, kp & np.isfinite(lx) & np.isfinite(cp) & np.isfinite(cr))
+        r = dict(n=int(kb.sum()), n_disc=int(yb[kb].sum()),
+                 coupling_alone=odds(yb[kb], [z(cp, kb)[kb]], lb[kb])[0],
+                 coupling_res_alone=odds(yb[kb], [z(cr, kb)[kb]], lb[kb])[0],
+                 joint=dict(zip(("lambda_x", "coupling"), odds(yb[kb], [z(lx, kb)[kb], z(cp, kb)[kb]], lb[kb]))))
+        out["coupling_within_components"][nm] = r
+        log(f"   coupling within {nm} ({r['n']} stars, {r['n_disc']} discs; strata velocity component x colour x G): "
+            f"alone {r['coupling_alone'][0]:.2f} [{r['coupling_alone'][1]:.2f}, {r['coupling_alone'][2]:.2f}], flow removed "
+            f"{r['coupling_res_alone'][0]:.2f} [{r['coupling_res_alone'][1]:.2f}, {r['coupling_res_alone'][2]:.2f}]; with Lambda*: "
+            f"Lambda* {r['joint']['lambda_x'][0]:.2f} [{r['joint']['lambda_x'][1]:.2f}, {r['joint']['lambda_x'][2]:.2f}], "
+            f"coupling {r['joint']['coupling'][0]:.2f} [{r['joint']['coupling'][1]:.2f}, {r['joint']['coupling'][2]:.2f}]")
     # 4 cross-validation and leave one group out
     o2 = o[kk]
     o2["cold_res"], o2["lam_x"] = fl(o2, "cold_res"), fl(o2, "lam_x")
-    models = {"strata only": [], "Lambda*": ["lam_x"], "intrinsic coldness": ["cold_res"], "both": ["lam_x", "cold_res"]}
+    o2["coupling"], o2["coupling_res"] = fl(o2, "coupling"), fl(o2, "coupling_res")
+    models = {"strata only": [], "Lambda*": ["lam_x"], "intrinsic coldness": ["cold_res"], "both": ["lam_x", "cold_res"],
+              "coupling": ["coupling"], "coupling, flow removed": ["coupling_res"], "Lambda* + coupling": ["lam_x", "coupling"]}
     out["cv"] = dip.cv(o2, models)
     log("\n== 4 cross-validated gain over strata alone (20 x 10-fold, sky blocks)")
     for m, r in out["cv"].items():
@@ -145,7 +169,8 @@ def main():
     y2 = np.asarray(o2["disc"], int)
     g2 = np.array([L.split("|")[0] for L in lab2])
     out["logo"] = {}
-    for name, cols in (("Lambda*", ["lam_x"]), ("intrinsic coldness", ["cold_res"]), ("both", ["lam_x", "cold_res"])):
+    for name, cols in (("Lambda*", ["lam_x"]), ("intrinsic coldness", ["cold_res"]), ("both", ["lam_x", "cold_res"]),
+                       ("coupling", ["coupling"]), ("coupling, flow removed", ["coupling_res"]), ("Lambda* + coupling", ["lam_x", "coupling"])):
         Vm = np.column_stack([fl(o2, c) for c in cols])
         res = {}
         for G_ in NAMED:

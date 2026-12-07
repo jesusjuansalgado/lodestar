@@ -16,11 +16,22 @@ and need no metric linking parsecs to km/s:
   Lambda*_v|x,res
                 the same after subtracting, in each pool, a linear velocity field fitted around the
                 star (v = a + B (x - x_i)): smooth flows such as expansion are removed, clumps remain.
-  coupling      are a star's K_S nearest sky neighbours closer to it in velocity than random K_S-subsets
-                of its pool? Statistic: the median |v_j - v_i| over the neighbours; exact local
-                permutation null (N_PERM draws); contrast log2(null median / observed). A smooth flow
-                makes neighbours share velocity, so a coherent stream shows here even when it is not
-                a velocity clump.
+  coupling      does the star move with its own sky neighbours? In a reference pool (its M nearest sky
+                neighbours, M in POOLS = 200 and 800), pool members are ranked by velocity distance from
+                the star and each rank gets its Savage (log-rank) score; the statistic is the summed score
+                of the star's k nearest sky neighbours (k in K_S = 8, 16, 32). If velocities are
+                exchangeable within the pool, this is the sum of a random k-subset of fixed scores, and its
+                distribution is computed exactly (dynamic programme; with the flow removed the fit uses the
+                pool, so it is then approximate). Log-rank scores weigh the closest velocities most without
+                fixing a velocity scale. Scales are combined with a Bonferroni
+                factor (6) and stars with Benjamini-Hochberg at q = 0.01. Contrast: log2 of how much smaller
+                the neighbours' velocity-distance ranks are than random ones (geometric mean), at the most
+                significant scale. A star-centric membership test: a field star sitting in a cold core has a
+                cold neighbourhood (temperature) but does not move with it (coupling). A smooth flow makes
+                neighbours share velocity, so raw coupling also detects flows; with the flow removed it
+                does not. (Replaces a first version that counted overlaps between the 16 nearest sky and
+                20 nearest velocity neighbours in a 200-star pool: a compact core filled that pool, and
+                the counts were too small to pass the FDR threshold, so it detected nothing in the mocks.)
 
   temperature   is the star's local neighbourhood kinematically colder than its group? The robust velocity
                 dispersion of its K_T nearest sky neighbours against random K_T-subsets of its M_TEMP nearest
@@ -28,9 +39,9 @@ and need no metric linking parsecs to km/s:
                 log dispersion); with and without the local linear flow. Separates intrinsically cold
                 populations (cold after the flow is removed) from coherent flows (cold only with the flow).
 
-Reference scale: the coupling and clump statistics use the M_POOL = 200 nearest sky neighbours; a
-cold core is invisible against a reference made of itself, so the temperature contrast uses a
-group-scale reference (M_TEMP = 800). A ladder of reference scales, like k_bg, is part of the design.
+Reference scale: the clump statistic uses the M_POOL = 200 nearest sky neighbours; a cold core is
+invisible against a reference made of itself, so the temperature contrast uses a group-scale reference
+(M_TEMP = 800) and coupling uses both. A ladder of reference scales, like k_bg, is part of the design.
 
 Calibration: (a) velocities shuffled among all stars of the same group (spatial-kinematic link
 destroyed, group velocity distribution kept); (b) velocities drawn from one Gaussian per group with the
@@ -64,10 +75,11 @@ K = np.array([4, 8, 16, 32])
 M_POOL = 200
 QREF = 0.5
 Q_FDR = 0.01
-K_S = 8
-N_PERM = 400
+K_S = np.array([8, 16, 32])         # coupling: sky-neighbour ladder
+RES = 100                          # coupling: Savage scores on a 1/RES grid (the null is exact for the gridded statistic)
 K_T = 32
 M_TEMP = 800
+POOLS = (200, 800)                 # coupling: reference ladder (M_POOL and M_TEMP)
 V_CLIP = 10.0                      # km/s from the group median: runaways and bad motions excluded
 
 
@@ -133,37 +145,83 @@ def velocity_contrast(P, V, residual=False, same=None):
     return lam[np.arange(n), istar], pj, det
 
 
-def coupling(P, V, residual=False, same=None, k_s=16, m_v=20):
-    """Spatial-kinematic coupling: how many of the star's k_s nearest sky neighbours are among its m_v
-    nearest velocity neighbours within its pool? Exact hypergeometric null (velocities exchangeable
-    within the pool)."""
-    from scipy.stats import hypergeom
+def _pools(P, same, M):
+    """Each star's M nearest sky neighbours (itself excluded), within its own group when `same` is given, in
+    order of sky distance. Rows are padded with -1 when the group has fewer than M + 1 members."""
     n = len(P)
-    tree = cKDTree(P)
-    kq = M_POOL * 3 if same is not None else M_POOL + 1
-    _, cand = tree.query(P, k=min(kq, n))
-    c = np.full(n, np.nan)
-    p = np.ones(n)
-    for i in range(n):
-        idx = cand[i]
-        idx = idx[idx != i]
-        if same is not None:
-            idx = idx[same[idx] == same[i]]
-        idx = idx[:M_POOL]
-        M = len(idx)
-        if M < 4 * m_v:
+    out = np.full((n, M), -1, int)
+    for gi in ([np.arange(n)] if same is None else [np.flatnonzero(same == s) for s in np.unique(same)]):
+        m = min(M, len(gi) - 1)
+        if m < 1:
             continue
-        Vp, vi = V[idx].copy(), V[i].copy()
-        if residual:
-            Xd = np.column_stack([np.ones(M), P[idx] - P[i]])
-            coef, *_ = np.linalg.lstsq(Xd, Vp, rcond=None)
-            Vp = Vp - Xd[:, 1:] @ coef[1:]                         # the field is centred on the star, so its own residual is V[i]
-        sp = set(range(k_s))                                      # idx is ordered by sky distance
-        order_v = np.argsort(np.linalg.norm(Vp - vi, axis=1))
-        x = len(sp & set(order_v[:m_v].tolist()))
-        p[i] = hypergeom.sf(x - 1, M, m_v, k_s)
-        c[i] = np.log2((x + 0.5) / (k_s * m_v / M + 0.5))
-    return c, p, benjamini_hochberg(p, Q_FDR)
+        _, nn = cKDTree(P[gi]).query(P[gi], k=m + 1)
+        keep = nn != np.arange(len(gi))[:, None]
+        keep[keep.sum(1) > m, -1] = False                         # a duplicate position took the star's own slot
+        out[gi, :m] = gi[nn[keep].reshape(len(gi), m)]
+    return out
+
+
+_SCORES, _SF = {}, {}
+
+
+def _savage(M):
+    """Savage (log-rank) scores for velocity-distance ranks 1..M (rank 1 = closest), on an integer grid of
+    1/RES: a_r = sum_{j=r..M} 1/j, the expected r-th largest of M unit exponentials (mean exactly 1)."""
+    if M not in _SCORES:
+        _SCORES[M] = np.rint(RES * np.cumsum(1.0 / np.arange(M, 0, -1))[::-1]).astype(int)
+    return _SCORES[M]
+
+
+def _null_sf(M):
+    """Exact null of the sum of k of the M gridded scores drawn without replacement, for k = 0..max(K_S):
+    sf[k][s] = P(S >= s). Counting dynamic programme over subsets (0/1 knapsack)."""
+    if M not in _SF:
+        s, kmax = _savage(M), int(K_S.max())
+        smax = int(s[:kmax].sum())
+        C = np.zeros((kmax + 1, smax + 1))
+        C[0, 0] = 1.0
+        for a in s:
+            C[1:, a:] += C[:-1, :smax + 1 - a]                   # numpy buffers overlapping operands
+        _SF[M] = [np.cumsum(row[::-1])[::-1] / row.sum() if row.sum() > 0 else None for row in C]
+    return _SF[M]
+
+
+def coupling(P, V, residual=False, same=None, pools=None, ks=None):
+    """Does the star move with its own sky neighbours? Within each reference pool (its M nearest sky
+    neighbours, M in POOLS), rank the pool members by velocity distance from the star and give each rank its
+    Savage score; the statistic is the summed score of the star's k nearest sky neighbours (k in K_S).
+    Under the null that velocities are exchangeable within the pool, this is the sum of a random k-subset of
+    the M scores, whose distribution is computed exactly. Scales (pool x k) are combined per star with a
+    Bonferroni factor and stars with Benjamini-Hochberg at Q_FDR. Contrast at the most significant scale:
+    log2 of how much smaller the neighbours' velocity-distance ranks are than random (geometric mean)."""
+    pools = POOLS if pools is None else tuple(pools)
+    ks = K_S if ks is None else np.asarray(ks)
+    n = len(P)
+    pmin, c = np.ones(n), np.full(n, np.nan)
+    for M in pools:
+        NB = _pools(P, same, M)
+        for i in range(n):
+            idx = NB[i][NB[i] >= 0]
+            m = len(idx)
+            kk = ks[4 * ks <= m]
+            if not len(kk):
+                continue
+            Vp, vi = V[idx], V[i]
+            if residual:                                         # local linear field centred on the star
+                Xd = np.column_stack([np.ones(m), P[idx] - P[i]])
+                coef, *_ = np.linalg.lstsq(Xd, Vp, rcond=None)
+                Vp = Vp - Xd[:, 1:] @ coef[1:]
+            rank = np.empty(m, int)
+            rank[np.argsort(np.linalg.norm(Vp - vi, axis=1), kind="stable")] = np.arange(m)
+            cs = np.cumsum(_savage(m)[rank])                     # pool is in sky order: cs[k-1] = k nearest
+            sf = _null_sf(m)
+            for k in kk:
+                S = int(cs[k - 1])
+                p = float(sf[k][S])
+                if p < pmin[i] or np.isnan(c[i]):
+                    pmin[i], c[i] = p, (S / (RES * k) - 1.0) / np.log(2)
+    pj = np.minimum(1.0, len(pools) * len(ks) * pmin)
+    return c, pj, benjamini_hochberg(pj, Q_FDR)
 
 
 def _rdisp(X):
@@ -244,7 +302,8 @@ def main():
            "sigma Ori warm": vc == "$\\sigma$ Ori|hot",
            "lambda Ori": vc == "$\\lambda$ Ori|single",
            "field": g == "field"}
-    out = {"n": n, "config": dict(K=K.tolist(), M_POOL=M_POOL, Q_FDR=Q_FDR)}
+    out = {"n": n, "config": dict(K=K.tolist(), M_POOL=M_POOL, Q_FDR=Q_FDR, coupling=dict(K_S=K_S.tolist(), POOLS=list(POOLS), scores="Savage", null="exact"),
+                                  temperature=dict(K_T=K_T, M_TEMP=M_TEMP))}
     R = run_all(P, V, gid)
     labels = {"v_all": "v-clump vs neighbourhood", "v_all_res": "  same, flow removed", "c_all": "coupling vs neighbourhood",
               "c_all_res": "  same, flow removed", "v_group": "v-clump within own group", "v_group_res": "  same, flow removed",
@@ -257,7 +316,7 @@ def main():
         det = R[key][2]
         out["real"][key] = {nm: [int(det[sel].sum()), int(sel.sum())] for nm, sel in cls.items()}
         log(f"   {lab:28s}" + "".join(f"{100 * det[sel].mean():13.1f}%" for sel in cls.values()))
-    for key in ("v_all", "c_all", "v_group", "c_group", "t_group", "t_group_res"):
+    for key in ("v_all", "c_all", "v_group", "c_group", "c_group_res", "t_group", "t_group_res"):
         ft[f"lam_{key}"], ft[f"p_{key}"], ft[f"det_{key}"] = R[key]
     # nulls
     out["null"] = {}
