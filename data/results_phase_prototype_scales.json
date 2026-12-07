@@ -1,0 +1,162 @@
+{
+ "50_raw": {
+  "cold": [
+   0,
+   735
+  ],
+  "25Ori warm": [
+   0,
+   695
+  ],
+  "ONC warm": [
+   0,
+   102
+  ],
+  "sigOri warm": [
+   0,
+   109
+  ],
+  "lamOri": [
+   0,
+   222
+  ],
+  "field": [
+   0,
+   2695
+  ]
+ },
+ "50_res": {
+  "cold": [
+   0,
+   735
+  ],
+  "25Ori warm": [
+   0,
+   695
+  ],
+  "ONC warm": [
+   0,
+   102
+  ],
+  "sigOri warm": [
+   0,
+   109
+  ],
+  "lamOri": [
+   0,
+   222
+  ],
+  "field": [
+   0,
+   2695
+  ]
+ },
+ "200_raw": {
+  "cold": [
+   53,
+   735
+  ],
+  "25Ori warm": [
+   80,
+   695
+  ],
+  "ONC warm": [
+   15,
+   102
+  ],
+  "sigOri warm": [
+   10,
+   109
+  ],
+  "lamOri": [
+   94,
+   222
+  ],
+  "field": [
+   372,
+   2695
+  ]
+ },
+ "200_res": {
+  "cold": [
+   28,
+   735
+  ],
+  "25Ori warm": [
+   15,
+   695
+  ],
+  "ONC warm": [
+   5,
+   102
+  ],
+  "sigOri warm": [
+   2,
+   109
+  ],
+  "lamOri": [
+   10,
+   222
+  ],
+  "field": [
+   271,
+   2695
+  ]
+ },
+ "800_raw": {
+  "cold": [
+   118,
+   735
+  ],
+  "25Ori warm": [
+   174,
+   695
+  ],
+  "ONC warm": [
+   29,
+   102
+  ],
+  "sigOri warm": [
+   9,
+   109
+  ],
+  "lamOri": [
+   125,
+   222
+  ],
+  "field": [
+   622,
+   2695
+  ]
+ },
+ "800_res": {
+  "cold": [
+   43,
+   735
+  ],
+  "25Ori warm": [
+   44,
+   695
+  ],
+  "ONC warm": [
+   12,
+   102
+  ],
+  "sigOri warm": [
+   4,
+   109
+  ],
+  "lamOri": [
+   23,
+   222
+  ],
+  "field": [
+   454,
+   2695
+  ]
+ },
+ "null_gaussian_raw": 0,
+ "null_gaussian_res": 0,
+ "null_shuffled_raw": 0,
+ "null_shuffled_res": 0
+}
