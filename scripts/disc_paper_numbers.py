@@ -194,6 +194,29 @@ def main():
         odds(m, f"AgT{t}", A[f"orion_{nm}_tercile"])
     claims["photometric age proxy: disc rate falls with age"] = (
         ap["disc_rate_by_age_tercile"][0] > ap["disc_rate_by_age_tercile"][1] > ap["disc_rate_by_age_tercile"][2])
+    # the proxy without GSP-Phot reddening (disc_dm_recheck.py)
+    DMR = load("results_disc_dm_recheck.json")
+    rd, vv = DMR["reddening"], DMR["versions"]
+    gsp, raw = vv["GSP-Phot (paper)"], vv["uncorrected"]
+    m["AgEgsp"], m["AgEiso"] = f2(rd["median_ebprp_gspphot"]), f2(rd["median_ebprp_isochrone"])
+    m["AgRhoRaw"] = f"{raw['Q4_lambda_dM']['rho']:+.2f}"
+    m["AgLgRho"] = f"{DMR['validation']['GSP-Phot (paper)']['age_logg']['rho']:+.2f}"
+    m["AgLgRhoRaw"] = f"{DMR['validation']['uncorrected']['age_logg']['rho']:+.2f}"
+    m["AgIsoSlopeLo"], m["AgIsoSlopeHi"] = f1(DMR["isochrone_slopes"]["2.0"]["median"]), f1(DMR["isochrone_slopes"]["8.0"]["median"])
+    m["AgRext"] = f1(DMR["R"])
+    m["AgSORRaw"], m["AgSORRawlo"], m["AgSORRawhi"] = f2(raw["Q2_age_stratum"]["or_"]), f2(raw["Q2_age_stratum"]["ci"][0]), f2(raw["Q2_age_stratum"]["ci"][1])
+    claims.update({
+        "dM recheck: GSP-Phot reddening exceeds the isochrone fit by more than 0.5 mag (median E(BP-RP))":
+            rd["median_ebprp_gspphot"] - rd["median_ebprp_isochrone"] > 0.5,
+        "dM recheck: the paper's proxy is reproduced (age-stratified odds and Spearman within 0.01)":
+            abs(gsp["Q2_age_stratum"]["or_"] - A["orion_age_strata"]["odds_ratio_per_lambda"]) < 0.01
+            and abs(gsp["Q4_lambda_dM"]["rho"] - ap["spearman_lambda_dM_within_groups"]) < 0.01,
+        "dM recheck: without extinction correction the proxy tracks log g about as well (rho > 0.25, within 0.1)":
+            DMR["validation"]["uncorrected"]["age_logg"]["rho"] > 0.25
+            and abs(DMR["validation"]["uncorrected"]["age_logg"]["rho"] - DMR["validation"]["GSP-Phot (paper)"]["age_logg"]["rho"]) < 0.1,
+        "dM recheck: without correction the age-stratified odds stay below 1 (upper limit < 1)": raw["Q2_age_stratum"]["ci"][1] < 1,
+        "dM recheck: without correction the gradient with density stays weak (|rho| < 0.2)": abs(raw["Q4_lambda_dM"]["rho"]) < 0.2,
+    })
     sl = SA["age_logg"]
     m["LgN"], m["LgNd"] = i0(sl["check"]["n"]), i0(sl["check"]["n_disc"])
     m["LgY"], m["LgM"], m["LgO"] = (pct(x) for x in sl["check"]["disc_rate_young_mid_old"])

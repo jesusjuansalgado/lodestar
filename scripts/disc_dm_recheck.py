@@ -183,6 +183,19 @@ def main():
                 "uncorrected, clear lines of sight (A0 <= 0.5)": uncorrected(o, np.isfinite(a0) & (a0 <= 0.5))}
     g = np.asarray(o["group"]).astype(str)
     named = np.isin(g, NAMED)
+    # reddening: GSP-Phot against the isochrone fit (disc_inv_mass.masses: along A_G = 1.9 E(BP-RP) onto BHAC15 at
+    # the group ages), on the same stars: the isolated stars of the named groups
+    _, e_iso = dim.masses(o[named], dim.bhac15())
+    e_gsp = fl(o, "ebpminrp_gspphot")[named]
+    both = np.isfinite(e_iso) & np.isfinite(e_gsp)
+    out["reddening"] = dict(n=int(both.sum()), median_ebprp_gspphot=float(np.median(e_gsp[both])),
+                            median_ebprp_isochrone=float(np.median(e_iso[both])),
+                            median_bprp_observed=float(np.nanmedian(fl(o, "bp_rp")[named])),
+                            median_bprp_intrinsic_gspphot=float(np.nanmedian(fl(o, "c0")[named])))
+    rd = out["reddening"]
+    log(f"\n== reddening, isolated stars of the named groups ({rd['n']}): median E(BP-RP) GSP-Phot {rd['median_ebprp_gspphot']:.2f}, "
+        f"isochrone fit {rd['median_ebprp_isochrone']:.2f}; median BP-RP observed {rd['median_bprp_observed']:.2f}, "
+        f"intrinsic by GSP-Phot {rd['median_bprp_intrinsic_gspphot']:.2f}")
     out["validation"] = {}
     log("\n== validation: within-group Spearman with spectroscopic age indicators (positive = consistent)")
     for name, v in versions.items():

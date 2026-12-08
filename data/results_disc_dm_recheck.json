@@ -17,6 +17,13 @@
   }
  },
  "R": 1.9,
+ "reddening": {
+  "n": 1234,
+  "median_ebprp_gspphot": 1.2985999584197998,
+  "median_ebprp_isochrone": 0.4870471994433937,
+  "median_bprp_observed": 2.599168300628662,
+  "median_bprp_intrinsic_gspphot": 0.8286663889884949
+ },
  "validation": {
   "GSP-Phot (paper)": {
    "age_logg": {
