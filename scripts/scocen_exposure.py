@@ -306,5 +306,46 @@ def test():
     (DATA / "results_scocen_exposure.json").write_text(json.dumps(out, indent=1))
 
 
+def posthoc():
+    """Added after the primary result, to read the secondary one: the paper notes that the WISE flag gives an
+    apparent density effect in Sco-Cen that the infrared census does not confirm. Same nominal E_rho (to the
+    group age); WISE isolated stars in Upper Sco and elsewhere; and the stars in both samples with the
+    Luhman & Esplin classes against the WISE flag, in the same strata."""
+    t = load()
+    ages = group_ages()
+    X, vt, n = tangential(t)
+    nominal, _, _ = realise(t, group_motion(t, X, vt, n), ages)
+    E = nominal["age"][0]
+    pos = {int(s): i for i, s in enumerate(np.asarray(t["dr4_source_id"], np.int64))}
+    logE = lambda o: np.array([np.log10(E[pos[int(x)]]) if int(x) in pos else np.nan for x in np.asarray(o["dr4_source_id"], np.int64)])
+    w = dr.with_neighbours("scocen")
+    w = w[np.asarray(w["n_nb"]) == 0]
+    gw = np.asarray(w["group"]).astype(str)
+    out = {}
+    for name, sel in (("WISE isolated, Upper Sco groups", np.char.startswith(gw, "US/")), ("WISE isolated, other regions", ~np.char.startswith(gw, "US/"))):
+        s = w[sel]
+        lab, keep = dd.strata(s, gbins=dd.GBINS)
+        out[name] = dict(E_rho=odds(np.asarray(s["disc"], int), logE(s), lab, keep), lambda_=odds(np.asarray(s["disc"], int), fl(s, "lam4"), lab, keep))
+    lu = dd.sample()
+    wd = dict(zip(np.asarray(w["dr4_source_id"], np.int64), np.asarray(w["disc"], int)))
+    both = lu[np.isin(np.asarray(lu["dr4_source_id"], np.int64), list(wd))]
+    lab, keep = dd.strata(both)
+    yl = np.asarray(both["disc"], int)
+    yw = np.array([wd[int(x)] for x in np.asarray(both["dr4_source_id"], np.int64)])
+    keepw = dd.strata(Table({"group": both["group"], "bp_rp": both["bp_rp"], "disc": yw}))[1]
+    out["same stars, Luhman & Esplin"] = dict(E_rho=odds(yl, logE(both), lab, keep), lambda_=odds(yl, fl(both, "lam4"), lab, keep))
+    out["same stars, WISE flag"] = dict(E_rho=odds(yw, logE(both), lab, keepw), lambda_=odds(yw, fl(both, "lam4"), lab, keepw))
+    out["same stars, agreement"] = dict(n=int(len(both)), both_disc=int(np.sum((yl == 1) & (yw == 1))), luhman_only=int(np.sum((yl == 1) & (yw == 0))),
+                                        wise_only=int(np.sum((yl == 0) & (yw == 1))))
+    f = lambda d: f"{d['odds']:.2f} [{d['ci'][0]:.2f}, {d['ci'][1]:.2f}] ({d['n']} stars, {d['n_disc']} discs)"
+    log("== post hoc: reading the WISE secondary result (nominal E_rho to the group age; odds per sd)")
+    for k, v in out.items():
+        if "E_rho" in v:
+            log(f"   {k:34s} E_rho {f(v['E_rho'])}; Lambda* {v['lambda_']['odds']:.2f} [{v['lambda_']['ci'][0]:.2f}, {v['lambda_']['ci'][1]:.2f}]")
+    a_ = out["same stars, agreement"]
+    log(f"   same {a_['n']} stars: discs in both {a_['both_disc']}, Luhman only {a_['luhman_only']}, WISE only {a_['wise_only']}")
+    (DATA / "results_scocen_exposure_posthoc.json").write_text(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
-    {"tracks": tracks, "test": test}[sys.argv[1] if len(sys.argv) > 1 else "tracks"]()
+    {"tracks": tracks, "test": test, "posthoc": posthoc}[sys.argv[1] if len(sys.argv) > 1 else "tracks"]()
