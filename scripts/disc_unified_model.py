@@ -55,6 +55,7 @@ Lambda* slope little), spatial correlation below the subgroup scale beyond the b
     python scripts/disc_unified_model.py inputs   -> data/unified_inputs.ecsv, data/results_disc_unified_inputs.json
     python scripts/disc_unified_model.py dryrun   -> data/results_disc_unified_dryrun.json
     python scripts/disc_unified_model.py test     -> data/results_disc_unified.json
+    python scripts/disc_unified_model.py posthoc  -> data/results_disc_unified_posthoc.json (after the test, not fixed in advance)
 """
 import json
 import sys
@@ -82,6 +83,8 @@ QUANT = ("lam", "n_peak", "tau", "fuv_dose")
 MODELS = {"A0": (), "A": (), "B": ("lam",), "C": ("n_peak",), "D": ("tau",), "E": ("tau", "fuv_dose"),
           "F": ("lam", "tau", "fuv_dose")}
 ENV = ("B", "C", "D", "E", "F")
+POSTHOC = {"BT": ("lam", "tau"), "BF": ("lam", "fuv_dose")}
+TERMS = {**MODELS, **POSTHOC}
 SETS = ("Orion-L", "Orion-K", "Upper Sco")
 N_REP, N_FOLD, N_REAL, N_BOOT = 20, 10, 20, 4000
 N_SHUF, N_REP_DRY = 100, 5
@@ -212,7 +215,7 @@ def inputs():
 # ---------------------------------------------------------------- the model
 
 class DataSet:
-    def __init__(self, t, name, tau_col="tau"):
+    def __init__(self, t, name, tau_col="tau", extra=()):
         self.name = name
         self.y = np.asarray(t["disc"], float)
         self.n = len(t)
@@ -230,6 +233,7 @@ class DataSet:
             cats, cnt = np.unique(v, return_counts=True)
             ref = cats[np.argmax(cnt)]
             nuis += [(v == c).astype(float) for c in cats if c != ref]
+        nuis += [np.asarray(e, float) for e in extra]
         self.nuis = np.column_stack(nuis) if nuis else np.zeros((self.n, 0))
         self.raw = {k: np.asarray(t[tau_col if k == "tau" else k], float) for k in QUANT}
         self.mean = {k: v.mean() for k, v in self.raw.items()}
@@ -241,7 +245,7 @@ class DataSet:
         cols = [np.ones(self.n)]
         if model != "A0":
             cols.append(self.age)
-        X = np.column_stack(cols + [self.nuis] + [self.z[k][:, None] for k in MODELS[model]])
+        X = np.column_stack(cols + [self.nuis] + [self.z[k][:, None] for k in TERMS[model]])
         prec = np.full(X.shape[1], PRIOR_SD ** -2)
         prec[0] = PRIOR_SD_INT ** -2
         return X, prec
@@ -249,7 +253,7 @@ class DataSet:
     def env_index(self, model):
         """Column positions of the environmental terms in design(model)."""
         p = self.design(model)[0].shape[1]
-        k = len(MODELS[model])
+        k = len(TERMS[model])
         return list(range(p - k, p))
 
 
@@ -377,7 +381,7 @@ def full_fit(ds, model):
     if model != "A0":
         b, e = f["th"][1], se_[1]
         out["age_odds_per_dex"] = [float(np.exp(b)), float(np.exp(b - 1.96 * e)), float(np.exp(b + 1.96 * e))]
-    for k, i in zip(MODELS[model], ds.env_index(model)):
+    for k, i in zip(TERMS[model], ds.env_index(model)):
         b, e = f["th"][i], se_[i]
         out["odds"][k] = [float(np.exp(b)), float(np.exp(b - 1.96 * e)), float(np.exp(b + 1.96 * e))]
         out.setdefault("beta_per_sd", {})[k] = float(b)
@@ -535,5 +539,61 @@ def test():
     (DATA / "results_disc_unified.json").write_text(json.dumps(out, indent=1))
 
 
+# ---------------------------------------------------------------- post hoc (after the test; not fixed in advance)
+
+def kounkel_stars():
+    """Orion-L rows of the stars in Orion-K, and each one's Kounkel subgroup log age."""
+    T = Table.read(data(INPUTS))
+    st = np.asarray(T["set"]).astype(str)
+    tL, tK = T[st == "Orion-L"], T[st == "Orion-K"]
+    kid = dict(zip(np.asarray(tK["dr4_source_id"], np.int64), np.asarray(tK["log_age_group"], float)))
+    sub = tL[np.isin(np.asarray(tL["dr4_source_id"], np.int64), list(kid))]
+    return sub, np.array([kid[int(i)] for i in sub["dr4_source_id"]])
+
+
+def tau_by_group(ds):
+    """Model F with a separate tau slope in each subgroup (fixed), random intercepts."""
+    Xb, pX = ds.design("B")
+    X = np.hstack([Xb, ds.z["fuv_dose"][:, None], ds.Z * ds.z["tau"][:, None]])
+    pX = np.concatenate([pX, np.full(1 + len(ds.groups), PRIOR_SD ** -2)])
+    f = fit(ds.y, X, pX, ds.Z)
+    C = np.linalg.inv(f["H"])
+    out = {}
+    for j, g in enumerate(ds.groups):
+        i = Xb.shape[1] + 1 + j
+        b, e = f["th"][i], np.sqrt(C[i, i])
+        out[str(g)] = [float(np.exp(b)), float(np.exp(b - 1.96 * e)), float(np.exp(b + 1.96 * e))]
+    return out
+
+
+def posthoc():
+    S = load_sets()
+    sub, kage = kounkel_stars()
+    out = {}
+    with Pool(4) as pool:
+        L = spatial(S["Orion-L"], ("B", "BT", "BF", "F"), N_REP, 90, pool)
+        out["orion_L_terms"] = dict(BT_vs_B=compare(L, "B", "BT"), BF_vs_B=compare(L, "B", "BF"), F_vs_BT=compare(L, "BT", "F"),
+                                    BT_fit=full_fit(S["Orion-L"], "BT"))
+        r = out["orion_L_terms"]
+        log(f"== Orion-L: Lambda* + tau against Lambda* {r['BT_vs_B']['delta']:+.2f} +- {r['BT_vs_B']['se']:.2f}; Lambda* + FUV "
+            f"{r['BF_vs_B']['delta']:+.2f} +- {r['BF_vs_B']['se']:.2f}; F against Lambda* + tau {r['F_vs_BT']['delta']:+.2f} +- {r['F_vs_BT']['se']:.2f}")
+        log("   B+tau: " + "; ".join(f"{k} {v[0]:.2f} [{v[1]:.2f}, {v[2]:.2f}]" for k, v in r["BT_fit"]["odds"].items()))
+        for key, ds in (("kstars_lodestar_groups", DataSet(sub, "Orion-K stars, LODESTAR groups")),
+                        ("kstars_lodestar_groups_kage", DataSet(sub, "Orion-K stars, LODESTAR groups + Kounkel subgroup age",
+                                                                extra=[kage - kage.mean()])),
+                        ("orion_K", S["Orion-K"])):
+            L = spatial(ds, ("A", "B", "BT", "F"), N_REP, 91 + len(out), pool)
+            out[key] = dict(n=ds.n, n_disc=int(ds.y.sum()), BT_vs_B=compare(L, "B", "BT"), F_vs_B=compare(L, "B", "F"),
+                            B_vs_A=compare(L, "A", "B"), BT_fit=full_fit(ds, "BT"))
+            r = out[key]
+            log(f"== {ds.name} ({ds.n} stars, {r['n_disc']} discs): B - A {r['B_vs_A']['delta']:+.2f} +- {r['B_vs_A']['se']:.2f}; "
+                f"B+tau - B {r['BT_vs_B']['delta']:+.2f} +- {r['BT_vs_B']['se']:.2f}; F - B {r['F_vs_B']['delta']:+.2f} +- {r['F_vs_B']['se']:.2f}")
+            log("   B+tau: " + "; ".join(f"{k} {v[0]:.2f} [{v[1]:.2f}, {v[2]:.2f}]" for k, v in r["BT_fit"]["odds"].items()))
+    out["tau_by_group"] = {name: tau_by_group(S[name]) for name in ("Orion-L", "Orion-K")}
+    for name, r in out["tau_by_group"].items():
+        log(f"== tau slope by subgroup, {name} (model F): " + "; ".join(f"{g} {v[0]:.2f} [{v[1]:.2f}, {v[2]:.2f}]" for g, v in r.items()))
+    (DATA / "results_disc_unified_posthoc.json").write_text(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
-    {"inputs": inputs, "dryrun": dryrun, "test": test}[sys.argv[1]]()
+    {"inputs": inputs, "dryrun": dryrun, "test": test, "posthoc": posthoc}[sys.argv[1]]()
