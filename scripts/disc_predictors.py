@@ -20,7 +20,7 @@ Also: how far below the sequence the disc-bearing stars sit compared with the di
 they are fainter, so there the photometric position measures the disc as well as the age).
 For each: odds of a disc per standard deviation within strata (logistic, stratum intercepts, 95% interval),
 and the cross-validated gain in held-out log-likelihood over the strata alone (20 x 10-fold, 1-degree sky
-blocks), on the stars with every quantity of their region.
+blocks), with its standard error from the per-star differences, on the stars with every quantity of their region.
 
     python scripts/disc_predictors.py   -> data/results_disc_predictors.json
 """
@@ -132,10 +132,12 @@ def blocks(o):
 
 
 def cv_gain(y, v, lab, blk, rng):
-    """Held-out log-likelihood of strata + v minus strata alone, summed over folds; mean and sd over repeats."""
+    """Held-out log-likelihood of strata + v minus strata alone, summed over folds: mean and sd over repeats, and the
+    standard error from the per-star differences (averaged over repeats), as for LOO comparisons."""
     ub = np.unique(blk)
     gains = []
-    for _ in range(N_REP):
+    D = np.full((N_REP, len(y)), np.nan)
+    for r_ in range(N_REP):
         fold_of = dict(zip(ub, rng.permutation(len(ub)) % N_FOLD))
         f = np.array([fold_of[x] for x in blk])
         tot = 0.0
@@ -150,10 +152,13 @@ def cv_gain(y, v, lab, blk, rng):
                 Xm = np.column_stack(Z + [(lab == L).astype(float) for L in S])
                 bb, _ = logit_fit(Xm[tr], y[tr].astype(float))
                 p = np.clip(1 / (1 + np.exp(-np.clip(Xm[seen] @ bb, -30, 30))), 1e-9, 1 - 1e-9)
-                ll.append(float(np.sum(y[seen] * np.log(p) + (1 - y[seen]) * np.log(1 - p))))
-            tot += ll[1] - ll[0]
+                ll.append(y[seen] * np.log(p) + (1 - y[seen]) * np.log(1 - p))
+            D[r_, seen] = ll[1] - ll[0]
+            tot += float(ll[1].sum() - ll[0].sum())
         gains.append(tot)
-    return float(np.mean(gains)), float(np.std(gains))
+    d = np.nanmean(D, axis=0)
+    d = d[np.isfinite(d)]
+    return float(np.mean(gains)), float(np.std(gains)), float(np.sqrt(len(d) * d.var()))
 
 
 def region(name, o, lab, keep, rng):
@@ -179,11 +184,11 @@ def region(name, o, lab, keep, rng):
         v = fl(o, k)[kk]
         z = (v - v.mean()) / v.std()
         b, e = dc.df.logit_terms(y[kk].astype(float), [z], lab[kk])
-        gm, gs = cv_gain(y[kk], v, lab[kk], blk[kk], rng)
+        gm, gs, ge = cv_gain(y[kk], v, lab[kk], blk[kk], rng)
         out["rows"][k] = dict(label=label, kind=kind, odds=float(np.exp(b[0])),
-                              ci=[float(np.exp(b[0] - 1.96 * e[0])), float(np.exp(b[0] + 1.96 * e[0]))], cv_gain=gm, cv_sd=gs)
+                              ci=[float(np.exp(b[0] - 1.96 * e[0])), float(np.exp(b[0] + 1.96 * e[0]))], cv_gain=gm, cv_sd=gs, cv_se=ge)
         r = out["rows"][k]
-        log(f"   {label:38s} {r['odds']:.2f} [{r['ci'][0]:.2f}, {r['ci'][1]:.2f}]   cross-validated {gm:+6.2f} +- {gs:.2f}")
+        log(f"   {label:38s} {r['odds']:.2f} [{r['ci'][0]:.2f}, {r['ci'][1]:.2f}]   cross-validated {gm:+6.2f} +- {ge:.2f} (sd over repeats {gs:.2f})")
     return out
 
 

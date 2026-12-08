@@ -789,8 +789,11 @@ def main():
             if r:
                 m[f"Pr{rt}{t}OR"], m[f"Pr{rt}{t}ORlo"], m[f"Pr{rt}{t}ORhi"] = f2(r["odds"]), f2(r["ci"][0]), f2(r["ci"][1])
                 m[f"Pr{rt}{t}Cv"] = f"{r['cv_gain']:+.1f}"
+                m[f"Pr{rt}{t}CvSe"] = f1(r["cv_se"])
     PO, PU = PR["Orion"]["rows"], PR["Upper Sco"]["rows"]
     env = ("n_now", "n_age", "n_peak", "E_rho", "tau")
+    envall = ("lam",) + env + ("fuv_now", "fuv_dose")
+    m["PrUscEnvMin"], m["PrUscEnvMax"] = f2(min(PU[k]["odds"] for k in envall)), f2(max(PU[k]["odds"] for k in envall))
     claims.update({
         "comparison table: in Orion Lambda* has the largest cross-validated gain of all quantities":
             all(PO["lam"]["cv_gain"] >= r["cv_gain"] for r in PO.values() if r),
@@ -800,6 +803,8 @@ def main():
             all(PO[k]["cv_gain"] < 0.5 * PO["lam"]["cv_gain"] for k in ("n_age", "n_peak", "E_rho", "tau", "fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco no density or exposure quantity excludes 1, and none gains out of sample":
             all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] and PU[k]["cv_gain"] < 0 for k in ("lam",) + env),
+        "comparison table: in Upper Sco every environmental quantity (density, past, cumulative, FUV) lies within 0.9-1.1 per sd, all intervals containing 1":
+            all(0.9 < PU[k]["odds"] < 1.1 and PU[k]["ci"][0] < 1 < PU[k]["ci"][1] for k in envall),
         "comparison table: in Upper Sco neither the present nor the integrated FUV excludes 1":
             all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] for k in ("fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco disc-bearing stars sit > 0.1 mag below discless ones (photometric age not usable there); not in Orion (< 0.1)":
@@ -855,6 +860,62 @@ def main():
             and all(v["delta_lml_vs_fixed_slope"] < 1 for v in UM["random_slope"].values()),
         "unified model: on shuffled labels P1 never declares a gain, P2 in at most 10%":
             UD["summary"]["P1_gain_rate"] == 0 and max(UD["summary"]["P2_gain_rate"].values()) <= 0.10,
+    })
+    # checks for the final review (disc_review_checks.py; after the analyses, not fixed in advance)
+    RC = load("results_disc_review_checks.json")
+    TV = RC["tau"]["table_odds"]
+    foc = [k for k in TV["Orion"]["variants"] if k != "no focusing"]
+    m["TauOriLo"], m["TauOriHi"] = f2(min(v["odds"] for v in TV["Orion"]["variants"].values())), f2(max(v["odds"] for v in TV["Orion"]["variants"].values()))
+    m["TauUscLo"], m["TauUscHi"] = f2(min(v["odds"] for v in TV["UpperSco"]["variants"].values())), f2(max(v["odds"] for v in TV["UpperSco"]["variants"].values()))
+    m["TauRhoMin"] = f2(min(min(TV[r]["variants"][k]["spearman_with_nominal"] for k in foc) for r in ("Orion", "UpperSco")))
+    TP = RC["tau"]["unified_P1"]
+    m["TauPOneLo"], m["TauPOneHi"] = f"{min(TP[k]['F_vs_B']['delta'] for k in foc):+.1f}", f"{max(TP[k]['F_vs_B']['delta'] for k in foc):+.1f}"
+    nats("TauConst", TP["v = 2 km/s"]["F_vs_B"]); nats("TauNoFoc", TP["no focusing"]["F_vs_B"])
+    ors("TauNoFocOdds", TP["no focusing"]["tau_odds_at_fixed_lambda"])
+    m["TauPmNoise"] = pct0(RC["tau"]["orion_pm_noise"]["median_noise_share_of_v"])
+    m["TauVmed"] = f1(RC["tau"]["orion_pm_noise"]["median_v_kms"])
+    KM = RC["kounkel_matched"]
+    ors("KmLodOR", KM["lodestar_groups"]["odds_per_sd"]); ors("KmKouOR", KM["kounkel_subgroups"]["odds_per_sd"])
+    m["KmN"], m["KmNd"], m["KmNg"] = i0(KM["kounkel_subgroups"]["n"]), i0(KM["kounkel_subgroups"]["n_disc"]), i0(KM["kounkel_subgroups"]["n_groups"])
+    KA = RC["kounkel_all_members"]
+    ors("KmAllOR", KA["odds_per_sd"])
+    m["KmAllN"], m["KmAllNd"], m["KmAllNg"] = i0(KA["n"]), i0(KA["n_disc"]), i0(KA["n_groups"])
+    nats("KmAllGain", KA["spatial_B_vs_A"])
+    AG = RC["ages"]
+    nats("AgLamLoso", AG["same_footing"]["Lambda* vs none"], boot=True)
+    nats("AgBeyondLam", AG["same_footing"]["age beyond Lambda*"])
+    m["AgBetter"], m["AgNg"] = i0(AG["same_footing"]["age vs none"]["groups_better"]), i0(AG["same_footing"]["age vs none"]["n_groups"])
+    jk = AG["jackknife_age"]
+    m["AgJkMin"] = f"{min(v['delta'] for v in jk.values()):+.1f}"
+    m["AgJkMax"] = f"{max(v['delta'] for v in jk.values()):+.1f}"
+    nats("AgHr", AG["hr_ages"]["age_vs_none_hr"])
+    m["AgHrNg"], m["AgHrRho"] = i0(AG["hr_ages"]["n_groups"]), f2(AG["hr_ages"]["spearman_hr_cmd"])
+    JC = IE["within_strata"]["distance from population centre"]
+    m["InvJointLam"], m["InvJointLamlo"], m["InvJointLamhi"] = f2(JC["joint_lambda_odds_per_sd"]), f2(JC["joint_lambda_ci95"][0]), f2(JC["joint_lambda_ci95"][1])
+    m["InvJointCen"], m["InvJointCenlo"], m["InvJointCenhi"] = f2(JC["joint_var_odds_per_sd"]), f2(JC["joint_var_ci95"][0]), f2(JC["joint_var_ci95"][1])
+    PO_ = PR["Orion"]["rows"]
+    claims.update({
+        "review: across velocity treatments of tau the Orion odds per sd stay within 1.3-1.5 and the Upper Sco ones within 0.9-1.1":
+            all(1.3 < v["odds"] < 1.5 for v in TV["Orion"]["variants"].values()) and all(0.9 < v["odds"] < 1.1 for v in TV["UpperSco"]["variants"].values()),
+        "review: with gravitational focusing, every velocity treatment keeps P1 above 2 se and ranks tau like the nominal (rho > 0.95)":
+            all(TP[k]["F_vs_B"]["delta"] > 2 * TP[k]["F_vs_B"]["se"] for k in foc)
+            and min(min(TV[r]["variants"][k]["spearman_with_nominal"] for k in foc) for r in ("Orion", "UpperSco")) > 0.95,
+        "review: without focusing the P1 gain falls below 2 se, but tau's odds at fixed Lambda* stay above 1":
+            TP["no focusing"]["F_vs_B"]["delta"] < 2 * TP["no focusing"]["F_vs_B"]["se"] and TP["no focusing"]["tau_odds_at_fixed_lambda"][1] > 1,
+        "review: on the same stars Kounkel's subgroups weaken Lambda* (odds per sd higher than with our groups; interval reaching 1)":
+            KM["kounkel_subgroups"]["odds_per_sd"][0] > KM["lodestar_groups"]["odds_per_sd"][0] and KM["kounkel_subgroups"]["odds_per_sd"][2] >= 0.995
+            and KM["lodestar_groups"]["odds_per_sd"][2] < 1,
+        "review: on all Kounkel members with their subgroups Lambda* shows no association (interval contains 1) and no out-of-sample gain":
+            KA["odds_per_sd"][1] < 1 < KA["odds_per_sd"][2] and KA["spatial_B_vs_A"]["delta"] < 0,
+        "review: the subgroup-age gain stays positive without any single subgroup (> 5 nats) and with the HR ages (> 2 se)":
+            min(v["delta"] for v in jk.values()) > 5 and AG["hr_ages"]["age_vs_none_hr"]["delta"] > 2 * AG["hr_ages"]["age_vs_none_hr"]["se"],
+        "review: for unseen subgroups Lambda* alone gains less than age, its bootstrap interval includes 0, and it adds < 2 se beyond age":
+            AG["same_footing"]["Lambda* vs none"]["delta"] < AG["same_footing"]["age vs none"]["delta"] and AG["same_footing"]["Lambda* vs none"]["boot_ci"][0] < 0
+            and AG["same_footing"]["Lambda* beyond age"]["delta"] < 2 * AG["same_footing"]["Lambda* beyond age"]["se"],
+        "review: in the comparison table only Lambda* gains in Orion by more than 1.5 se, and by less than 2.5 se":
+            1.5 < PO_["lam"]["cv_gain"] / PO_["lam"]["cv_se"] < 2.5 and all(r["cv_gain"] < 1.5 * r["cv_se"] for k, r in PO_.items() if r and k != "lam"),
+        "review: Lambda* and the distance from the population centre both keep an effect when fitted together (intervals exclude 1)":
+            JC["joint_lambda_ci95"][1] < 1 and JC["joint_var_ci95"][0] > 1,
     })
     LG = IE["logo"]["Lambda* (3D contrast)"]
     m["InvLogoN"] = i0(LG["n_positive"])
