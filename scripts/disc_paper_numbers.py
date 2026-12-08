@@ -791,6 +791,8 @@ def main():
                 m[f"Pr{rt}{t}Cv"] = f"{r['cv_gain']:+.1f}"
     PO, PU = PR["Orion"]["rows"], PR["Upper Sco"]["rows"]
     env = ("n_now", "n_age", "n_peak", "E_rho", "tau")
+    envall = ("lam",) + env + ("fuv_now", "fuv_dose")
+    m["PrUscEnvMin"], m["PrUscEnvMax"] = f2(min(PU[k]["odds"] for k in envall)), f2(max(PU[k]["odds"] for k in envall))
     claims.update({
         "comparison table: in Orion Lambda* has the largest cross-validated gain of all quantities":
             all(PO["lam"]["cv_gain"] >= r["cv_gain"] for r in PO.values() if r),
@@ -800,6 +802,8 @@ def main():
             all(PO[k]["cv_gain"] < 0.5 * PO["lam"]["cv_gain"] for k in ("n_age", "n_peak", "E_rho", "tau", "fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco no density or exposure quantity excludes 1, and none gains out of sample":
             all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] and PU[k]["cv_gain"] < 0 for k in ("lam",) + env),
+        "comparison table: in Upper Sco every environmental quantity (density, past, cumulative, FUV) lies within 0.9-1.1 per sd, all intervals containing 1":
+            all(0.9 < PU[k]["odds"] < 1.1 and PU[k]["ci"][0] < 1 < PU[k]["ci"][1] for k in envall),
         "comparison table: in Upper Sco neither the present nor the integrated FUV excludes 1":
             all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] for k in ("fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco disc-bearing stars sit > 0.1 mag below discless ones (photometric age not usable there); not in Orion (< 0.1)":
