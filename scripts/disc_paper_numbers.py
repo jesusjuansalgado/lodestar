@@ -731,6 +731,22 @@ def main():
             ux["ci"][0] < 1 < ux["ci"][1] and SX["primary_verdict"] == "no association",
         "Upper Sco: a depletion stronger than 0.8 per sd of past density is excluded (lower limit > 0.8)": ux["ci"][0] > 0.8,
     })
+    # Orion with independent membership, fixed in advance (disc_independent_groups.py, Kounkel et al. 2018 groups)
+    IG = load("results_disc_independent_groups.json")
+    for key, t in (("primary", "K"), ("a", "A"), ("b", "B"), ("c", "C"), ("d", "D")):
+        r = IG[key]
+        m[f"Ig{t}OR"], m[f"Ig{t}ORlo"], m[f"Ig{t}ORhi"] = f2(r["odds"]), f2(r["ci"][0]), f2(r["ci"][1])
+        m[f"Ig{t}N"], m[f"Ig{t}Nd"], m[f"Ig{t}Ng"] = i0(r["n"]), i0(r["n_disc"]), i0(r["n_groups"])
+    m["IgMembers"] = i0(IG["n_kounkel_members"])
+    claims.update({
+        "independent membership: the paper's primary test is reproduced (within 0.01)":
+            abs(IG["paper"]["odds"] - R["isolated"]["orion_groups"]["odds_ratio_per_lambda"]) < 0.01 and IG["paper"]["n"] == R["isolated"]["orion_groups"]["n"],
+        "independent membership: with our groups as strata the association holds (upper limits < 1, both samples)":
+            IG["b"]["ci"][1] < 1 and IG["d"]["ci"][1] < 1,
+        "independent membership: within Kounkel's subgroups it fades (interval contains 1; odds above our-strata value)":
+            IG["primary"]["ci"][0] < 1 < IG["primary"]["ci"][1] and IG["primary"]["odds"] > IG["d"]["odds"],
+    })
+
     # which quantity predicts the discs? (disc_predictors.py, the comparison table)
     PR = load("results_disc_predictors.json")
     tags = {"lam": "Lam", "n_now": "Now", "n_age": "Age", "n_peak": "Peak", "E_rho": "Int", "tau": "Tau",
