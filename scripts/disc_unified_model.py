@@ -66,6 +66,7 @@ import numpy as np
 from astropy.table import Table, join, vstack
 from scipy.optimize import minimize_scalar
 from scipy.special import expit
+from scipy.stats import spearmanr
 
 from lodestar.paths import DATA, data
 
@@ -589,6 +590,15 @@ def posthoc():
             log(f"== {ds.name} ({ds.n} stars, {r['n_disc']} discs): B - A {r['B_vs_A']['delta']:+.2f} +- {r['B_vs_A']['se']:.2f}; "
                 f"B+tau - B {r['BT_vs_B']['delta']:+.2f} +- {r['BT_vs_B']['se']:.2f}; F - B {r['F_vs_B']['delta']:+.2f} +- {r['F_vs_B']['se']:.2f}")
             log("   B+tau: " + "; ".join(f"{k} {v[0]:.2f} [{v[1]:.2f}, {v[2]:.2f}]" for k, v in r["BT_fit"]["odds"].items()))
+    ds = S["Orion-K"]
+    J = len(ds.groups)
+    mean = {k: np.array([ds.raw[k][ds.gid == j].mean() for j in range(J)]) for k in ("tau", "lam")}
+    age = np.array([ds.age[ds.gid == j][0] for j in range(J)])
+    frac = np.array([ds.y[ds.gid == j].mean() for j in range(J)])
+    sp = lambda a_, b_: dict(rho=float(spearmanr(a_, b_).correlation), p=float(spearmanr(a_, b_).pvalue))
+    out["subgroup_means_orion_K"] = dict(tau_vs_age=sp(mean["tau"], age), tau_vs_disc_fraction=sp(mean["tau"], frac),
+                                         lam_vs_age=sp(mean["lam"], age), disc_fraction_vs_age=sp(frac, age))
+    log("== Orion-K subgroup means (Spearman): " + "; ".join(f"{k} {v['rho']:+.2f} (p {v['p']:.3f})" for k, v in out["subgroup_means_orion_K"].items()))
     out["tau_by_group"] = {name: tau_by_group(S[name]) for name in ("Orion-L", "Orion-K")}
     for name, r in out["tau_by_group"].items():
         log(f"== tau slope by subgroup, {name} (model F): " + "; ".join(f"{g} {v[0]:.2f} [{v[1]:.2f}, {v[2]:.2f}]" for g, v in r.items()))
