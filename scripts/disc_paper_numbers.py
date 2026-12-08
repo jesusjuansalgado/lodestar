@@ -747,6 +747,23 @@ def main():
             IG["primary"]["ci"][0] < 1 < IG["primary"]["ci"][1] and IG["primary"]["odds"] > IG["d"]["odds"],
     })
 
+    # level 2 of the reconstruction: orbits in a Galactic potential (dynamics_level2.py)
+    L2 = load("results_dynamics_level2.json")
+    m["LtRelOri"], m["LtRelUsc"] = f1(L2["Orion"]["displacement"]["median_relative_pc"]), f1(L2["Upper Sco"]["displacement"]["median_relative_pc"])
+    m["LtHiOri"], m["LtHiUsc"] = f1(L2["Orion"]["displacement"]["p95_relative_pc"]), f1(L2["Upper Sco"]["displacement"]["p95_relative_pc"])
+    qs = [(reg, k, L2[reg]["quantities"][k]) for reg in ("Orion", "Upper Sco") for k in ("n_age", "n_peak", "E_rho", "tau")]
+    maxchg = max(abs(v["L2"]["odds"] - v["L1"]["odds"]) for _, _, v in qs)
+    m["LtMaxChange"] = f2(maxchg)
+    m["LtMinRho"] = f2(min(v["spearman_L1_L2"] for _, _, v in qs))
+    claims.update({
+        "level 2: free orbits reproduce the straight lines (< 0.01 pc)":
+            max(L2[r]["free_orbit_check_pc"] for r in ("Orion", "Upper Sco")) < 0.01,
+        "level 2: a Galactic potential changes the odds per sd by at most 0.15, with rank correlations above 0.7 between levels":
+            maxchg <= 0.15 and min(v["spearman_L1_L2"] for _, _, v in qs) > 0.7,
+        "level 2: the encounter probability stays below 2% for every star, and no peak density reaches 10^3 pc^-3":
+            L2["Orion"]["quantities"]["budget"]["max_p_enc_L2"] < 0.02 and L2["Orion"]["quantities"]["budget"]["max_peak_density_L2"] < 1e3,
+    })
+
     # which quantity predicts the discs? (disc_predictors.py, the comparison table)
     PR = load("results_disc_predictors.json")
     tags = {"lam": "Lam", "n_now": "Now", "n_age": "Age", "n_peak": "Peak", "E_rho": "Int", "tau": "Tau",
