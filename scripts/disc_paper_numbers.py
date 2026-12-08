@@ -721,6 +721,76 @@ def main():
     sd_odds("InvSkyTwo", "sky density, 2 pc")
     sd_odds("InvCentre", "distance from population centre")
     sd_odds("InvLamSd", "Lambda* (3D contrast)")
+    # Upper Sco replication of the exposure result, fixed in advance (scocen_exposure.py)
+    SX = load("results_scocen_exposure.json")
+    ux = SX["nominal"]["Upper Sco, Luhman & Esplin"]["age"]["E_rho"]
+    m["ScoExpOR"], m["ScoExpORlo"], m["ScoExpORhi"] = f2(ux["odds"]), f2(ux["ci"][0]), f2(ux["ci"][1])
+    m["ScoExpN"], m["ScoExpNd"] = i0(ux["n"]), i0(ux["n_disc"])
+    claims.update({
+        "Upper Sco: density integrated along the tracks does not predict discs either way (interval contains 1)":
+            ux["ci"][0] < 1 < ux["ci"][1] and SX["primary_verdict"] == "no association",
+        "Upper Sco: a depletion stronger than 0.8 per sd of past density is excluded (lower limit > 0.8)": ux["ci"][0] > 0.8,
+    })
+    # Orion with independent membership, fixed in advance (disc_independent_groups.py, Kounkel et al. 2018 groups)
+    IG = load("results_disc_independent_groups.json")
+    for key, t in (("primary", "K"), ("a", "A"), ("b", "B"), ("c", "C"), ("d", "D")):
+        r = IG[key]
+        m[f"Ig{t}OR"], m[f"Ig{t}ORlo"], m[f"Ig{t}ORhi"] = f2(r["odds"]), f2(r["ci"][0]), f2(r["ci"][1])
+        m[f"Ig{t}N"], m[f"Ig{t}Nd"], m[f"Ig{t}Ng"] = i0(r["n"]), i0(r["n_disc"]), i0(r["n_groups"])
+    m["IgMembers"] = i0(IG["n_kounkel_members"])
+    claims.update({
+        "independent membership: the paper's primary test is reproduced (within 0.01)":
+            abs(IG["paper"]["odds"] - R["isolated"]["orion_groups"]["odds_ratio_per_lambda"]) < 0.01 and IG["paper"]["n"] == R["isolated"]["orion_groups"]["n"],
+        "independent membership: with our groups as strata the association holds (upper limits < 1, both samples)":
+            IG["b"]["ci"][1] < 1 and IG["d"]["ci"][1] < 1,
+        "independent membership: within Kounkel's subgroups it fades (interval contains 1; odds above our-strata value)":
+            IG["primary"]["ci"][0] < 1 < IG["primary"]["ci"][1] and IG["primary"]["odds"] > IG["d"]["odds"],
+    })
+
+    # level 2 of the reconstruction: orbits in a Galactic potential (dynamics_level2.py)
+    L2 = load("results_dynamics_level2.json")
+    m["LtRelOri"], m["LtRelUsc"] = f1(L2["Orion"]["displacement"]["median_relative_pc"]), f1(L2["Upper Sco"]["displacement"]["median_relative_pc"])
+    m["LtHiOri"], m["LtHiUsc"] = f1(L2["Orion"]["displacement"]["p95_relative_pc"]), f1(L2["Upper Sco"]["displacement"]["p95_relative_pc"])
+    qs = [(reg, k, L2[reg]["quantities"][k]) for reg in ("Orion", "Upper Sco") for k in ("n_age", "n_peak", "E_rho", "tau")]
+    maxchg = max(abs(v["L2"]["odds"] - v["L1"]["odds"]) for _, _, v in qs)
+    m["LtMaxChange"] = f2(maxchg)
+    m["LtMinRho"] = f2(min(v["spearman_L1_L2"] for _, _, v in qs))
+    claims.update({
+        "level 2: free orbits reproduce the straight lines (< 0.01 pc)":
+            max(L2[r]["free_orbit_check_pc"] for r in ("Orion", "Upper Sco")) < 0.01,
+        "level 2: a Galactic potential changes the odds per sd by at most 0.15, with rank correlations above 0.7 between levels":
+            maxchg <= 0.15 and min(v["spearman_L1_L2"] for _, _, v in qs) > 0.7,
+        "level 2: the encounter probability stays below 2% for every star, and no peak density reaches 10^3 pc^-3":
+            L2["Orion"]["quantities"]["budget"]["max_p_enc_L2"] < 0.02 and L2["Orion"]["quantities"]["budget"]["max_peak_density_L2"] < 1e3,
+    })
+
+    # which quantity predicts the discs? (disc_predictors.py, the comparison table)
+    PR = load("results_disc_predictors.json")
+    tags = {"lam": "Lam", "n_now": "Now", "n_age": "Age", "n_peak": "Peak", "E_rho": "Int", "tau": "Tau",
+            "fuv_now": "FuvNow", "fuv_dose": "FuvDose", "age": "PhAge"}
+    for reg, rt in (("Orion", "Ori"), ("Upper Sco", "Usc")):
+        R = PR[reg]
+        m[f"Pr{rt}N"], m[f"Pr{rt}Nd"] = i0(R["n"]), i0(R["n_disc"])
+        m[f"Pr{rt}Offset"] = f"{R['age_offset_disc_minus_nodisc']:+.2f}"
+        for k, t in tags.items():
+            r = R["rows"].get(k)
+            if r:
+                m[f"Pr{rt}{t}OR"], m[f"Pr{rt}{t}ORlo"], m[f"Pr{rt}{t}ORhi"] = f2(r["odds"]), f2(r["ci"][0]), f2(r["ci"][1])
+                m[f"Pr{rt}{t}Cv"] = f"{r['cv_gain']:+.1f}"
+    PO, PU = PR["Orion"]["rows"], PR["Upper Sco"]["rows"]
+    env = ("n_now", "n_age", "n_peak", "E_rho", "tau")
+    claims.update({
+        "comparison table: in Orion Lambda* has the largest cross-validated gain of all quantities":
+            all(PO["lam"]["cv_gain"] >= r["cv_gain"] for r in PO.values() if r),
+        "comparison table: in Orion every past and cumulative quantity points to more discs (odds > 1)":
+            all(PO[k]["odds"] > 1 for k in ("n_age", "n_peak", "E_rho", "tau")),
+        "comparison table: in Orion no past, cumulative or radiation quantity beats Lambda* out of sample by any margin (gain < half of Lambda*'s)":
+            all(PO[k]["cv_gain"] < 0.5 * PO["lam"]["cv_gain"] for k in ("n_age", "n_peak", "E_rho", "tau", "fuv_now", "fuv_dose")),
+        "comparison table: in Upper Sco no density or exposure quantity excludes 1, and none gains out of sample":
+            all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] and PU[k]["cv_gain"] < 0 for k in ("lam",) + env),
+        "comparison table: in Upper Sco disc-bearing stars sit > 0.1 mag below discless ones (photometric age not usable there); not in Orion (< 0.1)":
+            PR["Upper Sco"]["age_offset_disc_minus_nodisc"] > 0.1 and abs(PR["Orion"]["age_offset_disc_minus_nodisc"]) < 0.1,
+    })
     LG = IE["logo"]["Lambda* (3D contrast)"]
     m["InvLogoN"] = i0(LG["n_positive"])
     PP = IP["per_population"]
