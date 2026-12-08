@@ -1,0 +1,154 @@
+{
+ "Orion-L": {
+  "n": 1155,
+  "n_disc": 83,
+  "n_groups": 4,
+  "groups": {
+   "$\\lambda$ Ori": {
+    "n": 126,
+    "n_disc": 19,
+    "age_myr": 5.000000000000001
+   },
+   "$\\sigma$ Ori": {
+    "n": 94,
+    "n_disc": 8,
+    "age_myr": 3.0
+   },
+   "25 Ori/OB1a": {
+    "n": 701,
+    "n_disc": 27,
+    "age_myr": 7.999999999999999
+   },
+   "ONC": {
+    "n": 234,
+    "n_disc": 29,
+    "age_myr": 1.5
+   }
+  },
+  "reliability_log_tau": 0.9266894838995892,
+  "corr_tau_nominal_rc": 0.9951561802387763
+ },
+ "Orion-K": {
+  "n": 783,
+  "n_disc": 49,
+  "n_groups": 15,
+  "groups": {
+   "22Ori": {
+    "n": 54,
+    "n_disc": 2,
+    "age_myr": 5.825882057345225
+   },
+   "25Ori": {
+    "n": 115,
+    "n_disc": 0,
+    "age_myr": 7.135136059948906
+   },
+   "B30": {
+    "n": 20,
+    "n_disc": 3,
+    "age_myr": 2.7011611822266386
+   },
+   "B35": {
+    "n": 18,
+    "n_disc": 5,
+    "age_myr": 2.625666107342496
+   },
+   "deltaOri": {
+    "n": 40,
+    "n_disc": 1,
+    "age_myr": 5.045037733283447
+   },
+   "epsilonOri": {
+    "n": 38,
+    "n_disc": 6,
+    "age_myr": 4.317221388268637
+   },
+   "etaOri": {
+    "n": 103,
+    "n_disc": 2,
+    "age_myr": 5.6009013553876645
+   },
+   "l1641N": {
+    "n": 34,
+    "n_disc": 5,
+    "age_myr": 2.597904598027879
+   },
+   "lambdaOri": {
+    "n": 44,
+    "n_disc": 3,
+    "age_myr": 3.3932786823220873
+   },
+   "ngc1981": {
+    "n": 11,
+    "n_disc": 0,
+    "age_myr": 5.222112080051653
+   },
+   "onc": {
+    "n": 109,
+    "n_disc": 12,
+    "age_myr": 3.2705431927929114
+   },
+   "oriCC": {
+    "n": 62,
+    "n_disc": 5,
+    "age_myr": 5.878923506303819
+   },
+   "oriDS": {
+    "n": 30,
+    "n_disc": 3,
+    "age_myr": 4.7639338882001905
+   },
+   "psi2Ori": {
+    "n": 86,
+    "n_disc": 1,
+    "age_myr": 5.394295873534946
+   },
+   "zetaOri": {
+    "n": 19,
+    "n_disc": 1,
+    "age_myr": 3.0680037610892654
+   }
+  },
+  "reliability_log_tau": 0.9264516230467801,
+  "corr_tau_nominal_rc": 0.9951577746674151
+ },
+ "Upper Sco": {
+  "n": 922,
+  "n_disc": 225,
+  "n_groups": 6,
+  "groups": {
+   "US/Antares": {
+    "n": 125,
+    "n_disc": 19,
+    "age_myr": 6.0
+   },
+   "US/beta Sco": {
+    "n": 127,
+    "n_disc": 40,
+    "age_myr": 4.800000190734863
+   },
+   "US/delta Sco": {
+    "n": 330,
+    "n_disc": 86,
+    "age_myr": 6.400000095367432
+   },
+   "US/nu Sco": {
+    "n": 74,
+    "n_disc": 24,
+    "age_myr": 3.9000000953674316
+   },
+   "US/rho Oph/L1688": {
+    "n": 66,
+    "n_disc": 26,
+    "age_myr": 3.2000000476837163
+   },
+   "US/sigma Sco": {
+    "n": 200,
+    "n_disc": 30,
+    "age_myr": 6.0
+   }
+  },
+  "reliability_log_tau": 0.78287962907139,
+  "corr_tau_nominal_rc": 0.9591837572936153
+ }
+}
