@@ -738,6 +738,18 @@ def main():
         m[f"Ig{t}OR"], m[f"Ig{t}ORlo"], m[f"Ig{t}ORhi"] = f2(r["odds"]), f2(r["ci"][0]), f2(r["ci"][1])
         m[f"Ig{t}N"], m[f"Ig{t}Nd"], m[f"Ig{t}Ng"] = i0(r["n"]), i0(r["n_disc"]), i0(r["n_groups"])
     m["IgMembers"] = i0(IG["n_kounkel_members"])
+    # Upper Sco FUV history, fixed in advance (scocen_fuv.py)
+    UF, US_ = load("results_scocen_fuv.json"), load("results_scocen_fuv_sources.json")
+    m["UfDoseOR"], m["UfDoseORlo"], m["UfDoseORhi"] = f2(UF["main"]["dose"]["odds"]), f2(UF["main"]["dose"]["ci"][0]), f2(UF["main"]["dose"]["ci"][1])
+    m["UfNsrc"] = i0(US_["n_sources"])
+    m["UfMedNow"] = f"{US_['percentiles']['present'][1]:.0f}"
+    m["UfAboveTen"], m["UfAboveHundred"] = pct0(US_["frac_ever_above"]["10"]), pct0(US_["frac_ever_above"]["100"])
+    claims.update({
+        "Upper Sco FUV: the dose to the group age does not predict discs (interval contains 1), nor with the Antares progenitor":
+            UF["main"]["dose"]["ci"][0] < 1 < UF["main"]["dose"]["ci"][1] and UF["with the Antares progenitor"]["dose"]["ci"][0] < 1 < UF["with the Antares progenitor"]["dose"]["ci"][1],
+        "Upper Sco FUV: weaker than Orion (fewer stars ever above 10 and 100 G0)":
+            US_["frac_ever_above"]["10"] < 0.5 and US_["frac_ever_above"]["100"] < 0.05,
+    })
     claims.update({
         "independent membership: the paper's primary test is reproduced (within 0.01)":
             abs(IG["paper"]["odds"] - R["isolated"]["orion_groups"]["odds_ratio_per_lambda"]) < 0.01 and IG["paper"]["n"] == R["isolated"]["orion_groups"]["n"],
@@ -788,6 +800,8 @@ def main():
             all(PO[k]["cv_gain"] < 0.5 * PO["lam"]["cv_gain"] for k in ("n_age", "n_peak", "E_rho", "tau", "fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco no density or exposure quantity excludes 1, and none gains out of sample":
             all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] and PU[k]["cv_gain"] < 0 for k in ("lam",) + env),
+        "comparison table: in Upper Sco neither the present nor the integrated FUV excludes 1":
+            all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] for k in ("fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco disc-bearing stars sit > 0.1 mag below discless ones (photometric age not usable there); not in Orion (< 0.1)":
             PR["Upper Sco"]["age_offset_disc_minus_nodisc"] > 0.1 and abs(PR["Orion"]["age_offset_disc_minus_nodisc"]) < 0.1,
     })
