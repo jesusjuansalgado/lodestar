@@ -1,0 +1,352 @@
+{
+ "n": 4754,
+ "config": {
+  "K": [
+   4,
+   8,
+   16,
+   32
+  ],
+  "M_POOL": 200,
+  "Q_FDR": 0.01,
+  "coupling": {
+   "K_S": [
+    8,
+    16,
+    32
+   ],
+   "POOLS": [
+    200,
+    800
+   ],
+   "scores": "Savage",
+   "null": "exact"
+  },
+  "temperature": {
+   "K_T": 32,
+   "M_TEMP": 800
+  }
+ },
+ "real": {
+  "v_all": {
+   "cold components": [
+    76,
+    735
+   ],
+   "25 Ori warm": [
+    221,
+    695
+   ],
+   "ONC warm": [
+    31,
+    102
+   ],
+   "sigma Ori warm": [
+    15,
+    109
+   ],
+   "lambda Ori": [
+    1,
+    222
+   ],
+   "field": [
+    758,
+    2695
+   ]
+  },
+  "v_all_res": {
+   "cold components": [
+    76,
+    735
+   ],
+   "25 Ori warm": [
+    190,
+    695
+   ],
+   "ONC warm": [
+    31,
+    102
+   ],
+   "sigma Ori warm": [
+    26,
+    109
+   ],
+   "lambda Ori": [
+    37,
+    222
+   ],
+   "field": [
+    749,
+    2695
+   ]
+  },
+  "c_all": {
+   "cold components": [
+    458,
+    735
+   ],
+   "25 Ori warm": [
+    313,
+    695
+   ],
+   "ONC warm": [
+    36,
+    102
+   ],
+   "sigma Ori warm": [
+    38,
+    109
+   ],
+   "lambda Ori": [
+    197,
+    222
+   ],
+   "field": [
+    1394,
+    2695
+   ]
+  },
+  "c_all_res": {
+   "cold components": [
+    408,
+    735
+   ],
+   "25 Ori warm": [
+    214,
+    695
+   ],
+   "ONC warm": [
+    25,
+    102
+   ],
+   "sigma Ori warm": [
+    40,
+    109
+   ],
+   "lambda Ori": [
+    197,
+    222
+   ],
+   "field": [
+    920,
+    2695
+   ]
+  },
+  "v_group": {
+   "cold components": [
+    18,
+    735
+   ],
+   "25 Ori warm": [
+    101,
+    695
+   ],
+   "ONC warm": [
+    38,
+    102
+   ],
+   "sigma Ori warm": [
+    31,
+    109
+   ],
+   "lambda Ori": [
+    7,
+    222
+   ],
+   "field": [
+    572,
+    2695
+   ]
+  },
+  "v_group_res": {
+   "cold components": [
+    39,
+    735
+   ],
+   "25 Ori warm": [
+    107,
+    695
+   ],
+   "ONC warm": [
+    39,
+    102
+   ],
+   "sigma Ori warm": [
+    26,
+    109
+   ],
+   "lambda Ori": [
+    27,
+    222
+   ],
+   "field": [
+    644,
+    2695
+   ]
+  },
+  "c_group": {
+   "cold components": [
+    452,
+    735
+   ],
+   "25 Ori warm": [
+    463,
+    695
+   ],
+   "ONC warm": [
+    53,
+    102
+   ],
+   "sigma Ori warm": [
+    17,
+    109
+   ],
+   "lambda Ori": [
+    167,
+    222
+   ],
+   "field": [
+    1468,
+    2695
+   ]
+  },
+  "c_group_res": {
+   "cold components": [
+    210,
+    735
+   ],
+   "25 Ori warm": [
+    197,
+    695
+   ],
+   "ONC warm": [
+    28,
+    102
+   ],
+   "sigma Ori warm": [
+    16,
+    109
+   ],
+   "lambda Ori": [
+    59,
+    222
+   ],
+   "field": [
+    1067,
+    2695
+   ]
+  },
+  "t_group": {
+   "cold components": [
+    531,
+    735
+   ],
+   "25 Ori warm": [
+    563,
+    695
+   ],
+   "ONC warm": [
+    41,
+    102
+   ],
+   "sigma Ori warm": [
+    27,
+    109
+   ],
+   "lambda Ori": [
+    101,
+    222
+   ],
+   "field": [
+    1241,
+    2695
+   ]
+  },
+  "t_group_res": {
+   "cold components": [
+    273,
+    735
+   ],
+   "25 Ori warm": [
+    168,
+    695
+   ],
+   "ONC warm": [
+    13,
+    102
+   ],
+   "sigma Ori warm": [
+    26,
+    109
+   ],
+   "lambda Ori": [
+    28,
+    222
+   ],
+   "field": [
+    797,
+    2695
+   ]
+  }
+ },
+ "null": {
+  "gaussian per group": {
+   "v_all": 152,
+   "v_all_res": 102,
+   "c_all": 181,
+   "c_all_res": 127,
+   "v_group": 0,
+   "v_group_res": 0,
+   "c_group": 0,
+   "c_group_res": 0,
+   "t_group": 0,
+   "t_group_res": 0
+  },
+  "shuffled within groups": {
+   "v_all": 536,
+   "v_all_res": 373,
+   "c_all": 143,
+   "c_all_res": 134,
+   "v_group": 214,
+   "v_group_res": 137,
+   "c_group": 0,
+   "c_group_res": 0,
+   "t_group": 0,
+   "t_group_res": 1
+  }
+ },
+ "quadrants_named": {
+  "core, cold": {
+   "cold components": 225,
+   "25 Ori warm": 36,
+   "ONC warm": 5,
+   "sigma Ori warm": 15,
+   "lambda Ori": 17,
+   "field": 0
+  },
+  "core, not cold": {
+   "cold components": 298,
+   "25 Ori warm": 188,
+   "ONC warm": 25,
+   "sigma Ori warm": 27,
+   "lambda Ori": 94,
+   "field": 0
+  },
+  "outskirts, cold": {
+   "cold components": 48,
+   "25 Ori warm": 132,
+   "ONC warm": 8,
+   "sigma Ori warm": 11,
+   "lambda Ori": 11,
+   "field": 0
+  },
+  "outskirts, not cold": {
+   "cold components": 164,
+   "25 Ori warm": 339,
+   "ONC warm": 64,
+   "sigma Ori warm": 56,
+   "lambda Ori": 100,
+   "field": 0
+  }
+ }
+}
