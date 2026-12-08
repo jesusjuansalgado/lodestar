@@ -731,6 +731,33 @@ def main():
             ux["ci"][0] < 1 < ux["ci"][1] and SX["primary_verdict"] == "no association",
         "Upper Sco: a depletion stronger than 0.8 per sd of past density is excluded (lower limit > 0.8)": ux["ci"][0] > 0.8,
     })
+    # which quantity predicts the discs? (disc_predictors.py, the comparison table)
+    PR = load("results_disc_predictors.json")
+    tags = {"lam": "Lam", "n_now": "Now", "n_age": "Age", "n_peak": "Peak", "E_rho": "Int", "tau": "Tau",
+            "fuv_now": "FuvNow", "fuv_dose": "FuvDose", "age": "PhAge"}
+    for reg, rt in (("Orion", "Ori"), ("Upper Sco", "Usc")):
+        R = PR[reg]
+        m[f"Pr{rt}N"], m[f"Pr{rt}Nd"] = i0(R["n"]), i0(R["n_disc"])
+        m[f"Pr{rt}Offset"] = f"{R['age_offset_disc_minus_nodisc']:+.2f}"
+        for k, t in tags.items():
+            r = R["rows"].get(k)
+            if r:
+                m[f"Pr{rt}{t}OR"], m[f"Pr{rt}{t}ORlo"], m[f"Pr{rt}{t}ORhi"] = f2(r["odds"]), f2(r["ci"][0]), f2(r["ci"][1])
+                m[f"Pr{rt}{t}Cv"] = f"{r['cv_gain']:+.1f}"
+    PO, PU = PR["Orion"]["rows"], PR["Upper Sco"]["rows"]
+    env = ("n_now", "n_age", "n_peak", "E_rho", "tau")
+    claims.update({
+        "comparison table: in Orion Lambda* has the largest cross-validated gain of all quantities":
+            all(PO["lam"]["cv_gain"] >= r["cv_gain"] for r in PO.values() if r),
+        "comparison table: in Orion every past and cumulative quantity points to more discs (odds > 1)":
+            all(PO[k]["odds"] > 1 for k in ("n_age", "n_peak", "E_rho", "tau")),
+        "comparison table: in Orion no past, cumulative or radiation quantity beats Lambda* out of sample by any margin (gain < half of Lambda*'s)":
+            all(PO[k]["cv_gain"] < 0.5 * PO["lam"]["cv_gain"] for k in ("n_age", "n_peak", "E_rho", "tau", "fuv_now", "fuv_dose")),
+        "comparison table: in Upper Sco no density or exposure quantity excludes 1, and none gains out of sample":
+            all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] and PU[k]["cv_gain"] < 0 for k in ("lam",) + env),
+        "comparison table: in Upper Sco disc-bearing stars sit > 0.1 mag below discless ones (photometric age not usable there); not in Orion (< 0.1)":
+            PR["Upper Sco"]["age_offset_disc_minus_nodisc"] > 0.1 and abs(PR["Orion"]["age_offset_disc_minus_nodisc"]) < 0.1,
+    })
     LG = IE["logo"]["Lambda* (3D contrast)"]
     m["InvLogoN"] = i0(LG["n_positive"])
     PP = IP["per_population"]

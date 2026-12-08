@@ -164,6 +164,7 @@ def main():
         f"peak {np.round(out['percentiles']['peak'], 1)}; fraction ever above 100 / 1000 G0: {out['frac_ever_above']['100']:.2f} / {out['frac_ever_above']['1000']:.2f}")
     o["logE_fuv"], o["logpeak_fuv"], o["lognow_fuv"] = np.log10(E + 1e-3), np.log10(peak + 1e-3), np.log10(G0t[0] + 1e-3)
     o["t100"], o["t1000"] = above[100], above[1000]
+    o["dr4_source_id", "logE_fuv", "logpeak_fuv", "lognow_fuv"].write(data("inv_fuv_history_stars.ecsv"), format="ascii.ecsv", overwrite=True)
     lab, keep = dc.quiet(dd.strata, o, gbins=dd.GBINS, drop=dd.ORI_NOT_GROUPS)
     y = np.asarray(o["disc"], int)
     lam = np.asarray(o["lam4"], float)
