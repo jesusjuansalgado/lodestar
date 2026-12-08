@@ -12,8 +12,8 @@ Quantities (all as log10, except Lambda* and the photometric age):
   cumulative   density integrated along the track to the group's age, and the encounter optical depth for
                passes within 100 au with gravitational focusing and local relative velocities
                (disc_inv_exposure.py; scocen_exposure.py)
-  radiation    present-day FUV and the FUV dose to the group's age (Orion only: disc_fuv.py,
-               disc_inv_fuv_history.py; Upper Sco has few massive stars)
+  radiation    present-day FUV and the FUV dose to the group's age (Orion: disc_fuv_full.py,
+               disc_inv_fuv_history.py; Upper Sco: scocen_fuv.py)
   age          photometric: absolute G relative to the median sequence at the observed BP-RP, with no
                extinction correction (disc_dm_recheck.py; positive = older)
 Also: how far below the sequence the disc-bearing stars sit compared with the discless ones (in Upper Sco
@@ -115,6 +115,9 @@ def upper_sco():
     s["n_now"] = np.log10(attach(s, ids, dens[0]))
     s["n_age"], s["n_peak"] = np.log10(attach(s, ids, n_age)), np.log10(attach(s, ids, n_peak))
     s["E_rho"], s["tau"] = np.log10(attach(s, ids, E)), np.log10(attach(s, ids, G))
+    fu = Table.read(data("fuv_upper_sco.ecsv"))
+    s["fuv_now"] = np.log10(attach(s, fu["dr4_source_id"], fl(fu, "g0_now")) + 1e-3)
+    s["fuv_dose"] = np.log10(attach(s, fu["dr4_source_id"], fl(fu, "fuv_dose")) + 1e-3)
     env = Table.read(data("disc_env_scocen.ecsv"))["dr4_source_id", "X", "Y", "Z", "G", "bp_rp"]
     s["age"] = attach(s, env["dr4_source_id"], raw_age(env))
     lab, keep = dd.strata(s)

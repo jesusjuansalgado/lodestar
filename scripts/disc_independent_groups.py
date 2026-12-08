@@ -30,10 +30,14 @@ membership and grouping.
 
     python scripts/disc_independent_groups.py   -> data/results_disc_independent_groups.json
 """
+import io
 import json
 import warnings
+from pathlib import Path
 
 import numpy as np
+import requests
+from astropy.io.votable import parse_single_table
 from astropy.table import Table
 
 from lodestar.paths import DATA, data
@@ -41,6 +45,7 @@ from lodestar.paths import DATA, data
 import disc_checks as dc
 import disc_density as dd
 import disc_robustness as dr
+import disc_validation as dv
 
 warnings.filterwarnings("ignore")
 NAMED = dc.NAMED
@@ -51,8 +56,18 @@ def log(*a):
     print(*a, flush=True)
 
 
+def kounkel(table, cols, name):
+    """Kounkel et al. (2018) VizieR table, cached (an explicit column list: -out.all drops Group)."""
+    f = Path(data(f"ref_{name}.ecsv"))
+    if not f.exists():
+        r = requests.get(dv.VIZ, params={"-source": f"J/AJ/156/84/{table}", "-out.max": "unlimited", "-out": cols}, timeout=600)
+        r.raise_for_status()
+        parse_single_table(io.BytesIO(r.content)).to_table().write(f, format="ascii.ecsv", overwrite=True)
+    return Table.read(f)
+
+
 def sample():
-    k = Table.read(data("ref_kounkel2018_gaia.ecsv"))
+    k = kounkel("table2", "RAJ2000,DEJ2000,Gaia,Plx,pmRA,pmDE,Group", "kounkel2018_gaia")
     kg = np.ma.filled(np.ma.asarray(k["Group"]).astype(str), "")
     kmap = dict(zip(np.asarray(k["Gaia"], np.int64), [x.rsplit("-", 1)[0] if x else "" for x in kg]))
     m = Table.read(data("orion_dr4_match.ecsv"))["dr4_source_id", "dr2_source_id"]

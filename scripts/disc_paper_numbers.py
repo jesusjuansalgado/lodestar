@@ -738,6 +738,18 @@ def main():
         m[f"Ig{t}OR"], m[f"Ig{t}ORlo"], m[f"Ig{t}ORhi"] = f2(r["odds"]), f2(r["ci"][0]), f2(r["ci"][1])
         m[f"Ig{t}N"], m[f"Ig{t}Nd"], m[f"Ig{t}Ng"] = i0(r["n"]), i0(r["n_disc"]), i0(r["n_groups"])
     m["IgMembers"] = i0(IG["n_kounkel_members"])
+    # Upper Sco FUV history, fixed in advance (scocen_fuv.py)
+    UF, US_ = load("results_scocen_fuv.json"), load("results_scocen_fuv_sources.json")
+    m["UfDoseOR"], m["UfDoseORlo"], m["UfDoseORhi"] = f2(UF["main"]["dose"]["odds"]), f2(UF["main"]["dose"]["ci"][0]), f2(UF["main"]["dose"]["ci"][1])
+    m["UfNsrc"] = i0(US_["n_sources"])
+    m["UfMedNow"] = f"{US_['percentiles']['present'][1]:.0f}"
+    m["UfAboveTen"], m["UfAboveHundred"] = pct0(US_["frac_ever_above"]["10"]), pct0(US_["frac_ever_above"]["100"])
+    claims.update({
+        "Upper Sco FUV: the dose to the group age does not predict discs (interval contains 1), nor with the Antares progenitor":
+            UF["main"]["dose"]["ci"][0] < 1 < UF["main"]["dose"]["ci"][1] and UF["with the Antares progenitor"]["dose"]["ci"][0] < 1 < UF["with the Antares progenitor"]["dose"]["ci"][1],
+        "Upper Sco FUV: weaker than Orion (fewer stars ever above 10 and 100 G0)":
+            US_["frac_ever_above"]["10"] < 0.5 and US_["frac_ever_above"]["100"] < 0.05,
+    })
     claims.update({
         "independent membership: the paper's primary test is reproduced (within 0.01)":
             abs(IG["paper"]["odds"] - R["isolated"]["orion_groups"]["odds_ratio_per_lambda"]) < 0.01 and IG["paper"]["n"] == R["isolated"]["orion_groups"]["n"],
@@ -788,8 +800,61 @@ def main():
             all(PO[k]["cv_gain"] < 0.5 * PO["lam"]["cv_gain"] for k in ("n_age", "n_peak", "E_rho", "tau", "fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco no density or exposure quantity excludes 1, and none gains out of sample":
             all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] and PU[k]["cv_gain"] < 0 for k in ("lam",) + env),
+        "comparison table: in Upper Sco neither the present nor the integrated FUV excludes 1":
+            all(PU[k]["ci"][0] < 1 < PU[k]["ci"][1] for k in ("fuv_now", "fuv_dose")),
         "comparison table: in Upper Sco disc-bearing stars sit > 0.1 mag below discless ones (photometric age not usable there); not in Orion (< 0.1)":
             PR["Upper Sco"]["age_offset_disc_minus_nodisc"] > 0.1 and abs(PR["Orion"]["age_offset_disc_minus_nodisc"]) < 0.1,
+    })
+    # the unified hierarchical model, fixed in advance (disc_unified_model.py), and its post hoc checks
+    UM, UP = load("results_disc_unified.json"), load("results_disc_unified_posthoc.json")
+    UD, UI = load("results_disc_unified_dryrun.json"), load("results_disc_unified_inputs.json")
+    def nats(tag, c, boot=False):
+        m[tag], m[f"{tag}Se"] = f"{c['delta']:+.1f}", f1(c["se"])
+        if boot:
+            m[f"{tag}Lo"], m[f"{tag}Hi"] = f"{c['boot_ci'][0]:+.1f}", f"{c['boot_ci'][1]:+.1f}"
+    def ors(tag, v):
+        m[tag], m[f"{tag}lo"], m[f"{tag}hi"] = f2(v[0]), f2(v[1]), f2(v[2])
+    nats("UmPOne", UM["P1"])
+    FL = UM["fits"]["Orion-L"]["F"]["odds"]
+    ors("UmFLam", FL["lam"]); ors("UmFTau", FL["tau"]); ors("UmFFuv", FL["fuv_dose"])
+    nats("UmLTauGain", UP["orion_L_terms"]["BT_vs_B"]); nats("UmFuvExtra", UP["orion_L_terms"]["F_vs_BT"])
+    nats("UmKsLTauGain", UP["kstars_lodestar_groups"]["BT_vs_B"])
+    nats("UmKageTauGain", UP["kstars_lodestar_groups_kage"]["BT_vs_B"])
+    nats("UmKTauGain", UP["orion_K"]["BT_vs_B"]); ors("UmKTau", UP["orion_K"]["BT_fit"]["odds"]["tau"])
+    nats("UmAgeLoso", UM["loso"]["Orion-K"]["age"], boot=True)
+    a2 = [x ** np.log10(2) for x in UM["fits"]["Orion-K"]["A"]["age_odds_per_dex"]]
+    ors("UmAgeTwo", a2)
+    nats("UmKLamLoso", UM["P2"]["Orion-K"], boot=True)
+    nats("UmUscLoso", UM["P2"]["Upper Sco"], boot=True)
+    m["UmUscBestSp"] = f"{max(c['delta'] for c in UM['spatial']['Upper Sco'].values()):+.1f}"
+    nats("UmTrLam", UM["transfer"]["Orion-L -> Upper Sco"]["B"])
+    m["UmCalOne"], m["UmCalTwoUsc"] = pct0(UD["summary"]["P1_gain_rate"]), pct0(UD["summary"]["P2_gain_rate"]["Upper Sco"])
+    m["UmNK"], m["UmNKd"], m["UmNKg"] = i0(UI["Orion-K"]["n"]), i0(UI["Orion-K"]["n_disc"]), i0(UI["Orion-K"]["n_groups"])
+    m["UmNU"], m["UmNUd"], m["UmNUg"] = i0(UI["Upper Sco"]["n"]), i0(UI["Upper Sco"]["n_disc"]), i0(UI["Upper Sco"]["n_groups"])
+    rc = UM["regression_calibration"]
+    claims.update({
+        "unified model: in Orion (our groups) tau and FUV add to Lambda* out of sample by the rule fixed in advance, and the gain is tau's (FUV adds < 2 se)":
+            UM["P1"]["gain"] and UP["orion_L_terms"]["BT_vs_B"]["delta"] > 0
+            and UP["orion_L_terms"]["F_vs_BT"]["delta"] < 2 * UP["orion_L_terms"]["F_vs_BT"]["se"],
+        "unified model: at fixed Lambda*, more encounter exposure goes with more discs (tau interval above 1), Lambda* below 1":
+            FL["tau"][1] > 1 and FL["lam"][2] < 1,
+        "unified model: the tau gain persists on the Kounkel stars with our groups (> 0) and vanishes with Kounkel's subgroups (< 2 se, tau interval contains 1)":
+            UP["kstars_lodestar_groups"]["BT_vs_B"]["delta"] > 0
+            and UP["orion_K"]["BT_vs_B"]["delta"] < 2 * UP["orion_K"]["BT_vs_B"]["se"]
+            and UP["orion_K"]["BT_fit"]["odds"]["tau"][1] < 1 < UP["orion_K"]["BT_fit"]["odds"]["tau"][2],
+        "unified model: Kounkel's subgroup ages predict unseen subgroups' disc fractions (> 2 se, bootstrap above 0)":
+            UM["loso"]["Orion-K"]["age"]["delta"] > 2 * UM["loso"]["Orion-K"]["age"]["se"] and UM["loso"]["Orion-K"]["age"]["boot_ci"][0] > 0,
+        "unified model: no environmental model predicts unseen subgroups (P2 not held in Orion-K or Upper Sco)":
+            not UM["P2"]["Orion-K"]["gain"] and not UM["P2"]["Upper Sco"]["gain"],
+        "unified model: in Upper Sco every environmental model does worse than colour and subgroup age out of sample":
+            all(c["delta"] < 0 for c in UM["spatial"]["Upper Sco"].values()),
+        "unified model: Orion's Lambda* slope applied to Upper Sco worsens its predictions (by > 2 se)":
+            UM["transfer"]["Orion-L -> Upper Sco"]["B"]["delta"] < -2 * UM["transfer"]["Orion-L -> Upper Sco"]["B"]["se"],
+        "unified model: regression calibration changes the tau odds by < 0.1; random Lambda* slopes are not supported (log ML gain < 1)":
+            all(abs(rc[k]["fits"]["D"]["odds"]["tau"][0] - UM["fits"][k]["D"]["odds"]["tau"][0]) < 0.1 for k in rc)
+            and all(v["delta_lml_vs_fixed_slope"] < 1 for v in UM["random_slope"].values()),
+        "unified model: on shuffled labels P1 never declares a gain, P2 in at most 10%":
+            UD["summary"]["P1_gain_rate"] == 0 and max(UD["summary"]["P2_gain_rate"].values()) <= 0.10,
     })
     LG = IE["logo"]["Lambda* (3D contrast)"]
     m["InvLogoN"] = i0(LG["n_positive"])
