@@ -721,6 +721,16 @@ def main():
     sd_odds("InvSkyTwo", "sky density, 2 pc")
     sd_odds("InvCentre", "distance from population centre")
     sd_odds("InvLamSd", "Lambda* (3D contrast)")
+    # Upper Sco replication of the exposure result, fixed in advance (scocen_exposure.py)
+    SX = load("results_scocen_exposure.json")
+    ux = SX["nominal"]["Upper Sco, Luhman & Esplin"]["age"]["E_rho"]
+    m["ScoExpOR"], m["ScoExpORlo"], m["ScoExpORhi"] = f2(ux["odds"]), f2(ux["ci"][0]), f2(ux["ci"][1])
+    m["ScoExpN"], m["ScoExpNd"] = i0(ux["n"]), i0(ux["n_disc"])
+    claims.update({
+        "Upper Sco: density integrated along the tracks does not predict discs either way (interval contains 1)":
+            ux["ci"][0] < 1 < ux["ci"][1] and SX["primary_verdict"] == "no association",
+        "Upper Sco: a depletion stronger than 0.8 per sd of past density is excluded (lower limit > 0.8)": ux["ci"][0] > 0.8,
+    })
     LG = IE["logo"]["Lambda* (3D contrast)"]
     m["InvLogoN"] = i0(LG["n_positive"])
     PP = IP["per_population"]
