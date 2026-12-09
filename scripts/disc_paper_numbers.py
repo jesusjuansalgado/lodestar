@@ -917,6 +917,69 @@ def main():
         "review: Lambda* and the distance from the population centre both keep an effect when fitted together (intervals exclude 1)":
             JC["joint_lambda_ci95"][1] < 1 and JC["joint_var_ci95"][0] > 1,
     })
+    # Taurus as a third region, fixed in advance (taurus_discs.py), and its post hoc check
+    import taurus_discs as tdm
+    TI, TR = load("results_taurus_inputs.json"), load("results_taurus.json")
+    TD, TP = load("results_taurus_dryrun.json"), load("results_taurus_posthoc.json")
+    TQ = TP["inputs"]
+    from astropy.table import Table as _T
+    tin = _T.read(DATA / "taurus_inputs.ecsv")
+    gq = np.asarray(tin["gmm"]).astype(str)
+    ingrp = np.isin(gq, list(tdm.AGES_MYR))
+    plx = np.ma.filled(np.ma.asarray(tin["parallax"], float), np.nan)
+    ruwe = np.ma.filled(np.ma.asarray(tin["ruwe"], float), np.nan)
+    hasp = ingrp & np.isfinite(plx)
+    t1s = np.asarray(tin["in_group"], bool) & (np.asarray(tin["disc"], int) >= 0)
+    tested = sorted({tdm.AGES_MYR[x] for x in gq[t1s]})
+    m["TaKbg"] = i0(TI["kbg"])
+    m["TaMembers"], m["TaGood"], m["TaInGroups"] = i0(TI["n_members"]), i0(TI["n_good"]), i0(TI["n_in_groups"])
+    m["TaRho"] = f"{TI['rho_lambda_age']:+.2f}"
+    m["TaPred"], m["TaRPred"] = f2(TI["predicted_odds_per_sd"]), f2(TQ["predicted_odds_per_sd"])
+    m["TaBetaAge"] = f1(TI["beta_age_orion_per_dex"])
+    m["TaDensHi"] = f1(TI["n3d_pct_5_50_95_99"][3])
+    m["TaPEncMax"] = f"{100 * TI['p_encounter_100au_max']:.2f}"
+    lbg = TI["lambda_by_group"]
+    cl, dl = [v for k, v in lbg.items() if k.startswith("C")], [v for k, v in lbg.items() if k.startswith("D")]
+    m["TaLamClo"], m["TaLamChi"] = f"{min(cl):+.1f}", f"{max(cl):+.1f}"
+    m["TaLamDlo"], m["TaLamDhi"] = f"{min(dl):+.1f}", f"{max(dl):+.1f}"
+    m["TaAgeLo"], m["TaAgeHi"] = f1(min(tdm.AGES_MYR.values())), f1(max(tdm.AGES_MYR.values()))
+    m["TaAgeTestHi"] = f1(max(tested))
+    m["TaDthreeN"] = i0(int(np.sum((gq == "D3") & (np.asarray(tin["disc"], int) >= 0))))
+    m["TaRuwe"] = pct0(float(np.mean(~(ruwe[hasp] < 1.4))))
+    T1 = TR["T1"]
+    m["TaOR"], m["TaORlo"], m["TaORhi"] = f2(T1["odds"]), f2(T1["ci_block"][0]), f2(T1["ci_block"][1])
+    m["TaN"], m["TaNd"], m["TaP"] = i0(T1["n"]), i0(T1["n_disc"]), f2(T1["p_perm"])
+    nats("TaAgeGain", TR["T2"], boot=True); nats("TaTr", TR["T3"], boot=True)
+    T4 = TR["T4"]
+    m["TaWOR"], m["TaWORlo"], m["TaWORhi"] = f2(T4["odds"]), f2(T4["ci_block"][0]), f2(T4["ci_block"][1])
+    TS = TR["secondary"]
+    w = TS["T1 WISE strong discs"]
+    m["TaWiseOR"], m["TaWiseORlo"], m["TaWiseORhi"] = f2(w["odds"]), f2(w["ci_block"][0]), f2(w["ci_block"][1])
+    m["TaCalOne"] = f"{100 * TD['rates']['T1']:.0f}"
+    R1 = TP["T1"]
+    m["TaROR"], m["TaRORlo"], m["TaRORhi"] = f2(R1["odds"]), f2(R1["ci_block"][0]), f2(R1["ci_block"][1])
+    m["TaRN"], m["TaRNd"] = i0(R1["n"]), i0(R1["n_disc"])
+    nats("TaRTr", TP["T3"]); nats("TaRAge", TP["T2"])
+    rw = TP["T1 WISE strong discs"]
+    m["TaRWiseOR"], m["TaRWiseORlo"], m["TaRWiseORhi"] = f2(rw["odds"]), f2(rw["ci_block"][0]), f2(rw["ci_block"][1])
+    claims.update({
+        "Taurus: Lambda* tracks the subgroup age the other way from Orion (rho < -0.1: dense = young), so the sign test is diagnostic":
+            TI["rho_lambda_age"] < -0.1 and TI["t1_mode"].startswith("diagnostic"),
+        "Taurus: encounter-free (99th-percentile density < 10 pc^-3; encounter within 100 au < 0.1%)":
+            TI["n3d_pct_5_50_95_99"][3] < 10 and TI["p_encounter_100au_max"] < 1e-3,
+        "Taurus: T1 shows no association (block interval contains 1), with and without the RUWE cut; without it the interval excludes the prediction":
+            T1["ci_block"][0] < 1 < T1["ci_block"][1] and R1["ci_block"][0] < 1 < R1["ci_block"][1]
+            and not (R1["ci_block"][0] <= TQ["predicted_odds_per_sd"] <= R1["ci_block"][1]),
+        "Taurus: subgroup ages do not predict unseen subgroups (T2 not held, both samples)": not TR["T2"]["held"] and not TP["T2"]["held"],
+        "Taurus: Orion's age slope makes predictions worse (T3 below -2 se, both samples)":
+            TR["T3"]["delta"] < -2 * TR["T3"]["se"] and TP["T3"]["delta"] < -2 * TP["T3"]["se"],
+        "Taurus: nothing within subgroups (T4 block interval contains 1)": T4["ci_block"][0] < 1 < T4["ci_block"][1],
+        "Taurus: the WISE strong-disc secondary excludes 1 only with the RUWE cut": w["ci_block"][0] > 1 and rw["ci_block"][0] < 1,
+        "Taurus: on shuffled labels T2 and T3 never declare a result; T1's interval excludes 1 in about 10%":
+            TD["rates"]["T2"] == 0 and TD["rates"]["T3"] == 0 and 0.05 < TD["rates"]["T1"] < 0.15,
+        "Taurus: the census reaches few members of the oldest subgroup (D3 < 10 with a class) and the tested ages stop below 4 Myr":
+            int(np.sum((gq == "D3") & (np.asarray(tin["disc"], int) >= 0))) < 10 and max(tested) < 4,
+    })
     LG = IE["logo"]["Lambda* (3D contrast)"]
     m["InvLogoN"] = i0(LG["n_positive"])
     PP = IP["per_population"]
