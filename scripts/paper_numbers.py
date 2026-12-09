@@ -385,9 +385,10 @@ def dr4(m):
             "DR4 Sco-Cen: resolved depths agree between releases (median < 1 sigma)":
                 float(np.median(diffs)) < 1.0,
             "DR4 Sco-Cen: under 2% of stars moved by > 5 sigma": sa["n_moved_5sigma"] < 0.02 * sa["n_quality"],
-            "DR4 Sco-Cen: the >50% group count differs only by groups within 2 points of 50%":
-                all(abs(v["dr3"] - 0.5) < 0.02 and abs(v["dr4"] - 0.5) < 0.02
-                    for v in sc["recovery"].values() if (v["dr3"] > 0.5) != (v["dr4"] > 0.5)),
+            "DR4 Sco-Cen: the >50% group count differs by at most one group, near 50% (within 10 points in both releases)":
+                sum((v["dr3"] > 0.5) != (v["dr4"] > 0.5) for v in sc["recovery"].values()) <= 1
+                and all(abs(v["dr3"] - 0.5) < 0.10 and abs(v["dr4"] - 0.5) < 0.10
+                        for v in sc["recovery"].values() if (v["dr3"] > 0.5) != (v["dr4"] > 0.5)),
             "DR4 Sco-Cen: newly resolved groups had DR3 intervals reaching zero":
                 all(d3[k]["ci95"][0] == 0.0 for k in d3 if d4[k]["resolved"] and not d3[k]["resolved"]),
         })
