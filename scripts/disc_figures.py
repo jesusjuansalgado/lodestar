@@ -9,10 +9,14 @@ problem (25 Ori on the sky, and what else could make discs rarer where Lambda*
 is high), and a fourth separates age and environment (disc_age_env.py,
 disc_ges.py).
 
-A fifth shows the DR4 traceback of the Orion groups (disc_traceback.py), and a
-sixth the two kinematic populations of 25 Ori (disc_generations.py, disc_populations.py).
+A fifth shows the DR4 traceback of the Orion groups (disc_traceback.py), a
+sixth the two kinematic populations of 25 Ori (disc_generations.py, disc_populations.py),
+and a seventh scores every predictor out of sample: held-out log-likelihood gains within
+subgroups, for subgroups left out of the fit and carried to another region
+(disc_predictors.py, disc_unified_model.py, disc_review_checks.py, taurus_discs.py).
+The census and statistics checks have their own figure (disc_checks.py).
 
-    python scripts/disc_figures.py   -> figures/disc_{forest,fraction,problem,age_env,traceback,populations}.pdf/.png
+    python scripts/disc_figures.py   -> figures/disc_{forest,fraction,problem,age_env,traceback,populations,scoreboard}.pdf/.png
 """
 import json
 
@@ -479,6 +483,90 @@ def populations():
     save(fig, "disc_populations")
 
 
+def scoreboard():
+    """Every predictor scored out of sample: held-out log-likelihood gains (nats) within subgroups over sky
+    blocks (Table 1 and the joint model), for subgroups left out of the fit, and for relations carried to
+    another region. Thick bars: +-1.96 standard errors from the per-star differences; thin bars: 95% from
+    resampling the sky blocks (a) or the subgroups (b, c)."""
+    PR = load("results_disc_predictors.json")
+    UM = load("results_disc_unified.json")
+    RC = load("results_disc_review_checks.json")
+    TR = load("results_taurus.json")
+    ORI, USC, TAU = RED, BLUE, "#2e8b57"
+    MK = {ORI: "o", USC: "s", TAU: "D"}
+    q = [("lam", r"$\Lambda^*$ (relative density)"), ("n_now", "absolute density"),
+         ("n_age", "density at the group's age"), ("n_peak", "highest density on the track"),
+         ("E_rho", "density integrated on the track"), ("tau", "encounter optical depth"),
+         ("fuv_now", "present-day FUV"), ("fuv_dose", "FUV dose to the group's age"),
+         ("age", "photometric age")]
+    gain = lambda c: (c["delta"], c["se"])
+
+    def bar(ax, y, d, se, ci, col):
+        ax.plot([d - 1.96 * se, d + 1.96 * se], [y, y], color=col, lw=2.6, solid_capstyle="butt", zorder=2)
+        if ci is not None:
+            ax.plot(ci, [y, y], color=col, lw=0.9, zorder=2)
+        ax.plot(d, y, MK[col], color=col, ms=4.6, mec="white", mew=0.6, zorder=3)
+
+    def style(ax, labels, title):
+        ax.set_yticks(range(len(labels)))
+        ax.set_yticklabels(labels, fontsize=6.8)
+        ax.set_ylim(len(labels) - 0.4, -0.6)
+        ax.axvline(0, color="0.55", lw=0.8, ls="--", zorder=1)
+        ax.tick_params(axis="x", labelsize=7)
+        ax.tick_params(axis="y", length=0)
+        ax.set_title(title, fontsize=7.5, loc="left")
+        for side in ("right", "top", "left"):
+            ax.spines[side].set_visible(False)
+
+    fig = plt.figure(figsize=(7.2, 3.5))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], height_ratios=[4.4, 2.6], wspace=0.95, hspace=0.75)
+    a1, a2, a3 = fig.add_subplot(gs[:, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 1])
+
+    # (a) within known subgroups, over held-out 1-degree sky blocks
+    labels = [lab for _, lab in q] + [r"optical depth, FUV beside $\Lambda^*$", r"$\Lambda^*$, Kounkel subgroups"]
+    for i, (k, _) in enumerate(q):
+        for reg, col, dy in (("Orion", ORI, -0.17), ("Upper Sco", USC, 0.17)):
+            r = PR[reg]["rows"].get(k)
+            if r is None or (reg == "Upper Sco" and k == "age"):   # not usable there (Table 1, note a)
+                continue
+            bar(a1, i + dy, r["cv_gain"], r["cv_se"], r["cv_block_ci"], col)
+    n = len(q)
+    a1.axhline(n - 0.5, color="0.8", lw=0.6)
+    bar(a1, n, *gain(UM["P1"]), UM["P1"]["block_ci"], ORI)
+    bar(a1, n + 1, *gain(RC["kounkel_all_members"]["spatial_B_vs_A"]), None, ORI)
+    style(a1, labels, "(a) within subgroups: held-out sky blocks")
+    a1.text(1.0, n - 0.62, "joint model, Orion", fontsize=6.0, color="0.35", ha="right", va="bottom",
+            transform=a1.get_yaxis_transform())
+    a1.set_xlabel("gain in held-out log-likelihood (nats)", fontsize=7.5)
+
+    # (b) subgroups left out of the fit: their stars predicted without any of their disc labels
+    AG = RC["ages"]["same_footing"]
+    rows_b = [("Orion: subgroup age", UM["loso"]["Orion-K"]["age"], ORI),
+              (r"Orion: $\Lambda^*$", AG["Lambda* vs none"], ORI),
+              (r"Orion: $\Lambda^*$ beside age", UM["P2"]["Orion-K"], ORI),
+              ("Taurus: subgroup age", TR["T2"], TAU)]
+    for i, (_, c, col) in enumerate(rows_b):
+        bar(a2, i, *gain(c), c["boot_ci"], col)
+    style(a2, [lab for lab, _, _ in rows_b], "(b) subgroups left out of the fit")
+
+    # (c) a relation fitted in Orion, applied as a fixed term in another region
+    rows_c = [(r"Orion $\Lambda^*$ slope $\to$ Upper Sco", UM["transfer"]["Orion-L -> Upper Sco"]["B"], USC, None),
+              (r"Orion age slope $\to$ Taurus", TR["T3"], TAU, TR["T3"]["boot_ci"])]
+    for i, (_, c, col, ci) in enumerate(rows_c):
+        bar(a3, i, *gain(c), ci, col)
+    style(a3, [lab for lab, _, _, _ in rows_c], "(c) carried to another region")
+    a3.set_xlabel("gain in held-out log-likelihood (nats)", fontsize=7.5)
+
+    hs = [plt.Line2D([], [], color=c, marker=MK[c], ls="", ms=4.6, mec="white", mew=0.6) for c in (ORI, USC, TAU)]
+    hs += [plt.Line2D([], [], color="0.3", lw=2.6), plt.Line2D([], [], color="0.3", lw=0.9)]
+    fig.legend(hs, ["Orion", "Upper Sco", "Taurus", r"$\pm1.96$ s.e. (per star)",
+                    "95%, resampling sky blocks (a) or subgroups (b, c)"],
+               loc="lower center", ncol=5, fontsize=6.3, frameon=False, bbox_to_anchor=(0.5, -0.04),
+               handlelength=1.6, columnspacing=1.2)
+    fig.subplots_adjust(left=0.2, right=0.99, top=0.93, bottom=0.2)
+    save(fig, "disc_scoreboard")
+
+
 if __name__ == "__main__":
     main()
     fraction()
@@ -486,3 +574,4 @@ if __name__ == "__main__":
     age_env()
     traceback()
     populations()
+    scoreboard()
