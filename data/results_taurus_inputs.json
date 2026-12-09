@@ -6,7 +6,8 @@
  "n_t1_sample": 216,
  "n_t1_discs": 101,
  "n_classes": {
-  "": 9,
+  "": 3,
+  "(no 2MASS)": 6,
   "(not in census)": 52,
   "I?": 1,
   "III": 115,

@@ -73,6 +73,7 @@ fractions to group ages, so T2 is less blind than T1 and T4; about 350 stars ove
     python scripts/taurus_discs.py inputs   -> data/taurus_inputs.ecsv, data/results_taurus_inputs.json
     python scripts/taurus_discs.py dryrun   -> data/results_taurus_dryrun.json
     python scripts/taurus_discs.py test     -> data/results_taurus.json
+    python scripts/taurus_discs.py posthoc  -> data/results_taurus_posthoc.json (after the test, not fixed in advance)
 """
 import importlib.util
 import io
@@ -115,6 +116,7 @@ N_SHUF, N_BOOT_DRY = 200, 300
 RHO_MIN = 0.1
 COMP = 1.5
 INPUTS = "taurus_inputs.ecsv"
+INPUTS_RELAXED = "taurus_inputs_relaxed.ecsv"
 
 
 def log(*a):
@@ -145,7 +147,9 @@ def edr3_id(s):
 
 
 def twomass(s):
-    return re.sub(r"[^0-9+\-]", "", str(s))
+    """The 16-character 2MASS designation, or '' (never matches) when there is none."""
+    m = re.search(r"(\d{8}[+-]\d{7})", str(s))
+    return m.group(1) if m else ""
 
 
 def col(t, name):
@@ -206,7 +210,7 @@ def wise_flag(t):
     return np.array([m.get(int(x), -1) for x in np.asarray(t["dr3_source_id"], np.int64)])
 
 
-def build():
+def build(relaxed=False):
     kr, es, ga = catalogues()
     t4 = dr4(kr)
     t = Table()
@@ -217,14 +221,19 @@ def build():
     t = join(t, t4, keys="dr3_source_id", join_type="left")
     f = lambda c: np.ma.filled(np.ma.asarray(t[c], float), np.nan)
     unrel = np.nan_to_num(f("unreliable_astrometry"), nan=1.0)
-    t["good"] = np.isfinite(f("parallax")) & (f("parallax") / f("parallax_error") > 20) & (f("ruwe") < 1.4) & (unrel == 0)
+    if relaxed:                                                # post hoc: no RUWE cut, parallax/error > 10
+        t["good"] = np.isfinite(f("parallax")) & (f("parallax") / f("parallax_error") > 10) & (unrel == 0)
+    else:
+        t["good"] = np.isfinite(f("parallax")) & (f("parallax") / f("parallax_error") > 20) & (f("ruwe") < 1.4) & (unrel == 0)
     # disc classes (Esplin & Luhman 2019) by 2MASS
     ecls = dict(zip([twomass(x) for x in col(es, "2MASS")], np.ma.filled(np.ma.asarray(es["Disk"]).astype(str), "").astype(str)))
-    cls = np.array([ecls.get(x, "(not in census)") for x in t["twomass"]])
+    ecls.pop("", None)
+    cls = np.array([ecls.get(x, "(not in census)") if x else "(no 2MASS)" for x in t["twomass"]])
     t["disk_class"] = cls
     t["disc"] = np.where(np.isin(cls, list(dv.DISC)), 1, np.where(np.isin(cls, list(dv.NODISC)), 0, -1))
     gal = dict(zip([twomass(x) for x in col(ga, "2MASS")], np.ma.filled(np.ma.asarray(ga["Cluster"]).astype(str), "").astype(str)))
-    t["galli"] = np.array([gal.get(x, "") for x in t["twomass"]])
+    gal.pop("", None)
+    t["galli"] = np.array([gal.get(x, "") if x else "" for x in t["twomass"]])
     return t
 
 
@@ -245,8 +254,8 @@ def orion_beta_age():
     return float(np.log(UM["fits"]["Orion-K"]["A"]["age_odds_per_dex"][0]))
 
 
-def inputs():
-    t = build()
+def inputs(relaxed=False):
+    t = build(relaxed)
     lam, X = lambda_star(t, KBG)
     t["lam"] = lam
     for k in KBG_SENS:
@@ -263,7 +272,7 @@ def inputs():
     r8 = cKDTree(X[g]).query(X[g], dae.K_NN + 1)[0][:, -1]
     n3[g] = (dae.K_NN - 1) / (4 / 3 * np.pi * r8 ** 3) * COMP
     t["n3d"] = n3
-    t.write(data(INPUTS), format="ascii.ecsv", overwrite=True)
+    t.write(data(INPUTS_RELAXED if relaxed else INPUTS), format="ascii.ecsv", overwrite=True)
 
     m = np.asarray(t["in_group"], bool)
     la, ag = lam[m], np.log10(t["age_myr"][m])
@@ -295,13 +304,14 @@ def inputs():
     log(f"   density (3D, completeness {COMP}) percentiles 5/50/95/99: " + ", ".join(f"{x:.1f}" for x in out["n3d_pct_5_50_95_99"])
         + f" pc^-3; encounter within 100 au over the group age: median {100 * out['p_encounter_100au_median']:.3f}%, max {100 * out['p_encounter_100au_max']:.2f}%")
     log("   median Lambda* by group: " + "; ".join(f"{k} {v:+.2f} ({AGES_MYR[k]} Myr)" for k, v in out["lambda_by_group"].items()))
-    (DATA / "results_taurus_inputs.json").write_text(json.dumps(out, indent=1))
+    (DATA / ("results_taurus_inputs_relaxed.json" if relaxed else "results_taurus_inputs.json")).write_text(json.dumps(out, indent=1))
+    return out
 
 
 # ---------------------------------------------------------------- tests
 
-def load(disc_col="disc"):
-    t = Table.read(data(INPUTS))
+def load(disc_col="disc", path=INPUTS):
+    t = Table.read(data(path))
     t = t[np.asarray(t["in_group"], bool) & (np.asarray(t[disc_col], int) >= 0)]
     t["disc"] = np.asarray(t[disc_col], int)
     t["group"] = np.asarray(t["gmm"]).astype(str)
@@ -325,6 +335,8 @@ def odds_sd(y, lam, lab, keep, blk, rng, n_boot):
     out = dict(n=int(keep.sum()), n_disc=int(y[keep].sum()), odds=float(np.exp(b[0])),
                ci_model=[float(np.exp(b[0] - 1.96 * e[0])), float(np.exp(b[0] + 1.96 * e[0]))])
     idx = np.flatnonzero(keep)
+    if not len(idx):
+        raise ValueError("no informative strata")
     ub = np.unique(blk[idx])
     by = {u: idx[blk[idx] == u] for u in ub}
     bs = []
@@ -459,22 +471,56 @@ def test():
     sec = {}
     for k in KBG_SENS:
         sec[f"T1 k_bg {k}"] = t1(t, rng, lam_col=f"lam_{k}")
-    nb = np.char.strip(np.asarray(t["bin"]).astype(str)) == ""
+    bv = np.char.strip(np.ma.filled(np.ma.asarray(t["bin"]).astype(str), ""))
+    nb = np.isin(bv, ["", "--"])                               # no binary flag (empty cells read back as masked)
     sec["T1 without flagged binaries"] = t1(t[nb], rng)
     tw = load("wise12")
     sec["T1 WISE strong discs"] = t1(tw, rng)
     cw2, _ = loso_t2_t3(um.DataSet(tw, "Taurus WISE"), beta, rng)
     sec["T2 WISE strong discs"] = cw2
-    tg = t[~np.isin(np.char.strip(np.asarray(t["galli"]).astype(str)), ["", "0"])]
-    sec["T4 Galli clusters"] = t4_fixed(tg, rng, group_col="galli")
+    gv = np.char.strip(np.ma.filled(np.ma.asarray(t["galli"]).astype(str), ""))
+    tg = t[~np.isin(gv, ["", "--", "0"])]
+    try:
+        sec["T4 Galli clusters"] = t4_fixed(tg, rng, group_col="galli")
+    except ValueError as e:                                    # cluster x colour strata too small after the cuts
+        sec["T4 Galli clusters"] = dict(n_stars=len(tg), not_computable=str(e))
     out["secondary"] = sec
     for k, v in sec.items():
-        if "odds" in v:
+        if "not_computable" in v:
+            log(f"   {k:28s} {v['n_stars']} stars: not computable ({v['not_computable']})")
+        elif "odds" in v:
             log(f"   {k:28s} {v['n']} stars, {v['n_disc']} discs: {v['odds']:.2f} block [{v['ci_block'][0]:.2f}, {v['ci_block'][1]:.2f}]")
         else:
             log(f"   {k:28s} {v['delta']:+.2f} +- {v['se']:.2f}, bootstrap [{v['boot_ci'][0]:+.1f}, {v['boot_ci'][1]:+.1f}]")
     (DATA / "results_taurus.json").write_text(json.dumps(out, indent=1))
 
 
+def posthoc():
+    """After the test, not fixed in advance: the same tests without the RUWE cut (parallax/error > 10, reliable astrometry).
+    RUWE < 1.4 removes 36% of the subgroup members in Taurus, where binaries are common and distances stay precise."""
+    rng = np.random.default_rng(43)
+    inp = inputs(relaxed=True)
+    beta = inp["beta_age_orion_per_dex"]
+    t = load(path=INPUTS_RELAXED)
+    out = {"inputs": inp}
+    r = t1(t, rng)
+    r["verdict"], r["predicted_inside"] = reading_t1(r, inp)
+    out["T1"] = r
+    c2, c3 = loso_t2_t3(um.DataSet(t, "Taurus relaxed"), beta, rng)
+    out["T2"], out["T3"] = c2, c3
+    out["T4"] = t4_fixed(t, rng)
+    tw = load("wise12", path=INPUTS_RELAXED)
+    out["T1 WISE strong discs"] = t1(tw, rng)
+    out["T2 WISE strong discs"] = loso_t2_t3(um.DataSet(tw, "Taurus relaxed WISE"), beta, rng)[0]
+    log(f"== post hoc, no RUWE cut: T1 {r['n']} stars, {r['n_disc']} discs: {r['odds']:.2f} block [{r['ci_block'][0]:.2f}, {r['ci_block'][1]:.2f}] "
+        f"(predicted {inp['predicted_odds_per_sd']:.2f}) -> {r['verdict']}")
+    for nm, c in (("T2", c2), ("T3", c3), ("T2 WISE", out["T2 WISE strong discs"])):
+        log(f"   {nm}: {c['delta']:+.2f} +- {c['se']:.2f}, bootstrap [{c['boot_ci'][0]:+.1f}, {c['boot_ci'][1]:+.1f}], better in {c['groups_better']} of {c['n_groups']}")
+    w = out["T1 WISE strong discs"]
+    log(f"   T4 {out['T4']['odds']:.2f} block [{out['T4']['ci_block'][0]:.2f}, {out['T4']['ci_block'][1]:.2f}]; "
+        f"T1 WISE strong discs {w['n']} stars, {w['n_disc']} discs: {w['odds']:.2f} block [{w['ci_block'][0]:.2f}, {w['ci_block'][1]:.2f}]")
+    (DATA / "results_taurus_posthoc.json").write_text(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
-    {"fetch": fetch, "inputs": inputs, "dryrun": dryrun, "test": test}[sys.argv[1]]()
+    {"fetch": fetch, "inputs": inputs, "dryrun": dryrun, "test": test, "posthoc": posthoc}[sys.argv[1]]()
