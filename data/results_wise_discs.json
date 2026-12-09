@@ -1,11 +1,11 @@
 {
   "scocen": {
-    "n": 9111,
-    "with_allwise": 7267,
-    "classifiable13": 1852,
-    "discs13": 118,
-    "classifiable12": 4755,
-    "discs12": 350
+    "n": 10837,
+    "with_allwise": 8612,
+    "classifiable13": 1959,
+    "discs13": 134,
+    "classifiable12": 5581,
+    "discs12": 451
   },
   "orion": {
     "n": 4870,
@@ -18,44 +18,44 @@
   "validation": {
     "upper_sco": {
       "disc13_any_disc": {
-        "classifiable": 287,
-        "matched": 929,
-        "tp": 44,
-        "pos": 46,
+        "classifiable": 308,
+        "matched": 1122,
+        "tp": 49,
+        "pos": 54,
         "fp": 1,
-        "neg": 241,
-        "recall": 0.9565217391304348,
-        "precision": 0.9777777777777777
+        "neg": 254,
+        "recall": 0.9074074074074074,
+        "precision": 0.98
       },
       "disc13_full_disc": {
-        "classifiable": 277,
-        "matched": 883,
-        "tp": 36,
-        "pos": 36,
+        "classifiable": 296,
+        "matched": 1061,
+        "tp": 40,
+        "pos": 42,
         "fp": 1,
-        "neg": 241,
-        "recall": 1.0,
-        "precision": 0.972972972972973
+        "neg": 254,
+        "recall": 0.9523809523809523,
+        "precision": 0.975609756097561
       },
       "disc12_any_disc": {
-        "classifiable": 657,
-        "matched": 929,
-        "tp": 111,
-        "pos": 145,
+        "classifiable": 805,
+        "matched": 1122,
+        "tp": 141,
+        "pos": 186,
         "fp": 1,
-        "neg": 512,
-        "recall": 0.7655172413793103,
-        "precision": 0.9910714285714286
+        "neg": 619,
+        "recall": 0.7580645161290323,
+        "precision": 0.9929577464788732
       },
       "disc12_full_disc": {
-        "classifiable": 630,
-        "matched": 883,
-        "tp": 98,
-        "pos": 118,
+        "classifiable": 766,
+        "matched": 1061,
+        "tp": 123,
+        "pos": 147,
         "fp": 1,
-        "neg": 512,
-        "recall": 0.8305084745762712,
-        "precision": 0.98989898989899
+        "neg": 619,
+        "recall": 0.8367346938775511,
+        "precision": 0.9919354838709677
       }
     },
     "orion_spitzer": {

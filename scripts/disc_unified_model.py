@@ -356,11 +356,18 @@ def loso(ds, models, pool):
     return L
 
 
-def compare(L, a, b, ds=None, rng=None):
-    """Held-out log-likelihood of b minus a: total, pointwise standard error, spread over repeats, group bootstrap."""
+def compare(L, a, b, ds=None, rng=None, blocks=None):
+    """Held-out log-likelihood of b minus a: total, pointwise standard error, spread over repeats, group bootstrap,
+    and (with `blocks`) a 95% interval from resampling the sky blocks."""
     La, Lb = np.atleast_2d(L[a]), np.atleast_2d(L[b])
     d = (Lb - La).mean(0)
     out = dict(delta=float(d.sum()), se=float(np.sqrt(len(d) * d.var())))
+    if blocks is not None:
+        ub, inv = np.unique(np.asarray(blocks).astype(str), return_inverse=True)
+        tot = np.bincount(inv, weights=d, minlength=len(ub))
+        brng = np.random.default_rng(7)
+        bs = np.array([tot[brng.integers(0, len(ub), len(ub))].sum() for _ in range(N_BOOT)])
+        out["block_ci"] = [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
     if La.shape[0] > 1:
         out["rep_sd"] = float((Lb - La).sum(1).std())
     if ds is not None:
@@ -434,10 +441,10 @@ def primaries(S, pool, n_rep, seed, rng, verbose=True):
     res = {}
     models = ("A",) + ENV
     sp = {name: spatial(S[name], models, n_rep, seed + i, pool) for i, name in enumerate(SETS)}
-    c = compare(sp["Orion-L"], "B", "F")
+    c = compare(sp["Orion-L"], "B", "F", blocks=S["Orion-L"].block)
     c["gain"] = bool(c["delta"] > 2 * c["se"])
     res["P1"] = c
-    res["spatial"] = {name: {m: compare(sp[name], "A", m) for m in ENV} for name in SETS}
+    res["spatial"] = {name: {m: compare(sp[name], "A", m, blocks=S[name].block) for m in ENV} for name in SETS}
     res["P2"] = {}
     for name in ("Orion-K", "Upper Sco"):
         best = max(ENV, key=lambda m: res["spatial"][name][m]["delta"])

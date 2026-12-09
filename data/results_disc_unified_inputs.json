@@ -113,42 +113,42 @@
   "corr_tau_nominal_rc": 0.9951577746674151
  },
  "Upper Sco": {
-  "n": 922,
-  "n_disc": 225,
+  "n": 1112,
+  "n_disc": 272,
   "n_groups": 6,
   "groups": {
    "US/Antares": {
-    "n": 125,
-    "n_disc": 19,
+    "n": 142,
+    "n_disc": 24,
     "age_myr": 6.0
    },
    "US/beta Sco": {
-    "n": 127,
-    "n_disc": 40,
+    "n": 155,
+    "n_disc": 44,
     "age_myr": 4.800000190734863
    },
    "US/delta Sco": {
-    "n": 330,
-    "n_disc": 86,
+    "n": 382,
+    "n_disc": 100,
     "age_myr": 6.400000095367432
    },
    "US/nu Sco": {
-    "n": 74,
-    "n_disc": 24,
+    "n": 96,
+    "n_disc": 34,
     "age_myr": 3.9000000953674316
    },
    "US/rho Oph/L1688": {
-    "n": 66,
-    "n_disc": 26,
+    "n": 91,
+    "n_disc": 32,
     "age_myr": 3.2000000476837163
    },
    "US/sigma Sco": {
-    "n": 200,
-    "n_disc": 30,
+    "n": 246,
+    "n_disc": 38,
     "age_myr": 6.0
    }
   },
-  "reliability_log_tau": 0.78287962907139,
-  "corr_tau_nominal_rc": 0.9591837572936153
+  "reliability_log_tau": 0.775689291679891,
+  "corr_tau_nominal_rc": 0.959058557395515
  }
 }

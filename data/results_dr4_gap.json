@@ -1,0 +1,37 @@
+{
+ "scocen": {
+  "n_sigma": 13103,
+  "n_without_neighbourhood_row": 2086,
+  "n_recovered": 2044,
+  "n_common_sample": 10837
+ },
+ "orion": {
+  "n_region": 6159,
+  "n_without_neighbourhood_row": 202,
+  "n_recovered": 199,
+  "n_common_sample_corrected": 5034,
+  "tests": {
+   "published": {
+    "n": 1155,
+    "n_disc": 83,
+    "odds": 0.620707939242568,
+    "ci": [
+     0.4828873829046795,
+     0.797863765918291
+    ],
+    "p_perm": 0.0022997700229977
+   },
+   "corrected": {
+    "n": 1165,
+    "n_disc": 86,
+    "odds": 0.6064771555134748,
+    "ci": [
+     0.4741923913857384,
+     0.7756652085556379
+    ],
+    "p_perm": 0.000999900009999
+   }
+  },
+  "corr_lambda_test_stars": 0.9976008136549996
+ }
+}

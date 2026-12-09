@@ -20,7 +20,8 @@ Also: how far below the sequence the disc-bearing stars sit compared with the di
 they are fainter, so there the photometric position measures the disc as well as the age).
 For each: odds of a disc per standard deviation within strata (logistic, stratum intercepts, 95% interval),
 and the cross-validated gain in held-out log-likelihood over the strata alone (20 x 10-fold, 1-degree sky
-blocks), with its standard error from the per-star differences, on the stars with every quantity of their region.
+blocks), with its standard error from the per-star differences and a 95% interval from resampling the sky blocks,
+on the stars with every quantity of their region.
 
     python scripts/disc_predictors.py   -> data/results_disc_predictors.json
 """
@@ -44,6 +45,7 @@ import scocen_exposure as se
 
 warnings.filterwarnings("ignore")
 N_REP, N_FOLD = 20, 10
+N_BLOCK_BOOT = 4000
 ROWS = [  # key, label, kind
     ("lam", "Lambda* (relative density)", "present"),
     ("n_now", "absolute density, 3D", "present"),
@@ -157,8 +159,15 @@ def cv_gain(y, v, lab, blk, rng):
             tot += float(ll[1].sum() - ll[0].sum())
         gains.append(tot)
     d = np.nanmean(D, axis=0)
-    d = d[np.isfinite(d)]
-    return float(np.mean(gains)), float(np.std(gains)), float(np.sqrt(len(d) * d.var()))
+    ok = np.isfinite(d)
+    se = float(np.sqrt(ok.sum() * d[ok].var()))
+    # resampling 1-degree sky blocks: the spread of the summed gain when whole blocks are drawn with replacement
+    bl = blk[ok]
+    ub = np.unique(bl)
+    tot = np.array([d[ok][bl == u].sum() for u in ub])
+    brng = np.random.default_rng(7)
+    bs = np.array([tot[brng.integers(0, len(ub), len(ub))].sum() for _ in range(N_BLOCK_BOOT)])
+    return float(np.mean(gains)), float(np.std(gains)), se, [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
 
 
 def region(name, o, lab, keep, rng):
@@ -184,11 +193,13 @@ def region(name, o, lab, keep, rng):
         v = fl(o, k)[kk]
         z = (v - v.mean()) / v.std()
         b, e = dc.df.logit_terms(y[kk].astype(float), [z], lab[kk])
-        gm, gs, ge = cv_gain(y[kk], v, lab[kk], blk[kk], rng)
+        gm, gs, ge, gb = cv_gain(y[kk], v, lab[kk], blk[kk], rng)
         out["rows"][k] = dict(label=label, kind=kind, odds=float(np.exp(b[0])),
-                              ci=[float(np.exp(b[0] - 1.96 * e[0])), float(np.exp(b[0] + 1.96 * e[0]))], cv_gain=gm, cv_sd=gs, cv_se=ge)
+                              ci=[float(np.exp(b[0] - 1.96 * e[0])), float(np.exp(b[0] + 1.96 * e[0]))], cv_gain=gm, cv_sd=gs, cv_se=ge,
+                              cv_block_ci=gb)
         r = out["rows"][k]
-        log(f"   {label:38s} {r['odds']:.2f} [{r['ci'][0]:.2f}, {r['ci'][1]:.2f}]   cross-validated {gm:+6.2f} +- {ge:.2f} (sd over repeats {gs:.2f})")
+        log(f"   {label:38s} {r['odds']:.2f} [{r['ci'][0]:.2f}, {r['ci'][1]:.2f}]   cross-validated {gm:+6.2f} +- {ge:.2f} "
+            f"(sky blocks [{gb[0]:+.1f}, {gb[1]:+.1f}]; sd over repeats {gs:.2f})")
     return out
 
 
