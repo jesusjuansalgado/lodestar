@@ -17,6 +17,16 @@
   "by_G": [
    {
     "G": [
+     0,
+     8
+    ],
+    "recovered": 114,
+    "with_plx": 108,
+    "quality": 94,
+    "common": 93
+   },
+   {
+    "G": [
      8,
      12
     ],
@@ -144,6 +154,16 @@
    "common_ruwe_missing": 1
   },
   "by_G": [
+   {
+    "G": [
+     0,
+     8
+    ],
+    "recovered": 0,
+    "in_dr3": 0,
+    "sel_dr4": 0,
+    "common": 0
+   },
    {
     "G": [
      8,

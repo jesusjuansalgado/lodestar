@@ -41,8 +41,9 @@ median G difference is 0.02–0.03 mag, and ESA's own
 nearest DR4 source.
 
 The loss was not random. In Sco-Cen the table missed 2 % of the DR4
-counterparts brighter than G = 14 but 28–35 % of those fainter than G = 16,
-and the young embedded groups lost most: ρ Oph/L1688 a third of its
+counterparts between G = 8 and 14, but 28–35 % of those fainter than G = 16
+and 37 % of those brighter than G = 8 (60 of the 73 brighter than G = 6). The
+young embedded groups lost most: ρ Oph/L1688 a third of its
 common-sample members, Chamaeleon-I 32 %, CrA 25–26 %. The recovered stars
 sit at higher Λ\* (median 1.49 against 1.19). In Orion the loss was 2–6 %
 between G = 12 and 18.

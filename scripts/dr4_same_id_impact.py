@@ -38,7 +38,7 @@ from astropy.table import Table, join
 
 import dr4_compare as dc
 
-GBINS = [(8, 12), (12, 14), (14, 16), (16, 17), (17, 18), (18, 19), (19, 21)]
+GBINS = [(0, 8), (8, 12), (12, 14), (14, 16), (16, 17), (17, 18), (18, 19), (19, 21)]
 GAVO = "https://dc.zah.uni-heidelberg.de/tap/sync"
 
 
