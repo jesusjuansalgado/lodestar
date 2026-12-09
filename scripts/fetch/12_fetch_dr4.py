@@ -9,6 +9,17 @@ positional crossmatch:
   * Sco-Cen   SigMA GaiaDR3 id -> dr4_source_id -> gaiadr4.gaia_source
   * Orion     Zari+18 DR2 id   -> dr3_source_id, dr4_source_id
 
+all_dr_neighbourhood has no row for many sources whose source_id did not
+change between releases, so the join through it alone drops them silently.
+Ids left without a row are therefore looked up in gaiadr4.gaia_source under
+the same source_id (same_id below; as in taurus_discs.py), and flagged
+same_id = True. For Orion the DR3 id of such a star is taken to be the DR2
+id as well; orion_dr3 keeps only those that DR3 has under that id.
+Sco-Cen: 2044 of the 2086 SigMA ids without a row are found this way;
+Orion: 199 of 202 Zari+18 ids, all of them also in DR3 under that id. The
+published samples (9 111 and 4 870 stars) predate this; the comparison is
+scripts/dr4_same_id_impact.py.
+
 On release day the ESA archive refused anonymous jobs (queue full) and the
 VizieR mirrors timed out, so the Orion DR3 astrometry that 11_orion_dr3.py
 took from ESA is taken here from GAVO's copy (gaia.dr3lite), by source_id.
@@ -90,6 +101,29 @@ def best(t, key, rank):
     return t[np.sort(keep)]
 
 
+def same_id(t, key, ids, cache, also=()):
+    """Add the ids that have no neighbourhood row but are in gaiadr4.gaia_source under the same id.
+
+    `key` is the uploaded id's column in `t`; columns in `also` (other release
+    ids) are set to the same id. The angular distance and magnitude difference
+    of these rows are set to zero, as in taurus_discs.py; `same_id` marks them.
+    """
+    t["same_id"] = np.zeros(len(t), bool)
+    miss = Table({"sid": np.setdiff1d(np.asarray(ids["sid"], np.int64), np.asarray(t[key], np.int64))})
+    if not len(miss):
+        return t
+    t2 = tap_chunked(f"SELECT u.sid AS {key}, {DR4_COLS} FROM tap_upload.ids AS u "
+                     "JOIN gaiadr4.gaia_source AS g ON g.source_id = u.sid", miss, cache=cache)
+    for c in also:
+        t2[c] = np.asarray(t2[key], np.int64)
+    for c in set(t.colnames) - set(t2.colnames) - {"same_id"}:
+        t2[c] = np.zeros(len(t2))
+    t2["same_id"] = np.ones(len(t2), bool)
+    print(f"  {len(miss)} ids without a neighbourhood row; {len(t2)} of them in gaiadr4.gaia_source "
+          "under the same id", flush=True)
+    return vstack([t, t2[t.colnames]])
+
+
 def scocen():
     s = Table.read(data("scocen_sigma.ecsv"))
     ids = Table({"sid": np.asarray(s["GaiaDR3"], np.int64)})
@@ -101,6 +135,8 @@ def scocen():
     print(f"Sco-Cen: {len(s)} SigMA stars, {len(t)} DR3->DR4 rows", flush=True)
     t = best(t, "dr3_source_id", np.hypot(np.asarray(t["dr3_angular_distance"], float) / 100,
                                           np.nan_to_num(np.asarray(t["dr3_magnitude_difference"], float), nan=9)))
+    print(f"  unique DR4 counterparts through the neighbourhood table: {len(t)}", flush=True)
+    t = same_id(t, "dr3_source_id", ids, data("gaia_dr4_scocen_same_id"))
     print(f"  unique DR4 counterparts: {len(t)}", flush=True)
     t.write(data("scocen_dr4_match.ecsv"), format="ascii.ecsv", overwrite=True)
 
@@ -132,6 +168,8 @@ def orion():
     print(f"  DR2->DR4 rows: {len(t)}", flush=True)
     t = best(t, "dr2_source_id", np.hypot(np.asarray(t["dr2_angular_distance"], float) / 100,
                                           np.nan_to_num(np.asarray(t["dr2_magnitude_difference"], float), nan=9)))
+    print(f"  unique DR4 counterparts through the neighbourhood table: {len(t)}", flush=True)
+    t = same_id(t, "dr2_source_id", ids, data("gaia_dr4_orion_same_id"), also=("dr3_source_id",))
     print(f"  unique DR4 counterparts: {len(t)}", flush=True)
     t.write(data("orion_dr4_match.ecsv"), format="ascii.ecsv", overwrite=True)
     orion_dr3(t)
