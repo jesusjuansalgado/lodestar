@@ -1,0 +1,78 @@
+{
+  "scocen": {
+    "n": 10837,
+    "with_allwise": 8612,
+    "classifiable13": 1959,
+    "discs13": 134,
+    "classifiable12": 5581,
+    "discs12": 449
+  },
+  "orion": {
+    "n": 5034,
+    "with_allwise": 4560,
+    "classifiable13": 153,
+    "discs13": 62,
+    "classifiable12": 3841,
+    "discs12": 228
+  },
+  "validation": {
+    "upper_sco": {
+      "disc13_any_disc": {
+        "classifiable": 308,
+        "matched": 1122,
+        "tp": 49,
+        "pos": 54,
+        "fp": 1,
+        "neg": 254,
+        "recall": 0.9074074074074074,
+        "precision": 0.98
+      },
+      "disc13_full_disc": {
+        "classifiable": 296,
+        "matched": 1061,
+        "tp": 40,
+        "pos": 42,
+        "fp": 1,
+        "neg": 254,
+        "recall": 0.9523809523809523,
+        "precision": 0.975609756097561
+      },
+      "disc12_any_disc": {
+        "classifiable": 805,
+        "matched": 1122,
+        "tp": 141,
+        "pos": 186,
+        "fp": 1,
+        "neg": 619,
+        "recall": 0.7580645161290323,
+        "precision": 0.9929577464788732
+      },
+      "disc12_full_disc": {
+        "classifiable": 766,
+        "matched": 1061,
+        "tp": 123,
+        "pos": 147,
+        "fp": 1,
+        "neg": 619,
+        "recall": 0.8367346938775511,
+        "precision": 0.9919354838709677
+      }
+    },
+    "orion_spitzer": {
+      "disc13": {
+        "classifiable_in_area": 21,
+        "recovered": 9,
+        "spitzer_discs": 9,
+        "wise_only": 2
+      },
+      "disc12": {
+        "classifiable_in_area": 362,
+        "recovered": 35,
+        "spitzer_discs": 56,
+        "wise_only": 9
+      }
+    }
+  },
+  "cut_sigma": 4.0,
+  "w3_limit": 10.5
+}
