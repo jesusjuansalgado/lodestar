@@ -109,7 +109,8 @@ association that survives all of them is still not a mechanism.
 id (2 044 and 199 recovered). Sco-Cen was recomputed with the corrected match throughout (`disc_environment.py` now
 caches the DR4 indicator rows and queries only new ids). For Orion the published sample is kept, and
 `scripts/dr4_gap.py` measures the effect of the correction on the primary test (0.62 to 0.61). The LODESTAR paper's
-DR4 comparison (`dr4_compare.py`, `data/results_dr4.json`) still uses the earlier match.
+DR4 comparison (`dr4_compare.py scocen`, `data/results_dr4.json`, `paper_numbers.py`, Fig. 7) was rerun with the
+corrected Sco-Cen match (10 837 common stars; detection, depths and line-of-sight results unchanged in substance).
 
 ## Method
 
