@@ -91,7 +91,7 @@ association that survives all of them is still not a mechanism.
 
 | what | source | used for |
 |---|---|---|
-| samples | the DR3/DR4 common samples of the LODESTAR paper: 9 111 Sco-Cen stars (SigMA), 4 870 Orion stars (Zari et al. 2018) | positions, Λ\* in 3D with DR4 |
+| samples | the DR3/DR4 common samples: 10 837 Sco-Cen stars (SigMA; 9 111 before the DR4 cross-match was corrected), 4 870 Orion stars (Zari et al. 2018) | positions, Λ\* in 3D with DR4 |
 | groups | SigMA groups (Sco-Cen); LODESTAR groups of detected stars (Orion: ONC, 25 Ori/OB1a, λ Ori, σ Ori) | strata |
 | discs, Upper Sco | Luhman & Esplin (2020) infrared census | primary Upper Sco test |
 | discs, both regions | AllWISE W1−W2 excess over the photospheric locus (4σ) | primary Orion test |
@@ -102,6 +102,14 @@ association that survives all of them is still not a mechanism.
 | more ages | GALAH DR4 (Buder et al. 2025), LAMOST DR11 (low and medium resolution), APOGEE DR17 (Abdurro'uf et al. 2022), DR4 `gaia_source` log g | residual at fixed T_eff; validated against disc loss and APOGEE |
 | clusters | Hunt & Reffert (2023) | independent populations and ages |
 | radial velocities | APOGEE, Gaia-ESO, LAMOST MRS, DR4 `gaia_source` (median error 5.6 km/s) | perspective, 3D populations |
+
+**DR4 cross-match (corrected 2026-12-09).** `scripts/fetch/12_fetch_dr4.py` links each sample to DR4 through
+`gaiadr4_complements.all_dr_neighbourhood`, which has no row for many sources that kept their earlier source_id:
+2 086 of 13 103 SigMA stars and 202 of 6 159 Orion stars. They are now taken from `gaiadr4.gaia_source` by the same
+id (2 044 and 199 recovered). Sco-Cen was recomputed with the corrected match throughout (`disc_environment.py` now
+caches the DR4 indicator rows and queries only new ids). For Orion the published sample is kept, and
+`scripts/dr4_gap.py` measures the effect of the correction on the primary test (0.62 to 0.61). The LODESTAR paper's
+DR4 comparison (`dr4_compare.py`, `data/results_dr4.json`) still uses the earlier match.
 
 ## Method
 

@@ -24,6 +24,7 @@ accretion indicators by DR4 source_id from the ESA archive:
     -> data/disc_env_scocen.ecsv, data/disc_env_orion.ecsv
 """
 import io
+from pathlib import Path
 import time
 import warnings
 
@@ -58,12 +59,12 @@ def log(*a):
     print(*a, flush=True)
 
 
-def tap(adql, ids, tries=6):
+def tap(adql, ids, tries=6, url=ESA):
     buf = io.BytesIO()
     writeto(from_table(Table({"sid": np.asarray(ids, np.int64)})), buf)
     for i in range(tries):
         try:
-            r = requests.post(ESA, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable",
+            r = requests.post(url, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "votable",
                                          "UPLOAD": "ids,param:ids", "QUERY": adql},
                               files={"ids": ("ids.xml", buf.getvalue())}, timeout=600)
             if r.status_code == 200:
@@ -76,11 +77,67 @@ def tap(adql, ids, tries=6):
     raise RuntimeError("ESA TAP: gave up")
 
 
-def fetch(name, ids, chunk=3000):
-    parts = [tap(QUERIES[name], ids[i:i + chunk]) for i in range(0, len(ids), chunk)]
-    parts = [p for p in parts if len(p)]
+ARI = "https://gaia.ari.uni-heidelberg.de/tap/sync"          # serves vari_yso and vari_classifier_result, not ap_emission
+COLS = {"yso": ["colour_label", "periodicity_asymmetry_class_g", "amplitude_g", "timescale_g", "periodicity_index_g",
+                "asymmetry_index_g", "slope_gvs_g_rp", "correlation_gvs_g_rp"],
+        "cls": ["prob_yso", "classifier_best_class_name"],
+        "ems": ["classlabel_espels", "classprob_espels_ttauristar", "classprob_espels_herbigstar", "massaccrrate_espcs",
+                "massaccrrate_espcs_lower", "massaccrrate_espcs_upper", "activityindex", "activityindex_uncertainty", "teff_espcs"]}
+
+
+def _cache(name):
+    return Path(data(f"dr4_ind_{name}.ecsv")), Path(data(f"dr4_ind_{name}_queried.ecsv"))
+
+
+def seed_cache(name):
+    """Indicators are per DR4 source, so the rows already joined into data/disc_env_*.ecsv can seed the cache: the
+    returned rows (non-masked indicator columns) and every id that was queried (all ids of those files)."""
+    rows, queried = [], []
+    for reg in ("scocen", "orion"):
+        f = Path(data(f"disc_env_{reg}.ecsv"))
+        if not f.exists():
+            continue
+        t = Table.read(f)
+        queried.append(np.asarray(t["dr4_source_id"], np.int64))
+        cols = [c for c in COLS[name] if c in t.colnames]
+        if not cols:
+            continue
+        has = np.zeros(len(t), bool)
+        for c in cols:
+            has |= ~np.ma.getmaskarray(np.ma.asarray(t[c]))
+        rows.append(t[["dr4_source_id"] + cols][has])
     from astropy.table import vstack
-    return vstack(parts) if parts else Table()
+    got, q = _cache(name)
+    (vstack(rows) if rows else Table({"dr4_source_id": np.zeros(0, np.int64)})).write(got, format="ascii.ecsv", overwrite=True)
+    Table({"sid": np.unique(np.concatenate(queried)) if queried else np.zeros(0, np.int64)}).write(q, format="ascii.ecsv", overwrite=True)
+
+
+def fetch(name, ids, chunk=500):
+    """DR4 indicator rows for `ids`, cached on disk: only ids never queried are sent, in small chunks; for the tables
+    ARI serves, ARI is tried when ESA fails."""
+    from astropy.table import vstack
+    got, q = _cache(name)
+    if not got.exists():
+        seed_cache(name)
+    cache, queried = Table.read(got), set(np.asarray(Table.read(q)["sid"], np.int64))
+    new = np.array(sorted(set(np.asarray(ids, np.int64)) - queried), np.int64)
+    if len(new):
+        log(f"   {name}: {len(new)} ids not yet queried")
+    for i in range(0, len(new), chunk):
+        part = None
+        try:
+            part = tap(QUERIES[name], new[i:i + chunk], tries=3)
+        except RuntimeError:
+            if name == "ems":
+                raise
+            part = tap(QUERIES[name], new[i:i + chunk], tries=4, url=ARI)
+        if len(part):
+            keep = [c for c in ["dr4_source_id"] + COLS[name] + (["classifier_name"] if name == "cls" else []) if c in part.colnames]
+            cache = vstack([cache, part[keep]]) if len(cache) else part[keep]
+        queried |= set(new[i:i + chunk].tolist())
+        cache.write(got, format="ascii.ecsv", overwrite=True)
+        Table({"sid": np.array(sorted(queried), np.int64)}).write(q, format="ascii.ecsv", overwrite=True)
+    return cache[np.isin(np.asarray(cache["dr4_source_id"], np.int64), np.asarray(ids, np.int64))] if len(cache) else Table()
 
 
 def samples():
