@@ -1102,6 +1102,8 @@ def main():
     m["ScOneP"], m["ScOnePermN"], m["ScOnePermGe"] = f"{SC['S1']['perm']['p']:.4f}", thin(SC["S1"]["perm"]["n_perm"]), i0(SC["S1"]["perm"]["n_ge"])
     # the subgroups, not the stars, are the independent units of S1 and S2
     m["ScTwoBetter"] = i0(SC["S2"]["groups_better"])
+    pg_out = {k_: v for k_, v in SC["S2"]["per_group"].items() if not k_.startswith("US/")}
+    m["ScTwoBetterNoUs"], m["ScTwoNgNoUs"] = i0(sum(v > 0 for v in pg_out.values())), i0(len(pg_out))
     m["ScTwoMaxG"] = f1(max(SC["S2"]["per_group"].values()))
     m["ScOnePermMax"] = f"{SC['S1']['perm']['null_max']:+.1f}"
     claims.update({
