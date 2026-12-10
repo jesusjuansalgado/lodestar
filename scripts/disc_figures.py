@@ -734,7 +734,7 @@ def regions():
     agt = np.where(np.asarray(t["in_group"], bool), np.ma.filled(np.ma.asarray(t["age_myr"], float), np.nan), np.nan)
     dt_ = np.asarray(t["disc"], int) == 1
 
-    fig = plt.figure(figsize=(7.2, 6.9))
+    fig = plt.figure(figsize=(7.2, 6.2))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1], width_ratios=[1.15, 1], hspace=0.28, wspace=0.22)
     a1, a2, a3 = fig.add_subplot(gs[0, :]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
     img, ext = sky_image("scocen", -30.5, 5.0, 81.0, 50.0, 1800)
