@@ -79,6 +79,14 @@ def ck(m, tag, r):
     odds(m, tag, r)
 
 
+class Macros(dict):
+    """The paper's macros; a name may be set twice only to the same value, so two quantities cannot share one."""
+    def __setitem__(self, k, v):
+        if k in self and self[k] != v:
+            raise SystemExit(f"macro \\{k} defined twice: {self[k]!r} and {v!r}")
+        super().__setitem__(k, v)
+
+
 def main():
     V, W = load("results_disc_validation.json"), load("results_wise_discs.json")
     D, R, A = load("results_disc_density.json"), load("results_disc_robustness.json"), load("results_disc_age.json")
@@ -92,7 +100,7 @@ def main():
     SP = load("results_disc_spectra.json")
     CK = load("results_disc_checks.json")
     IE, IP, IF = load("results_inv_environment.json"), load("results_inv_populations.json"), load("results_inv_followups.json")
-    m, claims = {}, {}
+    m, claims = Macros(), {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
     u = V["upper_sco_any"]
@@ -488,7 +496,7 @@ def main():
     core = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] in ("Briceno_1", "ASCC_20", "ASCC_21")]
     m["HrCoreN"], m["HrCoreD"] = i0(sum(r["n"] for r in core)), i0(sum(r["discs"] for r in core))
     dif = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] == "diffuse"][0]
-    m["HrDifN"], m["HrDifD"] = i0(dif["n"]), i0(dif["discs"])
+    m["HrTwfDifN"], m["HrTwfDifD"] = i0(dif["n"]), i0(dif["discs"])
     br = [r for r in L["table"] if r["cluster"] == "Briceno_1"][0]
     m["HrBriAge"] = f1(10 ** br["log_age"] / 1e6)
     n80 = [r for r in L["table"] if r["cluster"] == "NGC_1980"][0]
@@ -1092,8 +1100,8 @@ def main():
     m["ScAgeTwo"], m["ScAgeTwolo"], m["ScAgeTwohi"] = (f2(x ** np.log10(2)) for x in ad_)
     m["OriAgeDex"] = f3(np.exp(SI["beta_age_orion_per_dex"]))
     S4_, S5_, S6_ = SC["S4"], SC["S5"], SC["S6"]
-    m["ScFourOR"], m["ScFourORlo"], m["ScFourORhi"] = f2(S4_["odds"]), f2(S4_["ci_block"][0]), f2(S4_["ci_block"][1])
-    nats("ScFourCv", S4_["B_vs_A_spatial"])
+    m["ScWithinOR"], m["ScWithinORlo"], m["ScWithinORhi"] = f2(S4_["odds"]), f2(S4_["ci_block"][0]), f2(S4_["ci_block"][1])
+    nats("ScWithinCv", S4_["B_vs_A_spatial"])
     nats("ScFive", S5_)
     m["ScFiveBlo"], m["ScFiveBhi"] = f"{S5_['block_ci'][0]:+.1f}", f"{S5_['block_ci'][1]:+.1f}"
     m["ScSixOR"], m["ScSixORlo"], m["ScSixORhi"] = f2(S6_["odds"]), f2(S6_["ci_block"][0]), f2(S6_["ci_block"][1])
