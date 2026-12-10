@@ -1,0 +1,226 @@
+{
+ "hot and single components": {
+  "n": 565,
+  "n_disc": 45,
+  "n_strata": 13,
+  "odds": 0.633005725205824,
+  "model_ci": [
+   0.42006741123195,
+   0.9538855846213155
+  ],
+  "wald_p": 0.02884057331926779,
+  "mean_diff": -0.09720559685828872,
+  "p_perm_mean": 0.5291177205698575,
+  "p_perm_slope": 0.02124468882779305,
+  "block_ci": [
+   0.39092198014106583,
+   0.9732129171856151
+  ],
+  "block_n_blocks": 53,
+  "block_frac_above_1": 0.021,
+  "strata": [
+   {
+    "stratum": "$\\lambda$ Ori|single|3|0",
+    "n": 24,
+    "discs": 5,
+    "dmean": -0.49967440342421554
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|4|1",
+    "n": 36,
+    "discs": 9,
+    "dmean": -0.9358271816783537
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|5|1",
+    "n": 41,
+    "discs": 1,
+    "dmean": 0.8747490971660765
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|5|2",
+    "n": 10,
+    "discs": 1,
+    "dmean": 0.2948235190895794
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|6|2",
+    "n": 15,
+    "discs": 3,
+    "dmean": -0.965658140224406
+   },
+   {
+    "stratum": "$\\sigma$ Ori|hot|5|1",
+    "n": 19,
+    "discs": 1,
+    "dmean": 0.2573274656775659
+   },
+   {
+    "stratum": "$\\sigma$ Ori|hot|5|2",
+    "n": 10,
+    "discs": 1,
+    "dmean": -0.2619748467968077
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|3|0",
+    "n": 59,
+    "discs": 5,
+    "dmean": -0.24232231353259337
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|4|0",
+    "n": 28,
+    "discs": 1,
+    "dmean": 0.7283585682727267
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|4|1",
+    "n": 72,
+    "discs": 2,
+    "dmean": -0.2602694407324506
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|5|1",
+    "n": 129,
+    "discs": 8,
+    "dmean": -0.42945530648660246
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|5|2",
+    "n": 55,
+    "discs": 2,
+    "dmean": 0.3355618079998739
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|6|2",
+    "n": 67,
+    "discs": 6,
+    "dmean": 0.20521588004068692
+   }
+  ]
+ },
+ "hot, mid and single components": {
+  "n": 622,
+  "n_disc": 57,
+  "n_strata": 17,
+  "odds": 0.6754872940026528,
+  "model_ci": [
+   0.47090735551300156,
+   0.9689444834896586
+  ],
+  "wald_p": 0.033056769384160065,
+  "mean_diff": -0.11355834140553474,
+  "p_perm_mean": 0.41914521369657587,
+  "p_perm_slope": 0.026243439140214948,
+  "block_ci": [
+   0.435910926212543,
+   1.0007458239484532
+  ],
+  "block_n_blocks": 65,
+  "block_frac_above_1": 0.026,
+  "strata": [
+   {
+    "stratum": "$\\lambda$ Ori|single|3|0",
+    "n": 24,
+    "discs": 5,
+    "dmean": -0.49967440342421554
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|4|1",
+    "n": 36,
+    "discs": 9,
+    "dmean": -0.9358271816783537
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|5|1",
+    "n": 41,
+    "discs": 1,
+    "dmean": 0.8747490971660765
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|5|2",
+    "n": 10,
+    "discs": 1,
+    "dmean": 0.2948235190895794
+   },
+   {
+    "stratum": "$\\lambda$ Ori|single|6|2",
+    "n": 15,
+    "discs": 3,
+    "dmean": -0.965658140224406
+   },
+   {
+    "stratum": "$\\sigma$ Ori|hot|5|1",
+    "n": 19,
+    "discs": 1,
+    "dmean": 0.2573274656775659
+   },
+   {
+    "stratum": "$\\sigma$ Ori|hot|5|2",
+    "n": 10,
+    "discs": 1,
+    "dmean": -0.2619748467968077
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|3|0",
+    "n": 59,
+    "discs": 5,
+    "dmean": -0.24232231353259337
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|4|0",
+    "n": 28,
+    "discs": 1,
+    "dmean": 0.7283585682727267
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|4|1",
+    "n": 72,
+    "discs": 2,
+    "dmean": -0.2602694407324506
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|5|1",
+    "n": 129,
+    "discs": 8,
+    "dmean": -0.42945530648660246
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|5|2",
+    "n": 55,
+    "discs": 2,
+    "dmean": 0.3355618079998739
+   },
+   {
+    "stratum": "25 Ori/OB1a|hot|6|2",
+    "n": 67,
+    "discs": 6,
+    "dmean": 0.20521588004068692
+   },
+   {
+    "stratum": "ONC|mid|3|0",
+    "n": 13,
+    "discs": 6,
+    "dmean": 0.3245900212366357
+   },
+   {
+    "stratum": "ONC|mid|4|1",
+    "n": 12,
+    "discs": 1,
+    "dmean": -0.8097352239593754
+   },
+   {
+    "stratum": "ONC|mid|5|1",
+    "n": 21,
+    "discs": 4,
+    "dmean": -0.2916896395797657
+   },
+   {
+    "stratum": "ONC|mid|5|2",
+    "n": 11,
+    "discs": 1,
+    "dmean": -0.37177193515437845
+   }
+  ]
+ }
+}
