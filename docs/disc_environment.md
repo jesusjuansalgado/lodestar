@@ -149,6 +149,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 18 | `disc_origins.py` | finer splits; population ages; where the warm stars came from; the residual | ages predict the disc ratio between populations; the warm 25 Ori population streams out of the cold cluster (expansion age 8.8 Myr); 0.68 remains within populations |
 | 19 | `disc_spectra.py` | GALAH, LAMOST, APOGEE DR17 and DR4 gravities and radial velocities: is the residual age? | GALAH lithium fails validation, the gravities pass (DR4: 3104 stars, discs 9.9 % → 2.2 %); the cold 25 Ori population is older in every survey; within the warm populations age leaves the odds at 0.69 (DR4, 641 stars), only GALAH moves them (0.76 → 1.20 in 120 stars); disc stars do not differ in radial velocity |
 | 20 | `disc_checks.py` | could the census or the statistics create the effect? | Spitzer classes for 323 test stars (inconclusive alone); injected discs recovered equally at all Λ\* and in both populations; thresholds 3–8σ give 0.57–0.63; fixed scales k = 4–32 give 0.83–0.61, tracers without test stars 0.58; random group slopes 0.63; population nulls: the split neither creates nor absorbs an effect; smooth sky patterns in the disc odds (sd 0.5 / 1.0 in log-odds) are called significant in 6.5–8.5 % / 16–23 % of realisations, the 1° block bootstrap least, so the block intervals are primary; a compact embedded phase (r_h 0.3 pc) gives encounter probabilities of a few to ~10 % |
+| 21 | `disc_power.py` | made after the tests: what the nulls exclude (effects injected into the real labels) and a permutation of the subgroup ages | Orion's subgroup-age gain is matched by 28 of 10 000 permutations (p = 0.003); an Orion-sized Λ\* effect would be detected in Upper Sco by both the primary test and the held-out score; Taurus T2 would detect Orion's age relation in under a third of simulations, but T3 excludes that relation at full strength (not at half) |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
 | — | `disc_figures.py` | the paper's figures, including the summary of held-out gains (`disc_scoreboard`) | `figures/disc_*.pdf` |
 
@@ -217,6 +218,8 @@ python disc_populations.py
 python disc_origins.py
 python disc_spectra.py          # GALAH, LAMOST and APOGEE DR17 from VizieR; DR4 radial velocities from the Gaia archive
 python disc_checks.py           # Spitzer classes from VizieR; the spatial null takes ~20 min
+python disc_power.py inject      # injected effects (~25 min)
+python disc_power.py perm        # subgroup-age permutations (~5 min)
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
 python disc_figures.py
 ```

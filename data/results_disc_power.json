@@ -1,0 +1,304 @@
+{
+ "orion_odds_per_sd": 0.5929523938249046,
+ "taurus_predicted_odds_per_sd": 1.4673644372151806,
+ "U1": {
+  "n": 1033,
+  "n_disc": 257,
+  "sd_lambda": 1.579150036031173,
+  "widen": 1.0840161346363413,
+  "observed_odds_per_sd": 0.9523650540557224,
+  "observed_ci_per_sd": [
+   0.7960868970964914,
+   1.1307519351852382
+  ],
+  "grid": {
+   "0.50": {
+    "injected_odds_per_sd": 0.5,
+    "power": 1.0,
+    "se": 1.5811388300841896e-08,
+    "n": 4000,
+    "power_decrease": 1.0,
+    "median_estimate_per_sd": 0.49472302769329723
+   },
+   "0.60": {
+    "injected_odds_per_sd": 0.6,
+    "power": 1.0,
+    "se": 1.5811388300841896e-08,
+    "n": 4000,
+    "power_decrease": 1.0,
+    "median_estimate_per_sd": 0.5942516548732879
+   },
+   "0.70": {
+    "injected_odds_per_sd": 0.7,
+    "power": 0.989,
+    "se": 0.0016491664561226083,
+    "n": 4000,
+    "power_decrease": 0.989,
+    "median_estimate_per_sd": 0.6951377037583429
+   },
+   "0.80": {
+    "injected_odds_per_sd": 0.8,
+    "power": 0.74175,
+    "se": 0.006920204792851148,
+    "n": 4000,
+    "power_decrease": 0.74175,
+    "median_estimate_per_sd": 0.7965785094290191
+   },
+   "0.90": {
+    "injected_odds_per_sd": 0.9,
+    "power": 0.21775,
+    "se": 0.006525621378458913,
+    "n": 4000,
+    "power_decrease": 0.21675,
+    "median_estimate_per_sd": 0.8967332179376767
+   },
+   "1.00": {
+    "injected_odds_per_sd": 1.0,
+    "power": 0.0325,
+    "se": 0.0028037363463778117,
+    "n": 4000,
+    "power_decrease": 0.017,
+    "median_estimate_per_sd": 0.999632972410308
+   },
+   "1.15": {
+    "injected_odds_per_sd": 1.15,
+    "power": 0.3105,
+    "se": 0.0073159030543057365,
+    "n": 4000,
+    "power_decrease": 0.0,
+    "median_estimate_per_sd": 1.1514125222042115
+   },
+   "1.30": {
+    "injected_odds_per_sd": 1.3,
+    "power": 0.82425,
+    "se": 0.00601793024012409,
+    "n": 4000,
+    "power_decrease": 0.0,
+    "median_estimate_per_sd": 1.307742207942372
+   },
+   "1.50": {
+    "injected_odds_per_sd": 1.5,
+    "power": 0.99425,
+    "se": 0.0011955059075554617,
+    "n": 4000,
+    "power_decrease": 0.0,
+    "median_estimate_per_sd": 1.5038268067667908
+   },
+   "0.59": {
+    "injected_odds_per_sd": 0.5929523938249046,
+    "power": 1.0,
+    "se": 1.5811388300841896e-08,
+    "n": 4000,
+    "power_decrease": 1.0,
+    "median_estimate_per_sd": 0.5873874165747955
+   }
+  },
+  "at_orion": {
+   "injected_odds_per_sd": 0.5929523938249046,
+   "power": 1.0,
+   "se": 1.5811388300841896e-08,
+   "n": 4000,
+   "power_decrease": 1.0,
+   "median_estimate_per_sd": 0.5873874165747955
+  },
+  "odds_90_below": 0.7344678590649989,
+  "odds_90_above": 1.3855931524210776
+ },
+ "T1": {
+  "n": 208,
+  "n_disc": 98,
+  "widen": 1.2382762742325717,
+  "observed_odds_per_sd": 1.2254106759046062,
+  "observed_ci_per_sd": [
+   0.9075932959293026,
+   1.8997203950551447
+  ],
+  "grid": {
+   "0.50": {
+    "injected_odds_per_sd": 0.5,
+    "power": 0.98225,
+    "se": 0.002087758217562563,
+    "n": 4000,
+    "power_decrease": 0.98225,
+    "median_estimate_per_sd": 0.4891622632521918
+   },
+   "0.60": {
+    "injected_odds_per_sd": 0.6,
+    "power": 0.82525,
+    "se": 0.006004424150157948,
+    "n": 4000,
+    "power_decrease": 0.82525,
+    "median_estimate_per_sd": 0.5887737258959528
+   },
+   "0.70": {
+    "injected_odds_per_sd": 0.7,
+    "power": 0.46575,
+    "se": 0.007887124594869793,
+    "n": 4000,
+    "power_decrease": 0.46575,
+    "median_estimate_per_sd": 0.6958817195578173
+   },
+   "0.80": {
+    "injected_odds_per_sd": 0.8,
+    "power": 0.15675,
+    "se": 0.00574846582794053,
+    "n": 4000,
+    "power_decrease": 0.15675,
+    "median_estimate_per_sd": 0.7952282955124128
+   },
+   "0.90": {
+    "injected_odds_per_sd": 0.9,
+    "power": 0.043,
+    "se": 0.003207452259972079,
+    "n": 4000,
+    "power_decrease": 0.04225,
+    "median_estimate_per_sd": 0.8975364188402897
+   },
+   "1.00": {
+    "injected_odds_per_sd": 1.0,
+    "power": 0.01325,
+    "se": 0.0018079295824229436,
+    "n": 4000,
+    "power_decrease": 0.00575,
+    "median_estimate_per_sd": 0.9967196193222135
+   },
+   "1.15": {
+    "injected_odds_per_sd": 1.15,
+    "power": 0.05725,
+    "se": 0.0036732967991982353,
+    "n": 4000,
+    "power_decrease": 0.00025,
+    "median_estimate_per_sd": 1.1529944712849112
+   },
+   "1.30": {
+    "injected_odds_per_sd": 1.3,
+    "power": 0.21875,
+    "se": 0.006536406457297465,
+    "n": 4000,
+    "power_decrease": 0.0,
+    "median_estimate_per_sd": 1.3061884757759867
+   },
+   "1.50": {
+    "injected_odds_per_sd": 1.5,
+    "power": 0.5575,
+    "se": 0.007853243756563271,
+    "n": 4000,
+    "power_decrease": 0.0,
+    "median_estimate_per_sd": 1.5069382137980827
+   },
+   "0.59": {
+    "injected_odds_per_sd": 0.5929523938249046,
+    "power": 0.8315,
+    "se": 0.005918355979492953,
+    "n": 4000,
+    "power_decrease": 0.8315,
+    "median_estimate_per_sd": 0.5865199721660935
+   },
+   "1.47": {
+    "injected_odds_per_sd": 1.4673644372151806,
+    "power": 0.51175,
+    "se": 0.007903510889155528,
+    "n": 4000,
+    "power_decrease": 0.0,
+    "median_estimate_per_sd": 1.4822305895155248
+   }
+  },
+  "at_orion": {
+   "injected_odds_per_sd": 0.5929523938249046,
+   "power": 0.8315,
+   "se": 0.005918355979492953,
+   "n": 4000,
+   "power_decrease": 0.8315,
+   "median_estimate_per_sd": 0.5865199721660935
+  },
+  "at_prediction": {
+   "injected_odds_per_sd": 1.4673644372151806,
+   "power": 0.51175,
+   "se": 0.007903510889155528,
+   "n": 4000,
+   "power_decrease": 0.0,
+   "median_estimate_per_sd": 1.4822305895155248
+  },
+  "odds_90_below": 0.5501129886702717,
+  "odds_90_above": null
+ },
+ "T2": {
+  "n": 216,
+  "n_disc": 101,
+  "n_groups": 11,
+  "sigma_A0": 0.61659584898342,
+  "age_span_dex": 0.4043741186774475,
+  "t3_observed": -8.168391705860556,
+  "grid": {
+   "1.0": {
+    "age_coefficient_per_dex": -4.219458232213448,
+    "power": 0.3205,
+    "se": 0.010435031145137996,
+    "n": 2000,
+    "median_gain": 4.385631770589561,
+    "t3_median": 7.821471091729438,
+    "t3_frac_le_observed": 0.0085
+   },
+   "0.5": {
+    "age_coefficient_per_dex": -2.109729116106724,
+    "power": 0.0825,
+    "se": 0.006151981388138297,
+    "n": 2000,
+    "median_gain": -0.17165732666813804,
+    "t3_median": 0.10851749184115,
+    "t3_frac_le_observed": 0.102
+   },
+   "0.0": {
+    "age_coefficient_per_dex": -0.0,
+    "power": 0.0225,
+    "se": 0.0033161536454151216,
+    "n": 2000,
+    "median_gain": -0.9423288082322269,
+    "t3_median": -7.276749591980081,
+    "t3_frac_le_observed": 0.451
+   }
+  }
+ },
+ "U2": {
+  "n": 1112,
+  "n_disc": 272,
+  "n_groups": 6,
+  "grid": {
+   "0.59": {
+    "injected_odds_per_sd": 0.59,
+    "power": 0.98,
+    "se": 0.009899494936611668,
+    "n": 200,
+    "median_gain": 22.583397685679692
+   },
+   "0.70": {
+    "injected_odds_per_sd": 0.7,
+    "power": 0.61,
+    "se": 0.03448912872196107,
+    "n": 200,
+    "median_gain": 9.864103359134804
+   },
+   "0.80": {
+    "injected_odds_per_sd": 0.8,
+    "power": 0.075,
+    "se": 0.018624580532189176,
+    "n": 200,
+    "median_gain": 2.4599673141556213
+   },
+   "0.90": {
+    "injected_odds_per_sd": 0.9,
+    "power": 0.005,
+    "se": 0.004987484335815001,
+    "n": 200,
+    "median_gain": -0.32234987868668774
+   },
+   "1.00": {
+    "injected_odds_per_sd": 1.0,
+    "power": 0.0,
+    "se": 7.071067811865476e-08,
+    "n": 200,
+    "median_gain": -0.8305306469286141
+   }
+  }
+ }
+}

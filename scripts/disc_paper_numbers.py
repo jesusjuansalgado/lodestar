@@ -1036,6 +1036,42 @@ def main():
             and SPA["1.0"]["block"] <= min(SPA["1.0"]["perm"], SPA["1.0"]["wald"]),
     })
 
+    # power and permutation checks (disc_power.py; made after the tests)
+    PW, PM = load("results_disc_power.json"), load("results_disc_age_perm.json")
+    thin = lambda n: f"{int(n):,}".replace(",", "\\,")
+    OK_ = PM["Orion-K"]
+    m["AgPermP"], m["AgPermNge"], m["AgPermN"] = f"{OK_['p']:.3f}", i0(OK_["n_ge"]), thin(OK_["n_perm"])
+    m["AgPermMed"], m["AgPermNinefive"] = f"{OK_['null_median']:+.1f}", f"{OK_['null_95']:+.1f}"
+    m["UscPermP"], m["UscPermN"], m["TaPermP"] = f2(PM["Upper Sco"]["p"]), i0(PM["Upper Sco"]["n_perm"]), f2(PM["Taurus"]["p"])
+    U1, U2, T1_, T2_ = PW["U1"], PW["U2"], PW["T1"], PW["T2"]
+    key = lambda g: f"{g:.2f}"
+    m["PwUsOri"], m["PwUsFp"] = pct0(U1["at_orion"]["power"]), pct0(U1["grid"]["1.00"]["power"])
+    m["PwUsNinety"], m["PwUsWiden"] = f2(U1["odds_90_below"]), f2(U1["widen"])
+    m["PwUsHeldOri"] = pct0(U2["grid"][key(PW["orion_odds_per_sd"])]["power"])
+    m["PwUsHeldSev"], m["PwUsHeldFp"] = pct0(U2["grid"]["0.70"]["power"]), pct0(U2["grid"]["1.00"]["power"])
+    m["PwTaOri"], m["PwTaPred"] = pct0(T1_["at_orion"]["power"]), pct0(T1_["at_prediction"]["power"])
+    m["PwTaWiden"] = f2(T1_["widen"])
+    m["PwTaTwo"], m["PwTaTwoFp"] = pct0(T2_["grid"]["1.0"]["power"]), pct(T2_["grid"]["0.0"]["power"])
+    m["PwTaThree"] = pct(T2_["grid"]["1.0"]["t3_frac_le_observed"])
+    m["PwTaThreeHalf"], m["PwTaThreeNull"] = pct0(T2_["grid"]["0.5"]["t3_frac_le_observed"]), pct0(T2_["grid"]["0.0"]["t3_frac_le_observed"])
+    m["PwTaThreeMed"] = f"{T2_['grid']['1.0']['t3_median']:+.1f}"
+    m["PwNFixed"], m["PwNHeld"], m["PwNTt"] = thin(U1["grid"]["1.00"]["n"]), i0(U2["grid"]["1.00"]["n"]), i0(T2_["grid"]["1.0"]["n"])
+    claims.update({
+        "power: shuffled subgroup ages rarely match Orion's age gain (p < 0.01); in Upper Sco and Taurus they do (p > 0.05)":
+            OK_["p"] < 0.01 and PM["Upper Sco"]["p"] > 0.05 and PM["Taurus"]["p"] > 0.05,
+        "power: an Orion-sized Lambda* effect would be detected in Upper Sco by the primary test (>= 95%) and the held-out score (>= 90%)":
+            U1["at_orion"]["power"] >= 0.95 and U2["grid"][key(PW["orion_odds_per_sd"])]["power"] >= 0.9,
+        "power: without an effect the Upper Sco tests declare one in at most 5% of simulations":
+            U1["grid"]["1.00"]["power"] <= 0.05 and U2["grid"]["1.00"]["power"] <= 0.05,
+        "power: Taurus T1 detects an Orion-sized decrease more often than the predicted increase, which it detects in under 80%":
+            T1_["at_orion"]["power"] > T1_["at_prediction"]["power"] and T1_["at_prediction"]["power"] < 0.8,
+        "power: Taurus T2 would detect Orion's age coefficient in under half of simulations":
+            T2_["grid"]["1.0"]["power"] < 0.5,
+        "power: with Orion's age coefficient true, T3 is as low as observed in < 5% of simulations; with half of it, in > 5%":
+            T2_["grid"]["1.0"]["t3_frac_le_observed"] < 0.05 and T2_["grid"]["0.5"]["t3_frac_le_observed"] > 0.05
+            and T2_["grid"]["1.0"]["t3_median"] > 0,
+    })
+
     bad = [k for k, v in claims.items() if not v]
     if bad:
         raise SystemExit("claims that no longer hold:\n  " + "\n  ".join(bad))
