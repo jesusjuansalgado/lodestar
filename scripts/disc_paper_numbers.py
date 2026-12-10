@@ -1154,6 +1154,59 @@ def main():
         "Sco-Cen: disc fractions fall with subgroup age (young > middle > old)":
             sy_[sa_ < 5].mean() > sy_[(sa_ >= 5) & (sa_ < 8)].mean() > sy_[sa_ >= 8].mean(),
     })
+    # alternative ages and the embedded subgroups, from the fixed secondaries
+    s2_ages = [SC["S2"]["delta"]] + [SEC[f"ages {c}"]["S2"]["delta"] for c in scd.AGE_COLS[1:]]
+    m["ScAgeAltMin"], m["ScAgeAltMax"] = f"{min(s2_ages):+.0f}", f"{max(s2_ages):+.0f}"
+    nats("ScEmbTwo", SEC["without embedded subgroups"]["S2"], boot=True)
+    m["ScEmbNg"] = i0(SEC["without embedded subgroups"]["S2"]["n_groups"])
+
+    # checks made after the Sco-Cen tests (scocen_posthoc.py): overlap with Upper Sco, Sco-Cen without it, and
+    # Orion's coefficient uncertainty carried into the transfer
+    PH = load("results_scocen_posthoc.json")
+    ov, wo, uo, un = PH["overlap"], PH["without_us"], PH["us_only"], PH["orion_uncertainty"]
+    m["OvUsNg"], m["OvUsN"], m["OvUsNd"] = i0(len(ov["us_groups_in_scocen"])), thin(ov["us_n_in_scocen"]), i0(ov["us_n_disc_in_scocen"])
+    m["OvUsPct"], m["OvUsDiscPct"] = pct0(ov["us_n_in_scocen"] / ov["scocen_n"]), pct0(ov["us_n_disc_in_scocen"] / ov["scocen_n_disc"])
+    m["OvShared"], m["OvPrimN"] = i0(ov["primary_shared"]), thin(ov["primary_n"])
+    m["OvSharedPct"] = pct0(ov["primary_shared"] / ov["primary_n"])
+    m["PhWoN"], m["PhWoNd"], m["PhWoNg"] = thin(wo["n"]), i0(wo["n_disc"]), i0(wo["n_groups"])
+    nats("PhWoOne", wo["S1"], boot=True)
+    nats("PhWoTwo", wo["S2"], boot=True)
+    nats("PhWoThree", wo["S3"])
+    nats("PhWoFive", wo["S5"])
+    m["PhWoOneP"], m["PhWoPermN"] = f"{wo['S1']['perm']['p']:.4f}", thin(wo["S1"]["perm"]["n_perm"])
+    m["PhWoTwoBetter"] = i0(wo["S2"]["groups_better"])
+    m["PhWoSixOR"], m["PhWoSixORlo"], m["PhWoSixORhi"] = f2(wo["S6"]["odds"]), f2(wo["S6"]["ci_block"][0]), f2(wo["S6"]["ci_block"][1])
+    wo_ages = [wo["S2"]["delta"]] + [v["S2"]["delta"] for v in wo["other_ages"].values()]
+    m["PhWoAgeMin"], m["PhWoAgeMax"] = f"{min(wo_ages):+.0f}", f"{max(wo_ages):+.0f}"
+    nats("PhUsTwo", uo["S2"], boot=True)
+    us_ages = [v["age_myr"] for k_, v in SI["groups"].items() if k_.startswith("US/")]
+    m["PhUsAgeMin"], m["PhUsAgeMax"] = f1(min(us_ages)), f1(max(us_ages))
+    m["PhUsTwoBetter"], m["PhUsNg"] = i0(uo["S2"]["groups_better"]), i0(uo["S2"]["n_groups"])
+    for tg, k in (("PhUn", "full"), ("PhWoUn", "without_us")):
+        r_ = un[k]
+        m[f"{tg}Steep"], m[f"{tg}Shallow"] = f"{r_['orion_lo']['delta']:+.0f}", f"{r_['orion_hi']['delta']:+.0f}"
+        nats(f"{tg}Avg", r_["averaged"], boot=True)
+        m[f"{tg}Pos"] = pct0(r_["averaged"]["draw_frac_positive"])
+    m["PhUnNdraw"] = i0(un["full"]["averaged"]["n_draw"])
+    oa = PH["orion_age_odds_per_dex"]
+    m["PhOriTwoLo"], m["PhOriTwoHi"] = f2(oa[1] ** np.log10(2)), f2(oa[2] ** np.log10(2))
+    held_ = lambda c: c["delta"] > 2 * c["se"] and c["boot_ci"][0] > 0
+    claims.update({
+        "posthoc: the Sco-Cen sample contains all nine Upper Sco subgroups, and about half of the Upper Sco stars":
+            len(ov["us_groups_in_scocen"]) == 9 and 0.4 < ov["primary_shared"] / ov["primary_n"] < 0.65,
+        "posthoc: without Upper Sco, S1 (with permutation p < 0.05) and S2 hold, S3 does not":
+            held_(wo["S1"]) and wo["S1"]["perm"]["p"] < 0.05 and held_(wo["S2"]) and not held_(wo["S3"]),
+        "posthoc: without Upper Sco, Orion's density relation makes predictions worse and the sign test stays above 1":
+            wo["S5"]["block_ci"][1] < 0 and wo["S6"]["ci_block"][0] > 1,
+        "posthoc: without Upper Sco, S2 holds with every age column":
+            all(held_(v["S2"]) for v in wo["other_ages"].values()),
+        "posthoc: the transfer gains at both ends of Orion's interval and when averaged over its uncertainty":
+            all(un[k]["orion_lo"]["delta"] > 0 and un[k]["orion_hi"]["delta"] > 0 and held_(un[k]["averaged"]) for k in un),
+        "posthoc: Upper Sco alone, the subgroup bootstrap of S2 includes 0 (nine narrow-age subgroups)":
+            uo["S2"]["boot_ci"][0] < 0,
+        "posthoc: most of the full-sample S2 gain comes from outside Upper Sco":
+            sum(v for k_, v in SC["S2"]["per_group"].items() if not k_.startswith("US/")) > 0.6 * SC["S2"]["delta"],
+    })
 
     # the four regions against the age prediction (disc_synthesis.py, made afterwards)
     SY = load("results_disc_synthesis.json")
