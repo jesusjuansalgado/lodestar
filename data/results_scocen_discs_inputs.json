@@ -1,0 +1,172 @@
+{
+ "n_classifiable": 5581,
+ "n_isolated": 3598,
+ "n_sample": 3547,
+ "n_disc_sample_total": 253,
+ "n_groups_used": 29,
+ "groups": {
+  "Cham/Chamaeleon-1": {
+   "n": 43,
+   "age_myr": 3.0,
+   "median_lambda": 3.91078156305
+  },
+  "Cham/Chamaeleon-2": {
+   "n": 12,
+   "age_myr": 2.799999952316284,
+   "median_lambda": 1.7009194236346312
+  },
+  "CrA/CrA-Main": {
+   "n": 30,
+   "age_myr": 6.099999904632568,
+   "median_lambda": 4.2228432553537685
+  },
+  "CrA/CrA-North": {
+   "n": 69,
+   "age_myr": 6.599999904632568,
+   "median_lambda": 2.5654305521455494
+  },
+  "LCC/Acrux": {
+   "n": 28,
+   "age_myr": 7.300000190734863,
+   "median_lambda": 2.8403907873102607
+  },
+  "LCC/Musca-foreground": {
+   "n": 34,
+   "age_myr": 6.900000095367432,
+   "median_lambda": 1.5162564470235085
+  },
+  "LCC/epsilon Cham": {
+   "n": 10,
+   "age_myr": 5.400000095367432,
+   "median_lambda": 3.7075460518452346
+  },
+  "LCC/sigma Cen": {
+   "n": 351,
+   "age_myr": 9.5,
+   "median_lambda": 1.0197560117794242
+  },
+  "NE/Oph-NorthFar": {
+   "n": 11,
+   "age_myr": 9.800000190734863,
+   "median_lambda": -3.797142579786156
+  },
+  "Pipe/Pipe-North": {
+   "n": 12,
+   "age_myr": 10.100000381469727,
+   "median_lambda": -0.7790638735407949
+  },
+  "Pipe/theta Oph": {
+   "n": 11,
+   "age_myr": 9.5,
+   "median_lambda": 0.8005641232966275
+  },
+  "UCL/Libra-South": {
+   "n": 38,
+   "age_myr": 12.399999618530273,
+   "median_lambda": -1.519109719067821
+  },
+  "UCL/Lupus 1-4": {
+   "n": 47,
+   "age_myr": 4.300000190734863,
+   "median_lambda": 1.461421652278553
+  },
+  "UCL/UPK606": {
+   "n": 40,
+   "age_myr": 8.5,
+   "median_lambda": 1.4394172612039315
+  },
+  "UCL/V1062-Sco": {
+   "n": 94,
+   "age_myr": 10.0,
+   "median_lambda": 1.849521108986016
+  },
+  "UCL/e Lup": {
+   "n": 111,
+   "age_myr": 11.0,
+   "median_lambda": 0.8972639302206807
+  },
+  "UCL/nu Cen": {
+   "n": 620,
+   "age_myr": 9.5,
+   "median_lambda": 0.8401992742621672
+  },
+  "UCL/nu Lup": {
+   "n": 173,
+   "age_myr": 9.800000190734863,
+   "median_lambda": 0.759680071338528
+  },
+  "UCL/phi Lup": {
+   "n": 386,
+   "age_myr": 9.899999618530273,
+   "median_lambda": 0.9007933252469421
+  },
+  "UCL/rho Lup": {
+   "n": 54,
+   "age_myr": 9.399999618530273,
+   "median_lambda": 0.5390936375750763
+  },
+  "US/Antares": {
+   "n": 206,
+   "age_myr": 6.0,
+   "median_lambda": 2.3942813628803568
+  },
+  "US/Scorpio-Body": {
+   "n": 58,
+   "age_myr": 9.100000381469727,
+   "median_lambda": -0.617407838103085
+  },
+  "US/US-foreground": {
+   "n": 110,
+   "age_myr": 12.5,
+   "median_lambda": -0.34129781863892383
+  },
+  "US/beta Sco": {
+   "n": 123,
+   "age_myr": 4.800000190734863,
+   "median_lambda": 2.3798260524576653
+  },
+  "US/delta Sco": {
+   "n": 308,
+   "age_myr": 6.400000095367432,
+   "median_lambda": 2.998757974928452
+  },
+  "US/nu Sco": {
+   "n": 66,
+   "age_myr": 3.9000000953674316,
+   "median_lambda": 4.476020803188726
+  },
+  "US/rho Oph/L1688": {
+   "n": 208,
+   "age_myr": 3.200000047683716,
+   "median_lambda": 5.751015278281861
+  },
+  "US/rho Sco": {
+   "n": 85,
+   "age_myr": 7.900000095367432,
+   "median_lambda": 0.8566229174440009
+  },
+  "US/sigma Sco": {
+   "n": 209,
+   "age_myr": 6.0,
+   "median_lambda": 2.3509379229997927
+  }
+ },
+ "groups_below_limit": {
+  "Cham/Centaurus-Far": 5,
+  "CrA/Scorpio-Sting": 8,
+  "LCC/eta Cham": 6,
+  "NE/L134/L183": 8,
+  "NE/Oph-Southeast": 6,
+  "Pipe/B59": 3,
+  "UCL/Norma-North": 7,
+  "UCL/mu Sco": 8
+ },
+ "age_span_dex": 0.6497519890618282,
+ "rho_lambda_age_members": -0.2917582168934872,
+ "p_rho_members": 1.2644724560030099e-211,
+ "rho_lambda_age_sample": -0.4610731487042827,
+ "slope_logage_per_sd": -0.06103958590159995,
+ "beta_age_orion_per_dex": -4.219458232213448,
+ "beta_lam_orion_per_sd": -0.5287332305023338,
+ "predicted_odds_per_sd": 1.2937616505194312
+}
