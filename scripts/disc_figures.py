@@ -492,6 +492,7 @@ def scoreboard():
     UM = load("results_disc_unified.json")
     RC = load("results_disc_review_checks.json")
     TR = load("results_taurus.json")
+    SC = load("results_scocen_discs.json") if (DATA / "results_scocen_discs.json").exists() else None
     ORI, USC, TAU = RED, BLUE, "#2e8b57"
     MK = {ORI: "o", USC: "s", TAU: "D"}
     q = [("lam", r"$\Lambda^*$ (relative density)"), ("n_now", "absolute density"),
@@ -518,8 +519,9 @@ def scoreboard():
         for side in ("right", "top", "left"):
             ax.spines[side].set_visible(False)
 
-    fig = plt.figure(figsize=(7.2, 3.5))
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], height_ratios=[4.4, 2.6], wspace=0.95, hspace=0.75)
+    fig = plt.figure(figsize=(7.2, 3.9 if SC else 3.5))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.25, 1], height_ratios=[5.6, 3.6] if SC else [4.4, 2.6], wspace=0.95,
+                          hspace=0.75)
     a1, a2, a3 = fig.add_subplot(gs[:, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 1])
 
     # (a) within known subgroups, over held-out 1-degree sky blocks
@@ -545,6 +547,8 @@ def scoreboard():
               (r"Orion: $\Lambda^*$", AG["Lambda* vs none"], ORI),
               (r"Orion: $\Lambda^*$ beside age", UM["P2"]["Orion-K"], ORI),
               ("Taurus: subgroup age", TR["T2"], TAU)]
+    if SC:
+        rows_b += [("Sco-Cen: subgroup age", SC["S1"], USC), (r"Sco-Cen: $\Lambda^*$ beside age", SC["S3"], USC)]
     for i, (_, c, col) in enumerate(rows_b):
         bar(a2, i, *gain(c), c["boot_ci"], col)
     style(a2, [lab for lab, _, _ in rows_b], "(b) subgroups left out of the fit")
@@ -552,6 +556,9 @@ def scoreboard():
     # (c) a relation fitted in Orion, applied as a fixed term in another region
     rows_c = [(r"Orion $\Lambda^*$ slope $\to$ Upper Sco", UM["transfer"]["Orion-L -> Upper Sco"]["B"], USC, None),
               (r"Orion age slope $\to$ Taurus", TR["T3"], TAU, TR["T3"]["boot_ci"])]
+    if SC:
+        rows_c += [(r"Orion age slope $\to$ Sco-Cen", SC["S2"], USC, SC["S2"]["boot_ci"]),
+                   (r"Orion $\Lambda^*$ slope $\to$ Sco-Cen", SC["S5"], USC, SC["S5"]["block_ci"])]
     for i, (_, c, col, ci) in enumerate(rows_c):
         bar(a3, i, *gain(c), ci, col)
     style(a3, [lab for lab, _, _, _ in rows_c], "(c) carried to another region")
@@ -559,8 +566,8 @@ def scoreboard():
 
     hs = [plt.Line2D([], [], color=c, marker=MK[c], ls="", ms=4.6, mec="white", mew=0.6) for c in (ORI, USC, TAU)]
     hs += [plt.Line2D([], [], color="0.3", lw=2.6), plt.Line2D([], [], color="0.3", lw=0.9)]
-    fig.legend(hs, ["Orion", "Upper Sco", "Taurus", r"$\pm1.96$ s.e. (per star)",
-                    "95%, resampling sky blocks (a) or subgroups (b, c)"],
+    fig.legend(hs, ["Orion", "Upper Sco / Sco-Cen" if SC else "Upper Sco", "Taurus", r"$\pm1.96$ s.e. (per star)",
+                    "95%, resampling sky blocks or subgroups"],
                loc="lower center", ncol=5, fontsize=6.3, frameon=False, bbox_to_anchor=(0.5, -0.04),
                handlelength=1.6, columnspacing=1.2)
     fig.subplots_adjust(left=0.2, right=0.99, top=0.93, bottom=0.2)
