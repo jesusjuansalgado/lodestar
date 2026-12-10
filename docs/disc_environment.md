@@ -152,6 +152,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 21 | `disc_power.py` | made after the tests: what the nulls exclude (effects injected into the real labels) and a permutation of the subgroup ages | Orion's subgroup-age gain is matched by 28 of 10 000 permutations (p = 0.003); an Orion-sized Λ\* effect would be detected in Upper Sco by both the primary test and the held-out score; Taurus T2 would detect Orion's age relation in under a third of simulations, but T3 excludes that relation at full strength (not at half) |
 | 22 | `scocen_discs.py` | fixed in advance: Sco-Cen as a fourth test (29 SigMA subgroups, 2.8–12.5 Myr, WISE strong discs on isolated stars) | subgroup ages predict unseen subgroups (+100.8 ± 13.0 nats, permuted ages p = 0.0001); Orion's age coefficient carries over (+104.5); Λ\* adds nothing beyond age (−5.6); Orion's Λ\* slope makes predictions worse (−47.9); between subgroups more discs at high Λ\* (1.83 per sd), where dense means young |
 | 23 | `disc_synthesis.py` | made afterwards: the density–disc odds in each region against the odds predicted from subgroup ages; disc fraction by Λ\* quintile | the sign follows the age structure in all four regions (Orion 0.65 vs 0.92 predicted; Upper Sco 1.09 vs 1.10; Taurus 1.23 vs 1.47; Sco-Cen 1.83 vs 1.29) |
+| 24 | `scocen_posthoc.py` | made after the Sco-Cen tests, for a review: how far the Sco-Cen sample overlaps the Upper Sco tests; the Sco-Cen tests without the nine Upper Sco subgroups and on them alone; Orion's age coefficient at the ends of its interval and averaged over its uncertainty | the Upper Sco subgroups hold 39 % of the Sco-Cen stars and 57 % of its discs, and about half of the Upper Sco test stars are in the Sco-Cen sample; without them Orion's age relation still gains +98.0 ± 8.4 nats (better in 17 of 20 subgroups) and the ages predict (p = 0.0005); Λ\* adds nothing; the Upper Sco subgroups alone (3–6 Myr) give +24 [−9, +57] |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
 | — | `disc_figures.py` | the paper's figures: the regions on the sky over DSS2 colour images (`disc_regions`; STScI/NASA, coloured by CDS, fetched with the CDS hips2fits service and cached as `data/sky_dss2_*.jpg`; free for research with the DSS acknowledgement), the sign reversal (`disc_reversal`), the summary of held-out gains (`disc_scoreboard`) and the others | `figures/disc_*.pdf` |
 
@@ -224,6 +225,7 @@ python disc_power.py inject      # injected effects (~25 min)
 python disc_power.py perm        # subgroup-age permutations (~5 min)
 python scocen_discs.py inputs; python scocen_discs.py power; python scocen_discs.py dryrun
 python scocen_discs.py test      # ~1.5 h (10 000 age permutations); set OPENBLAS_NUM_THREADS=1 for the pooled runs
+python scocen_posthoc.py         # checks made afterwards (~30 min, 4 000 permutations)
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
 python disc_figures.py
 ```
