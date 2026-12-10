@@ -649,15 +649,15 @@ def reversal():
     save(fig, "disc_reversal")
 
 
-SKY_HIPS = "CDS/P/Mellinger/color"          # Mellinger (2009) optical all-sky panorama, through the CDS hips2fits service
+SKY_HIPS = "CDS/P/DSS2/color"              # DSS2 colour (STScI/NASA; coloured and HEALPix-tiled by CDS), via CDS hips2fits
 
 
 def sky_image(name, l0, b0, width, height, npx):
     """A sky image in Galactic plate carree (CAR, reference latitude 0, so pixels are linear in l and b), cached in
-    data/sky_<name>.jpg. Returns the image and its extent (l_left, l_right, b_bottom, b_top), l increasing to the left."""
+    data/sky_dss2_<name>.jpg. Returns the image and its extent (l_left, l_right, b_bottom, b_top), l increasing to the left."""
     import urllib.parse, urllib.request
     from matplotlib.image import imread
-    f = DATA / f"sky_{name}.jpg"
+    f = DATA / f"sky_dss2_{name}.jpg"
     scale = width / npx
     ny = int(round(height / scale))
     if not f.exists():
