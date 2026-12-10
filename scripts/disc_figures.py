@@ -23,6 +23,7 @@ import json
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 
 from lodestar.paths import DATA, figure
@@ -563,6 +564,14 @@ def scoreboard():
         bar(a3, i, *gain(c), ci, col)
     style(a3, [lab for lab, _, _, _ in rows_c], "(c) carried to another region")
     a3.set_xlabel("gain in held-out log-likelihood (nats)", fontsize=7.5)
+    if SC:                                                     # Sco-Cen's gains are ~100 nats: linear within +-10
+        for ax, ticks in ((a2, (-10, 0, 10, 100)), (a3, (-50, -10, 0, 10, 100))):
+            ax.set_xscale("symlog", linthresh=10, linscale=1.2)
+            ax.set_xticks(ticks)
+            ax.set_xticklabels([str(x) for x in ticks])
+            ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        a2.text(1.0, -0.36, "linear within $\\pm$10 nats, logarithmic beyond", transform=a2.transAxes, fontsize=5.8,
+                color="0.35", ha="right", va="top")
 
     hs = [plt.Line2D([], [], color=c, marker=MK[c], ls="", ms=4.6, mec="white", mew=0.6) for c in (ORI, USC, TAU)]
     hs += [plt.Line2D([], [], color="0.3", lw=2.6), plt.Line2D([], [], color="0.3", lw=0.9)]

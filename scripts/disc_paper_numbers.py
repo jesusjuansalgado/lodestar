@@ -1072,6 +1072,63 @@ def main():
             and T2_["grid"]["1.0"]["t3_median"] > 0,
     })
 
+    # Sco-Cen as a fourth test (scocen_discs.py, fixed in advance)
+    SC, SPW, SDR = load("results_scocen_discs.json"), load("results_scocen_discs_power.json"), load("results_scocen_discs_dryrun.json")
+    SI = SC["inputs"]
+    import scocen_discs as scd
+    st_ = scd.load()
+    sa_, sy_ = 10 ** np.asarray(st_["log_age_group"], float), np.asarray(st_["disc"], int)
+    m["ScN"], m["ScNd"], m["ScNg"] = thin(SC["n"]), i0(SC["n_disc"]), i0(SC["n_groups"])
+    ag_ = [v["age_myr"] for v in SI["groups"].values()]
+    m["ScAgeMin"], m["ScAgeMax"], m["ScSpan"] = f1(min(ag_)), f1(max(ag_)), f2(SI["age_span_dex"])
+    m["ScRho"], m["ScPred"] = f"{SI['rho_lambda_age_sample']:+.2f}", f2(SI["predicted_odds_per_sd"])
+    m["ScFracYoung"], m["ScFracMid"], m["ScFracOld"] = (pct0(sy_[(sa_ >= lo) & (sa_ < hi)].mean()) for lo, hi in ((0, 5), (5, 8), (8, 99)))
+    for tag, key in (("ScOne", "S1"), ("ScTwo", "S2"), ("ScThree", "S3")):
+        nats(tag, SC[key], boot=True)
+    m["ScOneBetter"] = i0(SC["S1"]["groups_better"])
+    m["ScOneP"], m["ScOnePermN"], m["ScOnePermGe"] = f"{SC['S1']['perm']['p']:.4f}", thin(SC["S1"]["perm"]["n_perm"]), i0(SC["S1"]["perm"]["n_ge"])
+    ad_ = SC["fit_A"]["age_odds_per_dex"]
+    m["ScAgeDex"], m["ScAgeDexlo"], m["ScAgeDexhi"] = f3(ad_[0]), f3(ad_[1]), f3(ad_[2])
+    m["ScAgeTwo"], m["ScAgeTwolo"], m["ScAgeTwohi"] = (f2(x ** np.log10(2)) for x in ad_)
+    m["OriAgeDex"] = f3(np.exp(SI["beta_age_orion_per_dex"]))
+    S4_, S5_, S6_ = SC["S4"], SC["S5"], SC["S6"]
+    m["ScFourOR"], m["ScFourORlo"], m["ScFourORhi"] = f2(S4_["odds"]), f2(S4_["ci_block"][0]), f2(S4_["ci_block"][1])
+    nats("ScFourCv", S4_["B_vs_A_spatial"])
+    nats("ScFive", S5_)
+    m["ScFiveBlo"], m["ScFiveBhi"] = f"{S5_['block_ci'][0]:+.1f}", f"{S5_['block_ci'][1]:+.1f}"
+    m["ScSixOR"], m["ScSixORlo"], m["ScSixORhi"] = f2(S6_["odds"]), f2(S6_["ci_block"][0]), f2(S6_["ci_block"][1])
+    m["ScSixN"], m["ScSixNd"], m["ScSixP"] = thin(S6_["n"]), i0(S6_["n_disc"]), f"{S6_['p_perm']:.4f}"
+    G_ = SPW["grid"]
+    m["ScPwFullOri"], m["ScPwFullTau"] = pct0(G_["Orion (Kounkel) | 1.0"]["S1"]), pct0(G_["Taurus | 1.0"]["S1"])
+    m["ScPwHalfOri"], m["ScPwHalfTau"] = pct0(G_["Orion (Kounkel) | 0.5"]["S1"]), pct0(G_["Taurus | 0.5"]["S1"])
+    m["ScPwNull"] = pct0(max(G_["Orion (Kounkel) | 0.0"]["S1"], G_["Taurus | 0.0"]["S1"]))
+    m["ScDryMax"] = pct0(max(SDR["rates"][k] for k in ("S1", "S2", "S3", "S5", "S6")))
+    SEC = SC["secondary"]
+    nats("ScEmbOne", SEC["without embedded subgroups"]["S1"])
+    sec_one = [SEC[k]["S1"]["delta"] for k in SEC if "S1" in SEC[k]]
+    m["ScSecMin"], m["ScSecMax"] = f"{min(sec_one):+.0f}", f"{max(sec_one):+.0f}"
+    claims.update({
+        "Sco-Cen S1 held: gain > 2 se, subgroup bootstrap above 0, permutation p < 0.05":
+            SC["S1"]["held"] and SC["S1"]["delta"] > 2 * SC["S1"]["se"] and SC["S1"]["boot_ci"][0] > 0 and SC["S1"]["perm"]["p"] < 0.05,
+        "Sco-Cen S2 held (Orion's age coefficient improves the predictions) and Orion's coefficient lies in Sco-Cen's interval":
+            SC["S2"]["held"] and SC["orion_inside_age_ci"],
+        "Sco-Cen S3 not held: Lambda* adds nothing beyond age for unseen subgroups (gain < 0)": not SC["S3"]["held"] and SC["S3"]["delta"] < 0,
+        "Sco-Cen S5: Orion's Lambda* slope makes predictions worse (block interval below 0)": not S5_["held"] and S5_["block_ci"][1] < 0,
+        "Sco-Cen S6: more discs at high Lambda* between subgroups (block interval above 1, above the age prediction)":
+            S6_["ci_block"][0] > 1 and S6_["odds"] > SI["predicted_odds_per_sd"],
+        "Sco-Cen S4 (reported): within subgroups the odds exceed 1 but the held-out gain is below 2 se":
+            S4_["ci_block"][0] > 1 and S4_["B_vs_A_spatial"]["delta"] < 2 * S4_["B_vs_A_spatial"]["se"],
+        "Sco-Cen: S1 and S2 held in every secondary":
+            all(SEC[k][s_]["held"] for k in SEC for s_ in ("S1", "S2") if s_ in SEC[k]),
+        "Sco-Cen dry run: S1-S3, S5 and S6 declared in at most 5% of shuffles": max(SDR["rates"][k] for k in ("S1", "S2", "S3", "S5", "S6")) <= 0.05,
+        "Sco-Cen power: S1 detects Orion's coefficient in >= 70% of simulations, half of it in <= 30%, none in <= 5%":
+            min(G_["Orion (Kounkel) | 1.0"]["S1"], G_["Taurus | 1.0"]["S1"]) >= 0.7
+            and max(G_["Orion (Kounkel) | 0.5"]["S1"], G_["Taurus | 0.5"]["S1"]) <= 0.3
+            and max(G_["Orion (Kounkel) | 0.0"]["S1"], G_["Taurus | 0.0"]["S1"]) <= 0.05,
+        "Sco-Cen: disc fractions fall with subgroup age (young > middle > old)":
+            sy_[sa_ < 5].mean() > sy_[(sa_ >= 5) & (sa_ < 8)].mean() > sy_[sa_ >= 8].mean(),
+    })
+
     bad = [k for k, v in claims.items() if not v]
     if bad:
         raise SystemExit("claims that no longer hold:\n  " + "\n  ".join(bad))
