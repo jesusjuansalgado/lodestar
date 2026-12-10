@@ -556,6 +556,23 @@ def main():
     W = RS["warm_test"]
     m["ResOR"], m["ResORlo"], m["ResORhi"], m["ResORage"] = f2(W["or_lambda"]), f2(W["or_ci95"][0]), f2(W["or_ci95"][1]), f2(W["or_lambda_with_age"])
     m["ResN"], m["ResNd"] = i0(W["n"]), i0(W["n_disc"])
+    # the same residual test under four uncertainty assessments (disc_residual_check.py, made afterwards)
+    RC = load("results_disc_residual_check.json")["hot, mid and single components"]
+    m["RcBlkLo"], m["RcBlkHi"] = f2(RC["block_ci"][0]), f2(RC["block_ci"][1])
+    m["RcPSlope"], m["RcPMean"] = f2(RC["p_perm_slope"]), f2(RC["p_perm_mean"])
+    st_ = RC["strata"]
+    dm_n = sum(x["n"] * x["dmean"] for x in st_) / sum(x["n"] for x in st_)
+    dm_d = sum(x["discs"] * x["dmean"] for x in st_) / sum(x["discs"] for x in st_)
+    m["RcDmStars"], m["RcDmDiscs"] = f"{dm_n:+.2f}", f"{dm_d:+.2f}"
+    claims.update({
+        "residual check: reproduces the residual odds and model interval": abs(RC["odds"] - W["or_lambda"]) < 0.005
+            and abs(RC["model_ci"][0] - W["or_ci95"][0]) < 0.005 and abs(RC["model_ci"][1] - W["or_ci95"][1]) < 0.005,
+        "residual check: odds-based permutation p < 0.05, mean-difference permutation p > 0.3":
+            RC["p_perm_slope"] < 0.05 and RC["p_perm_mean"] > 0.3,
+        "residual check: the block interval is wider than the model interval and reaches about one (upper end >= 0.995)":
+            RC["block_ci"][1] >= 0.995 and RC["block_ci"][0] < RC["model_ci"][0],
+        "residual check: weighted by discs the mean difference is over twice that weighted by stars": abs(dm_d) > 2 * abs(dm_n),
+    })
     grads = [x for g in RS["gradients"].values() for x in g.values()]
     m["ResRhoMax"] = f2(max(abs(x["spearman"]) for x in grads))
     obs_in = lambda a, lo, hi: a["observed"]["ratio_ci95"][0] <= lo and hi <= a["observed"]["ratio_ci95"][1] * 1.0001
