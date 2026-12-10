@@ -1132,7 +1132,7 @@ def main():
     m["ScPwNull"] = pct0(max(G_["Orion (Kounkel) | 0.0"]["S1"], G_["Taurus | 0.0"]["S1"]))
     m["ScDryMax"] = pct0(max(SDR["rates"][k] for k in ("S1", "S2", "S3", "S5", "S6")))
     SEC = SC["secondary"]
-    nats("ScEmbOne", SEC["without embedded subgroups"]["S1"])
+    nats("ScEmbOne", SEC["without embedded subgroups"]["S1"], boot=True)
     sec_one = [SEC[k]["S1"]["delta"] for k in SEC if "S1" in SEC[k]]
     m["ScSecMin"], m["ScSecMax"] = f"{min(sec_one):+.0f}", f"{max(sec_one):+.0f}"
     claims.update({
@@ -1180,7 +1180,7 @@ def main():
     m["PhWoSixOR"], m["PhWoSixORlo"], m["PhWoSixORhi"] = f2(wo["S6"]["odds"]), f2(wo["S6"]["ci_block"][0]), f2(wo["S6"]["ci_block"][1])
     wo_ages = [wo["S2"]["delta"]] + [v["S2"]["delta"] for v in wo["other_ages"].values()]
     m["PhWoAgeMin"], m["PhWoAgeMax"] = f"{min(wo_ages):+.0f}", f"{max(wo_ages):+.0f}"
-    nats("PhUsTwo", uo["S2"], boot=True)
+    nats("PhUsTwo", uo["S2"], boot=True); nats("PhUsOne", uo["S1"], boot=True)
     us_ages = [v["age_myr"] for k_, v in SI["groups"].items() if k_.startswith("US/")]
     m["PhUsAgeMin"], m["PhUsAgeMax"] = f1(min(us_ages)), f1(max(us_ages))
     m["PhUsTwoBetter"], m["PhUsNg"] = i0(uo["S2"]["groups_better"]), i0(uo["S2"]["n_groups"])
