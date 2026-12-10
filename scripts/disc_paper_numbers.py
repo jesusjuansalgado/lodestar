@@ -1204,7 +1204,7 @@ def main():
             all(held_(v["S2"]) for v in wo["other_ages"].values()),
         "posthoc: the transfer gains at both ends of Orion's interval and when averaged over its uncertainty":
             all(un[k]["orion_lo"]["delta"] > 0 and un[k]["orion_hi"]["delta"] > 0 and held_(un[k]["averaged"]) for k in un),
-        "posthoc: Upper Sco alone, the subgroup bootstrap of S2 includes 0 (nine narrow-age subgroups)":
+        "posthoc: Upper Sco alone, the subgroup bootstrap of S2 includes 0 (only nine subgroups)":
             uo["S2"]["boot_ci"][0] < 0,
         "posthoc: most of the full-sample S2 gain comes from outside Upper Sco":
             sum(v for k_, v in SC["S2"]["per_group"].items() if not k_.startswith("US/")) > 0.6 * SC["S2"]["delta"],
