@@ -730,6 +730,9 @@ def main():
     sd_odds("InvSkyTwo", "sky density, 2 pc")
     sd_odds("InvCentre", "distance from population centre")
     sd_odds("InvLamSd", "Lambda* (3D contrast)")
+    claims["Orion: sky densities within 0.5 and 2 pc carry no significant signal; distance from the population centre does"] = (
+        all(WS[k]["ci95"][0] < 1 < WS[k]["ci95"][1] for k in ("sky density, 0.5 pc", "sky density, 2 pc"))
+        and WS["distance from population centre"]["ci95"][0] > 1 and WS["Lambda* (3D contrast)"]["ci95"][1] < 1)
     # Upper Sco replication of the exposure result, fixed in advance (scocen_exposure.py)
     SX = load("results_scocen_exposure.json")
     ux = SX["nominal"]["Upper Sco, Luhman & Esplin"]["age"]["E_rho"]
@@ -843,6 +846,8 @@ def main():
     nats("UmKageTauGain", UP["kstars_lodestar_groups_kage"]["BT_vs_B"])
     nats("UmKTauGain", UP["orion_K"]["BT_vs_B"]); ors("UmKTau", UP["orion_K"]["BT_fit"]["odds"]["tau"])
     nats("UmAgeLoso", UM["loso"]["Orion-K"]["age"], boot=True)
+    claims["Orion: the age gain for unseen subgroups stays above 0 when the subgroups are resampled"] = \
+        UM["loso"]["Orion-K"]["age"]["boot_ci"][0] > 0
     a2 = [x ** np.log10(2) for x in UM["fits"]["Orion-K"]["A"]["age_odds_per_dex"]]
     ors("UmAgeTwo", a2)
     nats("UmKLamLoso", UM["P2"]["Orion-K"], boot=True)
@@ -1063,7 +1068,7 @@ def main():
     m["PwTaThree"] = pct(T2_["grid"]["1.0"]["t3_frac_le_observed"])
     m["PwTaThreeHalf"], m["PwTaThreeNull"] = pct0(T2_["grid"]["0.5"]["t3_frac_le_observed"]), pct0(T2_["grid"]["0.0"]["t3_frac_le_observed"])
     m["PwTaThreeMed"] = f"{T2_['grid']['1.0']['t3_median']:+.1f}"
-    m["PwNFixed"], m["PwNHeld"], m["PwNTt"] = thin(U1["grid"]["1.00"]["n"]), i0(U2["grid"]["1.00"]["n"]), i0(T2_["grid"]["1.0"]["n"])
+    m["PwNFixed"], m["PwNHeld"], m["PwNTt"] = thin(U1["grid"]["1.00"]["n"]), i0(U2["grid"]["1.00"]["n"]), thin(T2_["grid"]["1.0"]["n"])
     claims.update({
         "power: shuffled subgroup ages rarely match Orion's age gain (p < 0.01); in Upper Sco and Taurus they do (p > 0.05)":
             OK_["p"] < 0.01 and PM["Upper Sco"]["p"] > 0.05 and PM["Taurus"]["p"] > 0.05,
@@ -1095,6 +1100,19 @@ def main():
         nats(tag, SC[key], boot=True)
     m["ScOneBetter"] = i0(SC["S1"]["groups_better"])
     m["ScOneP"], m["ScOnePermN"], m["ScOnePermGe"] = f"{SC['S1']['perm']['p']:.4f}", thin(SC["S1"]["perm"]["n_perm"]), i0(SC["S1"]["perm"]["n_ge"])
+    # the subgroups, not the stars, are the independent units of S1 and S2
+    m["ScTwoBetter"] = i0(SC["S2"]["groups_better"])
+    m["ScTwoMaxG"] = f1(max(SC["S2"]["per_group"].values()))
+    m["ScOnePermMax"] = f"{SC['S1']['perm']['null_max']:+.1f}"
+    claims.update({
+        "Sco-Cen S1, S2: the per-subgroup gains add up to the total and no subgroup gives more than a quarter of it":
+            all(abs(sum(SC[k]["per_group"].values()) - SC[k]["delta"]) < 0.1
+                and max(SC[k]["per_group"].values()) < 0.25 * SC[k]["delta"] for k in ("S1", "S2")),
+        "Sco-Cen S2: better in more than two thirds of the subgroups, subgroup bootstrap above 0":
+            SC["S2"]["groups_better"] > 2 * SC["S2"]["n_groups"] / 3 and SC["S2"]["boot_ci"][0] > 0,
+        "Sco-Cen S1 exceeds the largest gain from any of the age permutations":
+            SC["S1"]["delta"] > SC["S1"]["perm"]["null_max"] and SC["S1"]["perm"]["n_ge"] == 0,
+    })
     ad_ = SC["fit_A"]["age_odds_per_dex"]
     m["ScAgeDex"], m["ScAgeDexlo"], m["ScAgeDexhi"] = f3(ad_[0]), f3(ad_[1]), f3(ad_[2])
     m["ScAgeTwo"], m["ScAgeTwolo"], m["ScAgeTwohi"] = (f2(x ** np.log10(2)) for x in ad_)
