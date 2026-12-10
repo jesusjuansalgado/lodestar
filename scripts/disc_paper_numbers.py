@@ -79,6 +79,14 @@ def ck(m, tag, r):
     odds(m, tag, r)
 
 
+class Macros(dict):
+    """The paper's macros; a name may be set twice only to the same value, so two quantities cannot share one."""
+    def __setitem__(self, k, v):
+        if k in self and self[k] != v:
+            raise SystemExit(f"macro \\{k} defined twice: {self[k]!r} and {v!r}")
+        super().__setitem__(k, v)
+
+
 def main():
     V, W = load("results_disc_validation.json"), load("results_wise_discs.json")
     D, R, A = load("results_disc_density.json"), load("results_disc_robustness.json"), load("results_disc_age.json")
@@ -92,7 +100,7 @@ def main():
     SP = load("results_disc_spectra.json")
     CK = load("results_disc_checks.json")
     IE, IP, IF = load("results_inv_environment.json"), load("results_inv_populations.json"), load("results_inv_followups.json")
-    m, claims = {}, {}
+    m, claims = Macros(), {}
 
     # ---- DR4 indicators against Luhman & Esplin (Upper Sco)
     u = V["upper_sco_any"]
@@ -488,7 +496,7 @@ def main():
     core = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] in ("Briceno_1", "ASCC_20", "ASCC_21")]
     m["HrCoreN"], m["HrCoreD"] = i0(sum(r["n"] for r in core)), i0(sum(r["discs"] for r in core))
     dif = [r for r in L["table"] if r["group"] == "25 Ori/OB1a" and r["cluster"] == "diffuse"][0]
-    m["HrDifN"], m["HrDifD"] = i0(dif["n"]), i0(dif["discs"])
+    m["HrTwfDifN"], m["HrTwfDifD"] = i0(dif["n"]), i0(dif["discs"])
     br = [r for r in L["table"] if r["cluster"] == "Briceno_1"][0]
     m["HrBriAge"] = f1(10 ** br["log_age"] / 1e6)
     n80 = [r for r in L["table"] if r["cluster"] == "NGC_1980"][0]
@@ -722,6 +730,9 @@ def main():
     sd_odds("InvSkyTwo", "sky density, 2 pc")
     sd_odds("InvCentre", "distance from population centre")
     sd_odds("InvLamSd", "Lambda* (3D contrast)")
+    claims["Orion: sky densities within 0.5 and 2 pc carry no significant signal; distance from the population centre does"] = (
+        all(WS[k]["ci95"][0] < 1 < WS[k]["ci95"][1] for k in ("sky density, 0.5 pc", "sky density, 2 pc"))
+        and WS["distance from population centre"]["ci95"][0] > 1 and WS["Lambda* (3D contrast)"]["ci95"][1] < 1)
     # Upper Sco replication of the exposure result, fixed in advance (scocen_exposure.py)
     SX = load("results_scocen_exposure.json")
     ux = SX["nominal"]["Upper Sco, Luhman & Esplin"]["age"]["E_rho"]
@@ -835,6 +846,8 @@ def main():
     nats("UmKageTauGain", UP["kstars_lodestar_groups_kage"]["BT_vs_B"])
     nats("UmKTauGain", UP["orion_K"]["BT_vs_B"]); ors("UmKTau", UP["orion_K"]["BT_fit"]["odds"]["tau"])
     nats("UmAgeLoso", UM["loso"]["Orion-K"]["age"], boot=True)
+    claims["Orion: the age gain for unseen subgroups stays above 0 when the subgroups are resampled"] = \
+        UM["loso"]["Orion-K"]["age"]["boot_ci"][0] > 0
     a2 = [x ** np.log10(2) for x in UM["fits"]["Orion-K"]["A"]["age_odds_per_dex"]]
     ors("UmAgeTwo", a2)
     nats("UmKLamLoso", UM["P2"]["Orion-K"], boot=True)
@@ -1034,6 +1047,194 @@ def main():
         "checks: moderate smooth sky patterns barely inflate the tests (< 10% at sd 0.5); strong ones inflate all, the block bootstrap least":
             max(SPA["0.5"].get(k, 1) for k in ("perm", "wald", "block")) < 0.10
             and SPA["1.0"]["block"] <= min(SPA["1.0"]["perm"], SPA["1.0"]["wald"]),
+    })
+
+    # power and permutation checks (disc_power.py; made after the tests)
+    PW, PM = load("results_disc_power.json"), load("results_disc_age_perm.json")
+    thin = lambda n: f"{int(n):,}".replace(",", "\\,")
+    OK_ = PM["Orion-K"]
+    m["AgPermP"], m["AgPermNge"], m["AgPermN"] = f"{OK_['p']:.3f}", i0(OK_["n_ge"]), thin(OK_["n_perm"])
+    m["AgPermMed"], m["AgPermNinefive"] = f"{OK_['null_median']:+.1f}", f"{OK_['null_95']:+.1f}"
+    m["UscPermP"], m["UscPermN"], m["TaPermP"] = f2(PM["Upper Sco"]["p"]), i0(PM["Upper Sco"]["n_perm"]), f2(PM["Taurus"]["p"])
+    U1, U2, T1_, T2_ = PW["U1"], PW["U2"], PW["T1"], PW["T2"]
+    key = lambda g: f"{g:.2f}"
+    m["PwUsOri"], m["PwUsFp"] = pct0(U1["at_orion"]["power"]), pct0(U1["grid"]["1.00"]["power"])
+    m["PwUsNinety"], m["PwUsWiden"] = f2(U1["odds_90_below"]), f2(U1["widen"])
+    m["PwUsHeldOri"] = pct0(U2["grid"][key(PW["orion_odds_per_sd"])]["power"])
+    m["PwUsHeldSev"], m["PwUsHeldFp"] = pct0(U2["grid"]["0.70"]["power"]), pct0(U2["grid"]["1.00"]["power"])
+    m["PwTaOri"], m["PwTaPred"] = pct0(T1_["at_orion"]["power"]), pct0(T1_["at_prediction"]["power"])
+    m["PwTaWiden"] = f2(T1_["widen"])
+    m["PwTaTwo"], m["PwTaTwoFp"] = pct0(T2_["grid"]["1.0"]["power"]), pct(T2_["grid"]["0.0"]["power"])
+    m["PwTaThree"] = pct(T2_["grid"]["1.0"]["t3_frac_le_observed"])
+    m["PwTaThreeHalf"], m["PwTaThreeNull"] = pct0(T2_["grid"]["0.5"]["t3_frac_le_observed"]), pct0(T2_["grid"]["0.0"]["t3_frac_le_observed"])
+    m["PwTaThreeMed"] = f"{T2_['grid']['1.0']['t3_median']:+.1f}"
+    m["PwNFixed"], m["PwNHeld"], m["PwNTt"] = thin(U1["grid"]["1.00"]["n"]), i0(U2["grid"]["1.00"]["n"]), thin(T2_["grid"]["1.0"]["n"])
+    claims.update({
+        "power: shuffled subgroup ages rarely match Orion's age gain (p < 0.01); in Upper Sco and Taurus they do (p > 0.05)":
+            OK_["p"] < 0.01 and PM["Upper Sco"]["p"] > 0.05 and PM["Taurus"]["p"] > 0.05,
+        "power: an Orion-sized Lambda* effect would be detected in Upper Sco by the primary test (>= 95%) and the held-out score (>= 90%)":
+            U1["at_orion"]["power"] >= 0.95 and U2["grid"][key(PW["orion_odds_per_sd"])]["power"] >= 0.9,
+        "power: without an effect the Upper Sco tests declare one in at most 5% of simulations":
+            U1["grid"]["1.00"]["power"] <= 0.05 and U2["grid"]["1.00"]["power"] <= 0.05,
+        "power: Taurus T1 detects an Orion-sized decrease more often than the predicted increase, which it detects in under 80%":
+            T1_["at_orion"]["power"] > T1_["at_prediction"]["power"] and T1_["at_prediction"]["power"] < 0.8,
+        "power: Taurus T2 would detect Orion's age coefficient in under half of simulations":
+            T2_["grid"]["1.0"]["power"] < 0.5,
+        "power: with Orion's age coefficient true, T3 is as low as observed in < 5% of simulations; with half of it, in > 5%":
+            T2_["grid"]["1.0"]["t3_frac_le_observed"] < 0.05 and T2_["grid"]["0.5"]["t3_frac_le_observed"] > 0.05
+            and T2_["grid"]["1.0"]["t3_median"] > 0,
+    })
+
+    # Sco-Cen as a fourth test (scocen_discs.py, fixed in advance)
+    SC, SPW, SDR = load("results_scocen_discs.json"), load("results_scocen_discs_power.json"), load("results_scocen_discs_dryrun.json")
+    SI = SC["inputs"]
+    import scocen_discs as scd
+    st_ = scd.load()
+    sa_, sy_ = 10 ** np.asarray(st_["log_age_group"], float), np.asarray(st_["disc"], int)
+    m["ScN"], m["ScNd"], m["ScNg"] = thin(SC["n"]), i0(SC["n_disc"]), i0(SC["n_groups"])
+    ag_ = [v["age_myr"] for v in SI["groups"].values()]
+    m["ScAgeMin"], m["ScAgeMax"], m["ScSpan"] = f1(min(ag_)), f1(max(ag_)), f2(SI["age_span_dex"])
+    m["ScRho"], m["ScPred"] = f"{SI['rho_lambda_age_sample']:+.2f}", f2(SI["predicted_odds_per_sd"])
+    m["ScFracYoung"], m["ScFracMid"], m["ScFracOld"] = (pct0(sy_[(sa_ >= lo) & (sa_ < hi)].mean()) for lo, hi in ((0, 5), (5, 8), (8, 99)))
+    for tag, key in (("ScOne", "S1"), ("ScTwo", "S2"), ("ScThree", "S3")):
+        nats(tag, SC[key], boot=True)
+    m["ScOneBetter"] = i0(SC["S1"]["groups_better"])
+    m["ScOneP"], m["ScOnePermN"], m["ScOnePermGe"] = f"{SC['S1']['perm']['p']:.4f}", thin(SC["S1"]["perm"]["n_perm"]), i0(SC["S1"]["perm"]["n_ge"])
+    # the subgroups, not the stars, are the independent units of S1 and S2
+    m["ScTwoBetter"] = i0(SC["S2"]["groups_better"])
+    pg_out = {k_: v for k_, v in SC["S2"]["per_group"].items() if not k_.startswith("US/")}
+    m["ScTwoBetterNoUs"], m["ScTwoNgNoUs"] = i0(sum(v > 0 for v in pg_out.values())), i0(len(pg_out))
+    m["ScTwoMaxG"] = f1(max(SC["S2"]["per_group"].values()))
+    m["ScOnePermMax"] = f"{SC['S1']['perm']['null_max']:+.1f}"
+    claims.update({
+        "Sco-Cen S1, S2: the per-subgroup gains add up to the total and no subgroup gives more than a quarter of it":
+            all(abs(sum(SC[k]["per_group"].values()) - SC[k]["delta"]) < 0.1
+                and max(SC[k]["per_group"].values()) < 0.25 * SC[k]["delta"] for k in ("S1", "S2")),
+        "Sco-Cen S2: better in more than two thirds of the subgroups, subgroup bootstrap above 0":
+            SC["S2"]["groups_better"] > 2 * SC["S2"]["n_groups"] / 3 and SC["S2"]["boot_ci"][0] > 0,
+        "Sco-Cen S1 exceeds the largest gain from any of the age permutations":
+            SC["S1"]["delta"] > SC["S1"]["perm"]["null_max"] and SC["S1"]["perm"]["n_ge"] == 0,
+    })
+    ad_ = SC["fit_A"]["age_odds_per_dex"]
+    m["ScAgeDex"], m["ScAgeDexlo"], m["ScAgeDexhi"] = f3(ad_[0]), f3(ad_[1]), f3(ad_[2])
+    m["ScAgeTwo"], m["ScAgeTwolo"], m["ScAgeTwohi"] = (f2(x ** np.log10(2)) for x in ad_)
+    m["OriAgeDex"] = f3(np.exp(SI["beta_age_orion_per_dex"]))
+    S4_, S5_, S6_ = SC["S4"], SC["S5"], SC["S6"]
+    m["ScWithinOR"], m["ScWithinORlo"], m["ScWithinORhi"] = f2(S4_["odds"]), f2(S4_["ci_block"][0]), f2(S4_["ci_block"][1])
+    nats("ScWithinCv", S4_["B_vs_A_spatial"])
+    nats("ScFive", S5_)
+    m["ScFiveBlo"], m["ScFiveBhi"] = f"{S5_['block_ci'][0]:+.1f}", f"{S5_['block_ci'][1]:+.1f}"
+    m["ScSixOR"], m["ScSixORlo"], m["ScSixORhi"] = f2(S6_["odds"]), f2(S6_["ci_block"][0]), f2(S6_["ci_block"][1])
+    m["ScSixN"], m["ScSixNd"], m["ScSixP"] = thin(S6_["n"]), i0(S6_["n_disc"]), f"{S6_['p_perm']:.4f}"
+    G_ = SPW["grid"]
+    m["ScPwFullOri"], m["ScPwFullTau"] = pct0(G_["Orion (Kounkel) | 1.0"]["S1"]), pct0(G_["Taurus | 1.0"]["S1"])
+    m["ScPwHalfOri"], m["ScPwHalfTau"] = pct0(G_["Orion (Kounkel) | 0.5"]["S1"]), pct0(G_["Taurus | 0.5"]["S1"])
+    m["ScPwNull"] = pct0(max(G_["Orion (Kounkel) | 0.0"]["S1"], G_["Taurus | 0.0"]["S1"]))
+    m["ScDryMax"] = pct0(max(SDR["rates"][k] for k in ("S1", "S2", "S3", "S5", "S6")))
+    SEC = SC["secondary"]
+    nats("ScEmbOne", SEC["without embedded subgroups"]["S1"], boot=True)
+    sec_one = [SEC[k]["S1"]["delta"] for k in SEC if "S1" in SEC[k]]
+    m["ScSecMin"], m["ScSecMax"] = f"{min(sec_one):+.0f}", f"{max(sec_one):+.0f}"
+    claims.update({
+        "Sco-Cen S1 held: gain > 2 se, subgroup bootstrap above 0, permutation p < 0.05":
+            SC["S1"]["held"] and SC["S1"]["delta"] > 2 * SC["S1"]["se"] and SC["S1"]["boot_ci"][0] > 0 and SC["S1"]["perm"]["p"] < 0.05,
+        "Sco-Cen S2 held (Orion's age coefficient improves the predictions) and Orion's coefficient lies in Sco-Cen's interval":
+            SC["S2"]["held"] and SC["orion_inside_age_ci"],
+        "Sco-Cen S3 not held: Lambda* adds nothing beyond age for unseen subgroups (gain < 0)": not SC["S3"]["held"] and SC["S3"]["delta"] < 0,
+        "Sco-Cen S5: Orion's Lambda* slope makes predictions worse (block interval below 0)": not S5_["held"] and S5_["block_ci"][1] < 0,
+        "Sco-Cen S6: more discs at high Lambda* between subgroups (block interval above 1, above the age prediction)":
+            S6_["ci_block"][0] > 1 and S6_["odds"] > SI["predicted_odds_per_sd"],
+        "Sco-Cen S4 (reported): within subgroups the odds exceed 1 but the held-out gain is below 2 se":
+            S4_["ci_block"][0] > 1 and S4_["B_vs_A_spatial"]["delta"] < 2 * S4_["B_vs_A_spatial"]["se"],
+        "Sco-Cen: S1 and S2 held in every secondary":
+            all(SEC[k][s_]["held"] for k in SEC for s_ in ("S1", "S2") if s_ in SEC[k]),
+        "Sco-Cen dry run: S1-S3, S5 and S6 declared in at most 5% of shuffles": max(SDR["rates"][k] for k in ("S1", "S2", "S3", "S5", "S6")) <= 0.05,
+        "Sco-Cen power: S1 detects Orion's coefficient in >= 70% of simulations, half of it in <= 30%, none in <= 5%":
+            min(G_["Orion (Kounkel) | 1.0"]["S1"], G_["Taurus | 1.0"]["S1"]) >= 0.7
+            and max(G_["Orion (Kounkel) | 0.5"]["S1"], G_["Taurus | 0.5"]["S1"]) <= 0.3
+            and max(G_["Orion (Kounkel) | 0.0"]["S1"], G_["Taurus | 0.0"]["S1"]) <= 0.05,
+        "Sco-Cen: disc fractions fall with subgroup age (young > middle > old)":
+            sy_[sa_ < 5].mean() > sy_[(sa_ >= 5) & (sa_ < 8)].mean() > sy_[sa_ >= 8].mean(),
+    })
+    # alternative ages and the embedded subgroups, from the fixed secondaries
+    s2_ages = [SC["S2"]["delta"]] + [SEC[f"ages {c}"]["S2"]["delta"] for c in scd.AGE_COLS[1:]]
+    m["ScAgeAltMin"], m["ScAgeAltMax"] = f"{min(s2_ages):+.0f}", f"{max(s2_ages):+.0f}"
+    nats("ScEmbTwo", SEC["without embedded subgroups"]["S2"], boot=True)
+    m["ScEmbNg"] = i0(SEC["without embedded subgroups"]["S2"]["n_groups"])
+
+    # checks made after the Sco-Cen tests (scocen_posthoc.py): overlap with Upper Sco, Sco-Cen without it, and
+    # Orion's coefficient uncertainty carried into the transfer
+    PH = load("results_scocen_posthoc.json")
+    ov, wo, uo, un = PH["overlap"], PH["without_us"], PH["us_only"], PH["orion_uncertainty"]
+    m["OvUsNg"], m["OvUsN"], m["OvUsNd"] = i0(len(ov["us_groups_in_scocen"])), thin(ov["us_n_in_scocen"]), i0(ov["us_n_disc_in_scocen"])
+    m["OvUsPct"], m["OvUsDiscPct"] = pct0(ov["us_n_in_scocen"] / ov["scocen_n"]), pct0(ov["us_n_disc_in_scocen"] / ov["scocen_n_disc"])
+    m["OvShared"], m["OvPrimN"] = i0(ov["primary_shared"]), thin(ov["primary_n"])
+    m["OvSharedPct"] = pct0(ov["primary_shared"] / ov["primary_n"])
+    m["PhWoN"], m["PhWoNd"], m["PhWoNg"] = thin(wo["n"]), i0(wo["n_disc"]), i0(wo["n_groups"])
+    nats("PhWoOne", wo["S1"], boot=True)
+    nats("PhWoTwo", wo["S2"], boot=True)
+    nats("PhWoThree", wo["S3"])
+    nats("PhWoFive", wo["S5"])
+    m["PhWoOneP"], m["PhWoPermN"] = f"{wo['S1']['perm']['p']:.4f}", thin(wo["S1"]["perm"]["n_perm"])
+    m["PhWoTwoBetter"] = i0(wo["S2"]["groups_better"])
+    m["PhWoSixOR"], m["PhWoSixORlo"], m["PhWoSixORhi"] = f2(wo["S6"]["odds"]), f2(wo["S6"]["ci_block"][0]), f2(wo["S6"]["ci_block"][1])
+    wo_ages = [wo["S2"]["delta"]] + [v["S2"]["delta"] for v in wo["other_ages"].values()]
+    m["PhWoAgeMin"], m["PhWoAgeMax"] = f"{min(wo_ages):+.0f}", f"{max(wo_ages):+.0f}"
+    nats("PhUsTwo", uo["S2"], boot=True); nats("PhUsOne", uo["S1"], boot=True)
+    us_ages = [v["age_myr"] for k_, v in SI["groups"].items() if k_.startswith("US/")]
+    m["PhUsAgeMin"], m["PhUsAgeMax"] = f1(min(us_ages)), f1(max(us_ages))
+    m["PhUsTwoBetter"], m["PhUsNg"] = i0(uo["S2"]["groups_better"]), i0(uo["S2"]["n_groups"])
+    for tg, k in (("PhUn", "full"), ("PhWoUn", "without_us")):
+        r_ = un[k]
+        m[f"{tg}Steep"], m[f"{tg}Shallow"] = f"{r_['orion_lo']['delta']:+.0f}", f"{r_['orion_hi']['delta']:+.0f}"
+        nats(f"{tg}Avg", r_["averaged"], boot=True)
+        m[f"{tg}Pos"] = pct0(r_["averaged"]["draw_frac_positive"])
+    m["PhUnNdraw"] = i0(un["full"]["averaged"]["n_draw"])
+    oa = PH["orion_age_odds_per_dex"]
+    m["PhOriTwoLo"], m["PhOriTwoHi"] = f2(oa[1] ** np.log10(2)), f2(oa[2] ** np.log10(2))
+    held_ = lambda c: c["delta"] > 2 * c["se"] and c["boot_ci"][0] > 0
+    claims.update({
+        "posthoc: the Sco-Cen sample contains all nine Upper Sco subgroups, and about half of the Upper Sco stars":
+            len(ov["us_groups_in_scocen"]) == 9 and 0.4 < ov["primary_shared"] / ov["primary_n"] < 0.65,
+        "posthoc: without Upper Sco, S1 (with permutation p < 0.05) and S2 hold, S3 does not":
+            held_(wo["S1"]) and wo["S1"]["perm"]["p"] < 0.05 and held_(wo["S2"]) and not held_(wo["S3"]),
+        "posthoc: without Upper Sco, Orion's density relation makes predictions worse and the sign test stays above 1":
+            wo["S5"]["block_ci"][1] < 0 and wo["S6"]["ci_block"][0] > 1,
+        "posthoc: without Upper Sco, S2 holds with every age column":
+            all(held_(v["S2"]) for v in wo["other_ages"].values()),
+        "posthoc: the transfer gains at both ends of Orion's interval and when averaged over its uncertainty":
+            all(un[k]["orion_lo"]["delta"] > 0 and un[k]["orion_hi"]["delta"] > 0 and held_(un[k]["averaged"]) for k in un),
+        "posthoc: Upper Sco alone, the subgroup bootstrap of S2 includes 0 (only nine subgroups)":
+            uo["S2"]["boot_ci"][0] < 0,
+        "posthoc: most of the full-sample S2 gain comes from outside Upper Sco":
+            sum(v for k_, v in SC["S2"]["per_group"].items() if not k_.startswith("US/")) > 0.6 * SC["S2"]["delta"],
+    })
+
+    # the four regions against the age prediction (disc_synthesis.py, made afterwards)
+    SY = load("results_disc_synthesis.json")
+    for reg, tg in (("Orion", "Ori"), ("Upper Sco", "Usc"), ("Taurus", "Ta"), ("Sco-Cen", "Sc")):
+        r_ = SY["regions"][reg]
+        m[f"Sy{tg}OR"], m[f"Sy{tg}ORlo"], m[f"Sy{tg}ORhi"] = f2(r_["odds"]), f2(r_["ci_block"][0]), f2(r_["ci_block"][1])
+        m[f"Sy{tg}Pred"] = f2(r_["predicted"])
+    for reg, tg in (("Orion", "Ori"), ("Taurus", "Ta"), ("Sco-Cen", "Sc")):
+        Q = SY["quintiles"][reg]
+        m[f"Sy{tg}Qlo"], m[f"Sy{tg}Qhi"] = f2(Q["bins"][0]["rel"]), f2(Q["bins"][-1]["rel"])
+        m[f"Sy{tg}Base"] = pct0(Q["base"])
+    side = lambda r_: (r_["ci_block"][0] > 1 and r_["predicted"] > 1) or (r_["ci_block"][1] < 1 and r_["predicted"] < 1) \
+        or (r_["ci_block"][0] <= r_["predicted"] <= r_["ci_block"][1])
+    RS = SY["regions"]
+    claims.update({
+        "synthesis: in every region the age prediction lies on the observed side of 1 or inside the observed interval":
+            all(side(r_) for r_ in RS.values()),
+        "synthesis: discs are rarer at high Lambda* in Orion and commoner in Sco-Cen (intervals exclude 1, opposite sides)":
+            RS["Orion"]["ci_block"][1] < 1 < RS["Sco-Cen"]["ci_block"][0],
+        "synthesis: in Orion and Sco-Cen the observed relation is steeper than the subgroup ages predict":
+            all(abs(np.log(RS[k]["odds"])) > abs(np.log(RS[k]["predicted"])) for k in ("Orion", "Sco-Cen")),
+        "synthesis: the predictions lie inside the observed intervals in Upper Sco and Taurus":
+            all(RS[k]["ci_block"][0] <= RS[k]["predicted"] <= RS[k]["ci_block"][1] for k in ("Upper Sco", "Taurus")),
+        "synthesis: disc fraction falls across Lambda* quintiles in Orion and rises in Sco-Cen (last over first)":
+            SY["quintiles"]["Orion"]["bins"][-1]["rel"] < SY["quintiles"]["Orion"]["bins"][0]["rel"]
+            and SY["quintiles"]["Sco-Cen"]["bins"][-1]["rel"] > SY["quintiles"]["Sco-Cen"]["bins"][0]["rel"],
     })
 
     bad = [k for k, v in claims.items() if not v]

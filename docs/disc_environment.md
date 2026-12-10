@@ -149,8 +149,12 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 18 | `disc_origins.py` | finer splits; population ages; where the warm stars came from; the residual | ages predict the disc ratio between populations; the warm 25 Ori population streams out of the cold cluster (expansion age 8.8 Myr); 0.68 remains within populations |
 | 19 | `disc_spectra.py` | GALAH, LAMOST, APOGEE DR17 and DR4 gravities and radial velocities: is the residual age? | GALAH lithium fails validation, the gravities pass (DR4: 3104 stars, discs 9.9 % → 2.2 %); the cold 25 Ori population is older in every survey; within the warm populations age leaves the odds at 0.69 (DR4, 641 stars), only GALAH moves them (0.76 → 1.20 in 120 stars); disc stars do not differ in radial velocity |
 | 20 | `disc_checks.py` | could the census or the statistics create the effect? | Spitzer classes for 323 test stars (inconclusive alone); injected discs recovered equally at all Λ\* and in both populations; thresholds 3–8σ give 0.57–0.63; fixed scales k = 4–32 give 0.83–0.61, tracers without test stars 0.58; random group slopes 0.63; population nulls: the split neither creates nor absorbs an effect; smooth sky patterns in the disc odds (sd 0.5 / 1.0 in log-odds) are called significant in 6.5–8.5 % / 16–23 % of realisations, the 1° block bootstrap least, so the block intervals are primary; a compact embedded phase (r_h 0.3 pc) gives encounter probabilities of a few to ~10 % |
+| 21 | `disc_power.py` | made after the tests: what the nulls exclude (effects injected into the real labels) and a permutation of the subgroup ages | Orion's subgroup-age gain is matched by 28 of 10 000 permutations (p = 0.003); an Orion-sized Λ\* effect would be detected in Upper Sco by both the primary test and the held-out score; Taurus T2 would detect Orion's age relation in under a third of simulations, but T3 excludes that relation at full strength (not at half) |
+| 22 | `scocen_discs.py` | fixed in advance: Sco-Cen as a fourth test (29 SigMA subgroups, 2.8–12.5 Myr, WISE strong discs on isolated stars) | subgroup ages predict unseen subgroups (+100.8 ± 13.0 nats, permuted ages p = 0.0001); Orion's age coefficient carries over (+104.5); Λ\* adds nothing beyond age (−5.6); Orion's Λ\* slope makes predictions worse (−47.9); between subgroups more discs at high Λ\* (1.83 per sd), where dense means young |
+| 23 | `disc_synthesis.py` | made afterwards: the density–disc odds in each region against the odds predicted from subgroup ages; disc fraction by Λ\* quintile | the sign follows the age structure in all four regions (Orion 0.65 vs 0.92 predicted; Upper Sco 1.09 vs 1.10; Taurus 1.23 vs 1.47; Sco-Cen 1.83 vs 1.29) |
+| 24 | `scocen_posthoc.py` | made after the Sco-Cen tests, for a review: how far the Sco-Cen sample overlaps the Upper Sco tests; the Sco-Cen tests without the nine Upper Sco subgroups and on them alone; Orion's age coefficient at the ends of its interval and averaged over its uncertainty | the Upper Sco subgroups hold 39 % of the Sco-Cen stars and 57 % of its discs, and about half of the Upper Sco test stars are in the Sco-Cen sample; without them Orion's age relation still gains +98.0 ± 8.4 nats (better in 17 of 20 subgroups) and the ages predict (p = 0.0005); Λ\* adds nothing; the Upper Sco subgroups alone (nine, 3.2–12.5 Myr) give +24 [−9, +57]; averaged over the uncertainty of Orion's coefficient the transfer gains +103.4 ± 11.4 (+95.7 without Upper Sco), positive in every draw |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
-| — | `disc_figures.py` | the paper's six figures | `figures/disc_*.pdf` |
+| — | `disc_figures.py` | the paper's figures: the regions on the sky over DSS2 colour images (`disc_regions`; STScI/NASA, coloured by CDS, fetched with the CDS hips2fits service and cached as `data/sky_dss2_*.jpg`; free for research with the DSS acknowledgement), the sign reversal (`disc_reversal`), the summary of held-out gains (`disc_scoreboard`) and the others | `figures/disc_*.pdf` |
 
 ## How the interpretation changed
 
@@ -217,6 +221,11 @@ python disc_populations.py
 python disc_origins.py
 python disc_spectra.py          # GALAH, LAMOST and APOGEE DR17 from VizieR; DR4 radial velocities from the Gaia archive
 python disc_checks.py           # Spitzer classes from VizieR; the spatial null takes ~20 min
+python disc_power.py inject      # injected effects (~25 min)
+python disc_power.py perm        # subgroup-age permutations (~5 min)
+python scocen_discs.py inputs; python scocen_discs.py power; python scocen_discs.py dryrun
+python scocen_discs.py test      # ~1.5 h (10 000 age permutations); set OPENBLAS_NUM_THREADS=1 for the pooled runs
+python scocen_posthoc.py         # checks made afterwards (~30 min, 4 000 permutations)
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
 python disc_figures.py
 ```

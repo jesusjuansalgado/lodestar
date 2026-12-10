@@ -30,3 +30,4 @@ dist/
 .ipynb_checkpoints/
 .DS_Store
 data/dr4_ind_*.ecsv
+data/sky_*.jpg
