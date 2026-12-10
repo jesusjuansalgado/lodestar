@@ -1129,6 +1129,33 @@ def main():
             sy_[sa_ < 5].mean() > sy_[(sa_ >= 5) & (sa_ < 8)].mean() > sy_[sa_ >= 8].mean(),
     })
 
+    # the four regions against the age prediction (disc_synthesis.py, made afterwards)
+    SY = load("results_disc_synthesis.json")
+    for reg, tg in (("Orion", "Ori"), ("Upper Sco", "Usc"), ("Taurus", "Ta"), ("Sco-Cen", "Sc")):
+        r_ = SY["regions"][reg]
+        m[f"Sy{tg}OR"], m[f"Sy{tg}ORlo"], m[f"Sy{tg}ORhi"] = f2(r_["odds"]), f2(r_["ci_block"][0]), f2(r_["ci_block"][1])
+        m[f"Sy{tg}Pred"] = f2(r_["predicted"])
+    for reg, tg in (("Orion", "Ori"), ("Taurus", "Ta"), ("Sco-Cen", "Sc")):
+        Q = SY["quintiles"][reg]
+        m[f"Sy{tg}Qlo"], m[f"Sy{tg}Qhi"] = f2(Q["bins"][0]["rel"]), f2(Q["bins"][-1]["rel"])
+        m[f"Sy{tg}Base"] = pct0(Q["base"])
+    side = lambda r_: (r_["ci_block"][0] > 1 and r_["predicted"] > 1) or (r_["ci_block"][1] < 1 and r_["predicted"] < 1) \
+        or (r_["ci_block"][0] <= r_["predicted"] <= r_["ci_block"][1])
+    RS = SY["regions"]
+    claims.update({
+        "synthesis: in every region the age prediction lies on the observed side of 1 or inside the observed interval":
+            all(side(r_) for r_ in RS.values()),
+        "synthesis: discs are rarer at high Lambda* in Orion and commoner in Sco-Cen (intervals exclude 1, opposite sides)":
+            RS["Orion"]["ci_block"][1] < 1 < RS["Sco-Cen"]["ci_block"][0],
+        "synthesis: in Orion and Sco-Cen the observed relation is steeper than the subgroup ages predict":
+            all(abs(np.log(RS[k]["odds"])) > abs(np.log(RS[k]["predicted"])) for k in ("Orion", "Sco-Cen")),
+        "synthesis: the predictions lie inside the observed intervals in Upper Sco and Taurus":
+            all(RS[k]["ci_block"][0] <= RS[k]["predicted"] <= RS[k]["ci_block"][1] for k in ("Upper Sco", "Taurus")),
+        "synthesis: disc fraction falls across Lambda* quintiles in Orion and rises in Sco-Cen (last over first)":
+            SY["quintiles"]["Orion"]["bins"][-1]["rel"] < SY["quintiles"]["Orion"]["bins"][0]["rel"]
+            and SY["quintiles"]["Sco-Cen"]["bins"][-1]["rel"] > SY["quintiles"]["Sco-Cen"]["bins"][0]["rel"],
+    })
+
     bad = [k for k, v in claims.items() if not v]
     if bad:
         raise SystemExit("claims that no longer hold:\n  " + "\n  ".join(bad))

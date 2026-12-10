@@ -583,6 +583,179 @@ def scoreboard():
     save(fig, "disc_scoreboard")
 
 
+
+def reversal():
+    """The density-disc correlation reverses sign between regions, as their age structure predicts.
+    (a) disc fraction in quintiles of Lambda*, relative to each region's mean; (b) observed odds per sd of Lambda*
+    (colour strata only) against the odds that the subgroup ages alone predict (disc_synthesis.py)."""
+    S = load("results_disc_synthesis.json")
+    ORI, USC, TAU = RED, BLUE, "#2e8b57"
+    style = {"Orion": (ORI, "o"), "Upper Sco": (USC, "s"), "Sco-Cen": (USC, "s"), "Taurus": (TAU, "D")}
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw=dict(width_ratios=[1, 1.05], wspace=0.32))
+    for name, off in (("Orion", -0.08), ("Taurus", 0.0), ("Sco-Cen", 0.08)):
+        col, mk = style[name]
+        b = S["quintiles"][name]["bins"]
+        x = np.array([v["q"] for v in b]) + off
+        y = np.array([v["rel"] for v in b])
+        lo, hi = np.array([v["rel_lo"] for v in b]), np.array([v["rel_hi"] for v in b])
+        a1.plot(x, y, "-", color=col, lw=1.2, alpha=0.8)
+        a1.errorbar(x, y, yerr=[y - lo, hi - y], fmt=mk, color=col, ms=4.6, mec="white", mew=0.6, capsize=0, lw=0.9)
+        a1.text(5.25, y[-1] * {"Taurus": 1.22}.get(name, 1.0), f"{name}\n({100 * S['quintiles'][name]['base']:.0f}% discs)",
+                color="0.15", fontsize=6.5, va="center")
+    a1.axhline(1, color="0.6", lw=0.8, ls="--")
+    a1.set_yscale("log")
+    a1.set_yticks([0.25, 0.5, 1, 2, 4])
+    a1.set_yticklabels(["0.25", "0.5", "1", "2", "4"])
+    a1.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    a1.set_xlim(0.6, 6.3)
+    a1.set_xticks([1, 2, 3, 4, 5])
+    a1.set_xticklabels(["lowest", "2", "3", "4", "highest"])
+    a1.set_xlabel(r"$\Lambda^*$ quintile (relative density)", fontsize=7.5)
+    a1.set_ylabel("disc fraction / region mean", fontsize=7.5)
+    a1.set_title("(a) where the discs are", fontsize=7.5, loc="left")
+    lim = (0.33, 3.0)
+    a2.axhspan(lim[0], 1, xmin=0, xmax=1, color="0.96", lw=0)
+    a2.plot(lim, lim, color="0.55", lw=0.9, ls=":")
+    a2.axhline(1, color="0.6", lw=0.8, ls="--")
+    a2.axvline(1, color="0.6", lw=0.8, ls="--")
+    nudge = {"Orion": (0.97, 1.0, "right"), "Upper Sco": (1.03, 0.9, "left"), "Taurus": (1.03, 0.9, "left"),
+             "Sco-Cen": (0.97, 1.0, "right")}
+    for name, v in S["regions"].items():
+        col, mk = style[name]
+        x, y, (lo, hi) = v["predicted"], v["odds"], v["ci_block"]
+        a2.plot([x, x], [lo, hi], color=col, lw=1.1)
+        a2.plot(x, y, mk, color=col, ms=5.5, mec=col if v["fixed_in_advance"] else col,
+                mfc=col if v["fixed_in_advance"] else "white", mew=1.2)
+        a2.text(x * nudge[name][0], y * nudge[name][1], name, fontsize=6.6, color="0.15", va="center", ha=nudge[name][2])
+    for ax in (a2,):
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlim(0.7, 1.7); ax.set_ylim(*lim)
+        ax.set_xticks([0.7, 1, 1.5]); ax.set_xticklabels(["0.7", "1", "1.5"])
+        ax.set_yticks([0.5, 1, 2]); ax.set_yticklabels(["0.5", "1", "2"])
+        ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    a2.text(0.72, 0.36, "fewer discs where dense", fontsize=6.0, color="0.4", va="bottom")
+    a2.text(0.72, 2.75, "more discs where dense", fontsize=6.0, color="0.4", va="top")
+    a2.set_xlabel(r"odds per sd of $\Lambda^*$ predicted from subgroup ages", fontsize=7.5)
+    a2.set_ylabel(r"observed odds per sd of $\Lambda^*$", fontsize=7.5)
+    a2.set_title("(b) what the ages predict", fontsize=7.5, loc="left")
+    a2.plot([], [], "s", color="0.3", mfc="0.3", ms=5, label="prediction fixed in advance")
+    a2.plot([], [], "s", color="0.3", mfc="white", mew=1.2, ms=5, label="computed afterwards")
+    a2.legend(fontsize=6.0, frameon=False, loc="lower right", handletextpad=0.3)
+    for ax in (a1, a2):
+        ax.tick_params(labelsize=7)
+        for side in ("right", "top"):
+            ax.spines[side].set_visible(False)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.91, bottom=0.17)
+    save(fig, "disc_reversal")
+
+
+SKY_HIPS = "CDS/P/Mellinger/color"          # Mellinger (2009) optical all-sky panorama, through the CDS hips2fits service
+
+
+def sky_image(name, l0, b0, width, height, npx):
+    """A sky image in Galactic plate carree (CAR, reference latitude 0, so pixels are linear in l and b), cached in
+    data/sky_<name>.jpg. Returns the image and its extent (l_left, l_right, b_bottom, b_top), l increasing to the left."""
+    import urllib.parse, urllib.request
+    from matplotlib.image import imread
+    f = DATA / f"sky_{name}.jpg"
+    scale = width / npx
+    ny = int(round(height / scale))
+    if not f.exists():
+        wcs = {"NAXIS": 2, "NAXIS1": npx, "NAXIS2": ny, "CTYPE1": "GLON-CAR", "CTYPE2": "GLAT-CAR",
+               "CRVAL1": l0 % 360, "CRVAL2": 0.0, "CRPIX1": npx / 2 + 0.5, "CRPIX2": ny / 2 + 0.5 - b0 / scale,
+               "CDELT1": -scale, "CDELT2": scale, "CUNIT1": "deg", "CUNIT2": "deg"}
+        q = urllib.parse.urlencode({"hips": SKY_HIPS, "wcs": json.dumps(wcs), "format": "jpg"})
+        req = urllib.request.Request("https://alasky.cds.unistra.fr/hips-image-services/hips2fits?" + q,
+                                     headers={"User-Agent": "lodestar-figures"})
+        f.write_bytes(urllib.request.urlopen(req, timeout=300).read())
+    img = imread(str(f))
+    return img, (l0 + width / 2, l0 - width / 2, b0 - ny * scale / 2, b0 + ny * scale / 2)
+
+
+def lb(t):
+    X, Y, Z = (np.ma.filled(np.ma.asarray(t[c], float), np.nan) for c in "XYZ")
+    l = (np.degrees(np.arctan2(Y, X)) + 180) % 360 - 180
+    return l, np.degrees(np.arcsin(Z / np.sqrt(X ** 2 + Y ** 2 + Z ** 2)))
+
+
+def regions():
+    """The three regions on the sky: members coloured by the age of their subgroup, discs circled."""
+    from astropy.table import Table
+    from matplotlib import patheffects as pe
+    from matplotlib.colors import LinearSegmentedColormap, LogNorm
+    rc = matplotlib.rcParams.copy()
+    import disc_independent_groups as dig                       # these imports change the plotting style;
+    import disc_unified_model as um_                            # keep the paper's
+    import scocen_exposure as se_
+    matplotlib.rcParams.update(rc)
+    cmap =LinearSegmentedColormap.from_list("age", ["#8ee8ff", "#7fb3ff", "#c9a0ff", "#ff9ec4", "#ffb070", "#ffd84d"])
+    norm = LogNorm(1.2, 15)
+    halo = [pe.withStroke(linewidth=2.2, foreground="black", alpha=0.8)]
+
+    def panel(ax, img, ext, l, b, age, disc, title, labels):
+        ax.imshow(np.clip(img.astype(float) / 255 * 0.85, 0, 1), extent=ext, origin="upper", interpolation="bilinear")
+        ok = np.isfinite(age)
+        ax.scatter(l[~ok], b[~ok], s=0.6, color="0.65", lw=0, alpha=0.5, rasterized=True)
+        sc = ax.scatter(l[ok], b[ok], s=1.6, c=age[ok], cmap=cmap, norm=norm, lw=0, alpha=0.9, rasterized=True)
+        ax.scatter(l[disc], b[disc], s=9, facecolors="none", edgecolors="white", lw=0.45, alpha=0.9, rasterized=True)
+        for text, x, y in labels:
+            ax.text(x, y, text, color="white", fontsize=6.6, ha="center", va="center", path_effects=halo)
+        ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3])
+        ax.set_title(title, fontsize=7.5, loc="left")
+        ax.set_xlabel(r"Galactic longitude $\ell$ (deg)", fontsize=7)
+        ax.set_ylabel(r"$b$ (deg)", fontsize=7)
+        ax.tick_params(labelsize=6.5)
+        ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v % 360:.0f}"))
+        return sc
+
+    # Sco-Cen: all SigMA members with the Ratzenboeck et al. (2023b) ages; WISE strong discs
+    s = Table.read(DATA / "disc_env_scocen.ecsv")
+    ls, bs = lb(s)
+    ages = se_.group_ages()
+    ags = np.array([ages.get(x, np.nan) for x in np.asarray(s["group"]).astype(str)])
+    w = Table.read(DATA / "wise_discs_scocen.ecsv")
+    dset = set(np.asarray(w["dr4_source_id"], np.int64)[np.asarray(w["disc12"]) == 1])
+    ds = np.array([int(i) in dset for i in np.asarray(s["dr4_source_id"], np.int64)])
+    # Orion: all members; Kounkel et al. (2018) subgroup ages where a star is a member; WISE strong discs
+    o = Table.read(DATA / "disc_env_orion.ecsv")
+    lo_, bo_ = lb(o)
+    lo_ = lo_ % 360
+    k = dig.sample()
+    ka = um_.kounkel_ages()
+    kmap = dict(zip(np.asarray(k["dr4_source_id"], np.int64), np.asarray(k["kgroup"]).astype(str)))
+    ago = np.array([10 ** ka[kmap[int(i)]] if kmap.get(int(i)) in ka else np.nan for i in np.asarray(o["dr4_source_id"], np.int64)])
+    wo = Table.read(DATA / "wise_discs_orion.ecsv")
+    doset = set(np.asarray(wo["dr4_source_id"], np.int64)[np.asarray(wo["disc12"]) == 1])
+    do = np.array([int(i) in doset for i in np.asarray(o["dr4_source_id"], np.int64)])
+    # Taurus: Krolikowski et al. (2021) members and ages; Esplin & Luhman (2019) discs
+    t = Table.read(DATA / "taurus_inputs.ecsv")
+    lt = np.ma.filled(np.ma.asarray(t["l"], float), np.nan)
+    bt = np.ma.filled(np.ma.asarray(t["b"], float), np.nan)
+    agt = np.where(np.asarray(t["in_group"], bool), np.ma.filled(np.ma.asarray(t["age_myr"], float), np.nan), np.nan)
+    dt_ = np.asarray(t["disc"], int) == 1
+
+    fig = plt.figure(figsize=(7.2, 6.9))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.05, 1], width_ratios=[1.15, 1], hspace=0.28, wspace=0.22)
+    a1, a2, a3 = fig.add_subplot(gs[0, :]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
+    img, ext = sky_image("scocen", -30.5, 5.0, 81.0, 50.0, 1800)
+    sc = panel(a1, img, ext, ls, bs, ags, ds, "(a) Sco-Cen", [
+        (r"$\rho$ Oph", -6.5, 18.5), ("Upper Sco", -9.0, 25.5), ("Lupus", -21.0, 12.5), ("UCL", -27.0, 23.0),
+        ("LCC", -54.0, 6.5), ("CrA", 5.5, -15.5), ("Cham", -62.5, -18.5)])
+    img, ext = sky_image("orion", 203.5, -15.0, 28.0, 25.0, 1200)
+    panel(a2, img, ext, lo_, bo_, ago, do, "(b) Orion", [
+        ("ONC", 209.0, -21.3), ("25 Ori", 201.0, -20.4), (r"$\lambda$ Ori", 195.0, -9.6), (r"$\sigma$ Ori", 206.8, -15.0)])
+    img, ext = sky_image("taurus", 175.0, -15.5, 21.0, 19.0, 1000)
+    panel(a3, img, ext, lt, bt, agt, dt_, "(c) Taurus", [("L1495", 169.5, -14.0), ("L1551", 178.9, -20.9)])
+    cax = fig.add_axes([0.32, 0.035, 0.4, 0.012])
+    cb = fig.colorbar(sc, cax=cax, orientation="horizontal")
+    cb.set_ticks([1.5, 2, 3, 5, 8, 12])
+    cb.set_ticklabels(["1.5", "2", "3", "5", "8", "12"])
+    cb.ax.tick_params(labelsize=6.5)
+    cb.ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    cb.set_label("subgroup age (Myr); grey: no subgroup age; white circles: discs", fontsize=7)
+    fig.subplots_adjust(left=0.07, right=0.985, top=0.965, bottom=0.12)
+    save(fig, "disc_regions")
+
 if __name__ == "__main__":
     main()
     fraction()
@@ -591,3 +764,5 @@ if __name__ == "__main__":
     traceback()
     populations()
     scoreboard()
+    reversal()
+    regions()
