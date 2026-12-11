@@ -573,6 +573,78 @@ def main():
             RC["block_ci"][1] >= 0.995 and RC["block_ci"][0] < RC["model_ci"][0],
         "residual check: weighted by discs the mean difference is over twice that weighted by stars": abs(dm_d) > 2 * abs(dm_n),
     })
+
+    # ---- checks made for the referee report (disc_referee.py)
+    RF = load("results_disc_referee.json")
+    RR = RF["residual"]
+    a_, w_, l_ = RR["all"], RR["without lambda Ori"], RR["lambda Ori only"]
+    m["RfResOR"], m["RfResBlkLo"], m["RfResBlkHi"] = f2(a_["odds"]), f2(a_["block_ci"][0]), f2(a_["block_ci"][1])
+    m["RfResBlkP"] = f"{a_['block_p']:.3f}"
+    m["RfResNboot"] = f"{a_['n_boot']:,}".replace(",", "\\,")
+    m["RfNoLamOR"], m["RfNoLamLo"], m["RfNoLamHi"], m["RfNoLamP"] = f2(w_["odds"]), f2(w_["block_ci"][0]), f2(w_["block_ci"][1]), f2(w_["block_p"])
+    m["RfNoLamN"], m["RfNoLamNd"] = i0(w_["n"]), i0(w_["n_disc"])
+    m["RfLamOnlyOR"], m["RfLamOnlyLo"], m["RfLamOnlyHi"] = f2(l_["odds"]), f2(l_["model_ci"][0]), f2(l_["model_ci"][1])
+    m["RfLamOnlyN"], m["RfLamOnlyNd"] = i0(l_["n"]), i0(l_["n_disc"])
+    AS = RR["age_structure"]
+    m["RfAgeShare"], m["RfAgeShareLo"], m["RfAgeShareHi"] = pct0(AS["share"]), pct0(AS["share_ci95"][0]), pct0(AS["share_ci95"][1])
+    m["RfAgeDt"], m["RfAgeDtErr"], m["RfAgeNeed"] = f"{AS['mean_dlogt']:+.3f}", f"{AS['err_dlogt']:.3f}", f"{AS['needed_dlogt']:+.3f}"
+    m["RfAgeNeedX"] = f"{AS['needed_dlogt'] / AS['mean_dlogt']:.0f}"
+    for ind, tg in (("age_logg", "Lg"), ("dM", "Ph"), ("age_gamma", "Gam")):
+        e_ = AS["estimates"][ind]
+        m[f"RfAge{tg}Dt"], m[f"RfAge{tg}Err"], m[f"RfAge{tg}N"] = f"{e_['dlogt']:+.3f}", f"{e_['err']:.3f}", i0(e_["n"])
+    RJ = RF["joint"]
+    m["RfJN"], m["RfJNg"] = f"{RJ['n']:,}".replace(",", "\\,"), i0(RJ["n_groups"])
+    for key, tg in (("L1 vs M0", "Lone"), ("T1 vs M0", "Tone"), ("T1 vs L1", "TvL"), ("L3 vs L1", "LthreeL"), ("T3 vs T1", "TthreeT")):
+        for reg, rt in (("all", ""), ("Taurus", "Tau"), ("Orion", "Ori"), ("Sco-Cen", "Sc")):
+            c_ = RJ["compare"][key][reg]
+            m[f"RfJ{tg}{rt}"] = f"{c_['delta']:+.1f}"
+            m[f"RfJ{tg}{rt}Lo"], m[f"RfJ{tg}{rt}Hi"] = f"{c_['boot_ci'][0]:+.1f}", f"{c_['boot_ci'][1]:+.1f}"
+    m["RfTauMyr"], m["RfTauLo"], m["RfTauHi"] = f1(RJ["tau_myr"]["tau"]), f1(RJ["tau_myr"]["ci95"][0]), f1(RJ["tau_myr"]["ci95"][1])
+    TF = RJ["taurus_fraction_of_orion"]
+    m["RfTauFrac"], m["RfTauFracLo"], m["RfTauFracHi"] = f"{TF['frac']:+.2f}", f"{TF['ci95'][0]:+.2f}", f2(TF["ci95"][1])
+    LD = RF["lambda"]["group x colour x G"]
+    G_ = LD["gains"]
+    for k_, tg in (("lam", "Lam"), ("dist", "Dist"), ("cold", "Cold"), ("lam+dist", "LamDist"), ("dist+cold", "DistCold"), ("lam+dist+cold", "All")):
+        m[f"RfDc{tg}"] = f"{G_[k_]:+.1f}"
+    m["RfDcLamSe"] = f1(LD["se"]["lam"])
+    m["RfDcLamUnique"] = f"{LD['lam_unique']:+.1f}"
+    m["RfDcDistShare"] = pct0(1 - LD["lam_unique"] / G_["lam"])
+    m["RfDcOddsAlone"], m["RfDcOddsDist"] = f2(LD["odds_lam_alone"]), f2(LD["odds_lam_with_dist"])
+    LC = RF["lambda"]["velocity component x colour x G"]
+    m["RfDcCompLam"], m["RfDcCompUnique"] = f"{LC['gains']['lam']:+.1f}", f"{LC['lam_unique']:+.1f}"
+    CE = RF["minor"]["census"]
+    m["RfCenAny"], m["RfCenFull"], m["RfCenOther"], m["RfCenNOther"] = pct0(CE["any_recall"]), pct0(CE["full_recall"]), pct0(CE["other_recall"]), i0(CE["n_other"])
+    SA = RF["minor"]["scocen_ages"]
+    meds = [v["median"] for v in SA.values()]
+    m["RfAgeRatLo"], m["RfAgeRatHi"] = f2(min(meds)), f2(max(meds))
+    m["RfAgeRatMax"] = f1(max(v["hi"] for v in SA.values()))
+    UMr = load("results_disc_unified.json")
+    UL = UMr["loso"]["Upper Sco"]["age"]
+    m["RfUsAge"], m["RfUsAgeSe"] = f"{UL['delta']:+.1f}", f1(UL["se"])
+    m["RfUsAgeLo"], m["RfUsAgeHi"] = f"{UL['boot_ci'][0]:+.1f}", f"{UL['boot_ci'][1]:+.1f}"
+    ua = UMr["fits"]["Upper Sco"]["A"]["age_odds_per_dex"]
+    m["RfUsAgeTwo"], m["RfUsAgeTwoLo"], m["RfUsAgeTwoHi"] = (f2(x ** np.log10(2)) for x in ua)
+    claims.update({
+        "referee: preferred residual statistic, block p between 0.01 and 0.1 (marginal)": 0.01 < a_["block_p"] < 0.1,
+        "referee: without lambda Ori the residual vanishes (block interval contains 1, p > 0.1); lambda Ori alone excludes 1":
+            w_["block_ci"][0] < 1 < w_["block_ci"][1] and w_["block_p"] > 0.1 and l_["model_ci"][1] < 1,
+        "referee: age structure within the warm components could produce under half of the residual (95% upper bound)":
+            AS["share_ci95"][1] < 0.5,
+        "referee: joint model, one e-folding time predicts better than no age and as well as separate rates":
+            RJ["compare"]["T1 vs M0"]["all"]["boot_ci"][0] > 0 and RJ["compare"]["T3 vs T1"]["all"]["boot_ci"][0] < 0 < RJ["compare"]["T3 vs T1"]["all"]["boot_ci"][1],
+        "referee: joint model, separate log-age slopes add nothing significant over one":
+            RJ["compare"]["L3 vs L1"]["all"]["boot_ci"][0] < 0,
+        "referee: the exponential form improves Taurus over a shared log-age slope (interval above 0)":
+            RJ["compare"]["T1 vs L1"]["Taurus"]["boot_ci"][0] > 0,
+        "referee: a shared log-age slope makes Taurus worse (interval below 0)": RJ["compare"]["L1 vs M0"]["Taurus"]["boot_ci"][1] < 0,
+        "referee: the shared e-folding time includes Mamajek's 2.5 Myr": RJ["tau_myr"]["ci95"][0] < 2.5 < RJ["tau_myr"]["ci95"][1],
+        "referee: Taurus's own slope excludes Orion's at full strength (upper bound of the fraction < 1)": TF["ci95"][1] < 1,
+        "referee: distance from the centre and the cold flag carry at least Lambda*'s held-out gain": G_["dist+cold"] >= G_["lam"],
+        "referee: Lambda* beyond distance keeps under half of its gain": LD["lam_unique"] < 0.5 * G_["lam"],
+        "referee: WISE recall of full discs above that of all discs": CE["full_recall"] > CE["any_recall"],
+        "referee: Upper Sco deep census, age does not predict unseen subgroups (subgroup interval contains 0)":
+            UL["boot_ci"][0] < 0 < UL["boot_ci"][1],
+    })
     grads = [x for g in RS["gradients"].values() for x in g.values()]
     m["ResRhoMax"] = f2(max(abs(x["spearman"]) for x in grads))
     obs_in = lambda a, lo, hi: a["observed"]["ratio_ci95"][0] <= lo and hi <= a["observed"]["ratio_ci95"][1] * 1.0001
