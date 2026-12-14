@@ -1,0 +1,142 @@
+{
+ "n_clusters_theirs": 32,
+ "unmatched": [
+  "eta Lup"
+ ],
+ "n_clusters_ours": 29,
+ "n_shared": 22,
+ "shared": [
+  "CrA/CrA-North",
+  "LCC/Acrux",
+  "LCC/Musca-foreground",
+  "LCC/epsilon Cham",
+  "LCC/sigma Cen",
+  "Pipe/Pipe-North",
+  "Pipe/theta Oph",
+  "UCL/Libra-South",
+  "UCL/UPK606",
+  "UCL/V1062-Sco",
+  "UCL/e Lup",
+  "UCL/nu Cen",
+  "UCL/phi Lup",
+  "UCL/rho Lup",
+  "US/Antares",
+  "US/Scorpio-Body",
+  "US/US-foreground",
+  "US/beta Sco",
+  "US/delta Sco",
+  "US/nu Sco",
+  "US/rho Sco",
+  "US/sigma Sco"
+ ],
+ "embedded_left_out": [
+  "Cham/Chamaeleon-1",
+  "Cham/Chamaeleon-2",
+  "CrA/CrA-Main",
+  "UCL/Lupus 1-4",
+  "US/rho Oph/L1688"
+ ],
+ "their_age_over_parsec_bprp": 1.0,
+ "fits": {
+  "theirs (CCD, all members)": {
+   "n": 8399,
+   "n_disc": 837,
+   "BHAC15 BP-RP": {
+    "tau": 4.571722366400243,
+    "f0": 0.6065269345131158,
+    "ci95": [
+     3.6044543362257953,
+     5.960893400123397
+    ],
+    "n_clusters": 22
+   },
+   "BHAC15 G-RP": {
+    "tau": 7.62156745200393,
+    "f0": 0.5002634899879754,
+    "ci95": [
+     5.789353678414221,
+     9.51187086968377
+    ],
+    "n_clusters": 22
+   },
+   "PARSEC BP-RP": {
+    "tau": 7.535646762210085,
+    "f0": 0.6087795983705382,
+    "ci95": [
+     6.2370557430212505,
+     9.131755202876565
+    ],
+    "n_clusters": 22
+   },
+   "PARSEC G-RP": {
+    "tau": 7.31190816750882,
+    "f0": 0.6499591197880381,
+    "ci95": [
+     6.0519637979828085,
+     9.029727939961186
+    ],
+    "n_clusters": 22
+   }
+  },
+  "ours (W1-W2 strong discs, isolated)": {
+   "n": 3023,
+   "n_disc": 170,
+   "BHAC15 BP-RP": {
+    "tau": 3.6833685635794224,
+    "f0": 0.47705809996116566,
+    "ci95": [
+     2.6449794945294287,
+     5.381114336567268
+    ],
+    "n_clusters": 22
+   },
+   "BHAC15 G-RP": {
+    "tau": 5.930867916425636,
+    "f0": 0.400645352231349,
+    "ci95": [
+     3.787631592265359,
+     9.088697738374597
+    ],
+    "n_clusters": 22
+   },
+   "PARSEC BP-RP": {
+    "tau": 5.8675595132048946,
+    "f0": 0.5171988515592364,
+    "ci95": [
+     4.156149149705216,
+     7.625577827815662
+    ],
+    "n_clusters": 22
+   },
+   "PARSEC G-RP": {
+    "tau": 5.700554007403954,
+    "f0": 0.5679641940906008,
+    "ci95": [
+     3.9010704470570086,
+     7.947440112456251
+    ],
+    "n_clusters": 22
+   }
+  }
+ },
+ "theirs_all_own_ages": {
+  "tau": 6.7369944650332725,
+  "f0": 0.7662763614791852,
+  "ci95": [
+   5.566568145944632,
+   7.502383628546772
+  ],
+  "n_clusters": 32
+ },
+ "stars": {
+  "n_both": 3525,
+  "both_disc": 247,
+  "only_theirs": 125,
+  "only_ours": 6,
+  "neither": 3147,
+  "our_recall_of_theirs": 0.6639784946236559,
+  "their_recall_of_ours": 0.9762845849802372,
+  "their_disc_fraction": 0.10553191489361702,
+  "our_disc_fraction": 0.07177304964539007
+ }
+}
