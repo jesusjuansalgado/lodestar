@@ -64,10 +64,13 @@ def fit_with_ci(t, k, n, rng):
     return dict(tau=tau, f0=f0, ci95=[float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))], n_clusters=int(J))
 
 
-def main():
-    rng = np.random.default_rng(111)
+def matched():
+    """Their clusters matched to the SigMA subgroups, both disc censuses, and the shared clusters.
+
+    Returns their cluster table, {subgroup: (discs, members, their age)} for theirs, the unmatched names,
+    {subgroup: (discs, members)} for ours, the shared subgroups with and without the embedded ones, the four age
+    estimates per subgroup, and our Sco-Cen star table."""
     C = dv.ref("J/A+A/707/A216/clusters", "polnitzky2026_clusters")
-    S = dv.ref("J/A+A/707/A216/sources", "polnitzky2026_sources")
     cl = Table.read(data("scocen_clusters.ecsv"))
     full = {str(g).strip(): f"{str(r).strip()}/{str(g).strip()}" for r, g in zip(cl["Region"], cl["Group"])}
     aP = scd.group_ages("AgeP-BpRp")
@@ -87,6 +90,13 @@ def main():
     shared_all = sorted(set(theirs) & set(ours))
     shared = [x for x in shared_all if x not in scd.EMBEDDED]
     ages = {c: scd.group_ages(c) for c in AGE_NAMES}
+    return C, theirs, unmatched, ours, shared_all, shared, ages, t
+
+
+def main():
+    rng = np.random.default_rng(111)
+    C, theirs, unmatched, ours, shared_all, shared, ages, t = matched()
+    S = dv.ref("J/A+A/707/A216/sources", "polnitzky2026_sources")
     age_check = float(np.median([theirs[x][2] / ages["AgeP-BpRp"][x] for x in shared]))
     out = {"n_clusters_theirs": len(theirs), "unmatched": unmatched, "n_clusters_ours": len(ours), "n_shared": len(shared),
            "shared": shared, "embedded_left_out": sorted(set(shared_all) - set(shared)),
