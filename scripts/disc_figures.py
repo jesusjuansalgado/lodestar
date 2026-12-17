@@ -345,7 +345,7 @@ def traceback():
     a2.set_yticks([])
     a2.set_xlabel(r"stellar density, upper bound (pc$^{-3}$)", fontsize=7.5)
     a2.tick_params(labelsize=7)
-    a2.set_title("(b) Test stars: 5-25-50-75-95% and maximum (x)", fontsize=7.5, loc="left")
+    a2.set_title("(b) Isolated stars: 5-25-50-75-95% and maximum (x)", fontsize=7.5, loc="left")
     for side in ("left", "right", "top"):
         a2.spines[side].set_visible(False)
     fig.tight_layout(w_pad=2.0)
@@ -370,7 +370,7 @@ def checks():
     a1.plot(x, [r["p_det_warm"] for r in q], ":", color=WARM, lw=1.3, label="injected, warm population")
     cen = C["census"]
     xm = cen["lambda_tercile_medians_within"]
-    for key, mk, lab in (("strong", "s", "Spitzer strong discs"), ("any", "D", "Spitzer, all discs")):
+    for key, mk, lab in (("strong", "s", "Spitzer, optically thick discs"), ("any", "D", "Spitzer, all discs")):
         r = cen["by_lambda_tercile"][key]
         k = np.array([v[0] for v in r]); n = np.array([v[1] for v in r])
         f = k / n
@@ -385,7 +385,7 @@ def checks():
     # (b) odds at fixed scales and with other constructions of the density
     rows = [(f"k = {k}", S["fixed_k"][k]["odds_ratio_per_lambda"], *S["fixed_k"][k]["or_ci95"]) for k in ("4", "8", "16", "32")]
     rows += [(r"$\Lambda^*$ (primary)", S["selected"]["odds"], *S["selected"]["ci95"]),
-             ("tracers without\ntest stars", S["tracers_without_test_stars"]["odds_ratio_per_lambda"], *S["tracers_without_test_stars"]["or_ci95"]),
+             ("tracers without\nthe tested stars", S["tracers_without_test_stars"]["odds_ratio_per_lambda"], *S["tracers_without_test_stars"]["or_ci95"]),
              ("random slope\nper group", M["random_effects"]["odds"], *M["random_effects"]["ci95"])]
     y = np.arange(len(rows))[::-1]
     for yi, (lab, o, lo, hi) in zip(y, rows):
@@ -461,7 +461,7 @@ def populations():
     a2.set_title("(b) the same stars on the sky", fontsize=7.5, loc="left")
     a2.scatter([], [], s=12, color=COLD, label=f"cold (median $\\Lambda^*$ {GN['cold_lam_med']:+.1f})")
     a2.scatter([], [], s=12, color=WARM, label=f"warm ({GN['hot_lam_med']:+.1f})")
-    a2.scatter([], [], s=40, facecolors="none", edgecolors="0.1", label="strong disc")
+    a2.scatter([], [], s=40, facecolors="none", edgecolors="0.1", label="disc (W1$-$W2 excess)")
     a2.legend(fontsize=6.0, frameon=False, loc="upper left")
     OR = load("results_disc_origins.json")["origin"]["25 Ori/OB1a"]
     e = Table.read(DATA / "disc_25ori_expansion.ecsv")
@@ -496,10 +496,10 @@ def scoreboard():
     SC = load("results_scocen_discs.json") if (DATA / "results_scocen_discs.json").exists() else None
     ORI, USC, TAU = RED, BLUE, "#2e8b57"
     MK = {ORI: "o", USC: "s", TAU: "D"}
-    q = [("lam", r"$\Lambda^*$ (relative density)"), ("n_now", "absolute density"),
+    q = [("lam", r"$\Lambda^*$ (density contrast)"), ("n_now", "absolute density"),
          ("n_age", "density at the group's age"), ("n_peak", "highest density on the track"),
-         ("E_rho", "density integrated on the track"), ("tau", "encounter optical depth"),
-         ("fuv_now", "present-day FUV"), ("fuv_dose", "FUV dose to the group's age"),
+         ("E_rho", "density integrated on the track"), ("tau", "expected encounters (<100 au)"),
+         ("fuv_now", "present FUV field"), ("fuv_dose", "FUV dose to the group's age"),
          ("age", "photometric age")]
     gain = lambda c: (c["delta"], c["se"])
 
@@ -526,7 +526,7 @@ def scoreboard():
     a1, a2, a3 = fig.add_subplot(gs[:, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 1])
 
     # (a) within known subgroups, over held-out 1-degree sky blocks
-    labels = [lab for _, lab in q] + [r"optical depth, FUV beside $\Lambda^*$", r"$\Lambda^*$, Kounkel subgroups"]
+    labels = [lab for _, lab in q] + [r"encounters, FUV added to $\Lambda^*$", r"$\Lambda^*$, Kounkel subgroups"]
     for i, (k, _) in enumerate(q):
         for reg, col, dy in (("Orion", ORI, -0.17), ("Upper Sco", USC, 0.17)):
             r = PR[reg]["rows"].get(k)
@@ -537,19 +537,19 @@ def scoreboard():
     a1.axhline(n - 0.5, color="0.8", lw=0.6)
     bar(a1, n, *gain(UM["P1"]), UM["P1"]["block_ci"], ORI)
     bar(a1, n + 1, *gain(RC["kounkel_all_members"]["spatial_B_vs_A"]), None, ORI)
-    style(a1, labels, "(a) within subgroups: held-out sky blocks")
+    style(a1, labels, "(a) within groups: cross-validation over sky cells")
     a1.text(1.0, n - 0.62, "joint model, Orion", fontsize=6.0, color="0.35", ha="right", va="bottom",
             transform=a1.get_yaxis_transform())
-    a1.set_xlabel("gain in held-out log-likelihood (nats)", fontsize=7.5)
+    a1.set_xlabel(r"$\Delta\ln\mathcal{L}$ (cross-validated)", fontsize=7.5)
 
     # (b) subgroups left out of the fit: their stars predicted without any of their disc labels
     AG = RC["ages"]["same_footing"]
     rows_b = [("Orion: subgroup age", UM["loso"]["Orion-K"]["age"], ORI),
               (r"Orion: $\Lambda^*$", AG["Lambda* vs none"], ORI),
-              (r"Orion: $\Lambda^*$ beside age", UM["P2"]["Orion-K"], ORI),
+              (r"Orion: $\Lambda^*$ added to age", UM["P2"]["Orion-K"], ORI),
               ("Taurus: subgroup age", TR["T2"], TAU)]
     if SC:
-        rows_b += [("Sco-Cen: subgroup age", SC["S1"], USC), (r"Sco-Cen: $\Lambda^*$ beside age", SC["S3"], USC)]
+        rows_b += [("Sco-Cen: subgroup age", SC["S1"], USC), (r"Sco-Cen: $\Lambda^*$ added to age", SC["S3"], USC)]
     for i, (_, c, col) in enumerate(rows_b):
         bar(a2, i, *gain(c), c["boot_ci"], col)
     style(a2, [lab for lab, _, _ in rows_b], "(b) subgroups left out of the fit")
@@ -562,21 +562,21 @@ def scoreboard():
                    (r"Orion $\Lambda^*$ slope $\to$ Sco-Cen", SC["S5"], USC, SC["S5"]["block_ci"])]
     for i, (_, c, col, ci) in enumerate(rows_c):
         bar(a3, i, *gain(c), ci, col)
-    style(a3, [lab for lab, _, _, _ in rows_c], "(c) carried to another region")
-    a3.set_xlabel("gain in held-out log-likelihood (nats)", fontsize=7.5)
+    style(a3, [lab for lab, _, _, _ in rows_c], "(c) Orion's slope applied to another region")
+    a3.set_xlabel(r"$\Delta\ln\mathcal{L}$ (cross-validated)", fontsize=7.5)
     if SC:                                                     # Sco-Cen's gains are ~100 nats: linear within +-10
         for ax, ticks in ((a2, (-10, 0, 10, 100)), (a3, (-50, -10, 0, 10, 100))):
             ax.set_xscale("symlog", linthresh=10, linscale=1.2)
             ax.set_xticks(ticks)
             ax.set_xticklabels([str(x) for x in ticks])
             ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-        a2.text(1.0, -0.36, "linear within $\\pm$10 nats, logarithmic beyond", transform=a2.transAxes, fontsize=5.8,
+        a2.text(1.0, -0.36, "linear within $\\pm$10, logarithmic beyond", transform=a2.transAxes, fontsize=5.8,
                 color="0.35", ha="right", va="top")
 
     hs = [plt.Line2D([], [], color=c, marker=MK[c], ls="", ms=4.6, mec="white", mew=0.6) for c in (ORI, USC, TAU)]
     hs += [plt.Line2D([], [], color="0.3", lw=2.6), plt.Line2D([], [], color="0.3", lw=0.9)]
     fig.legend(hs, ["Orion", "Upper Sco / Sco-Cen" if SC else "Upper Sco", "Taurus", r"$\pm1.96$ s.e. (per star)",
-                    "95%, resampling sky blocks or subgroups"],
+                    "95%, resampling sky cells or subgroups"],
                loc="lower center", ncol=5, fontsize=6.3, frameon=False, bbox_to_anchor=(0.5, -0.04),
                handlelength=1.6, columnspacing=1.2)
     fig.subplots_adjust(left=0.2, right=0.99, top=0.93, bottom=0.2)
@@ -610,7 +610,7 @@ def reversal():
     a1.set_xlim(0.6, 6.3)
     a1.set_xticks([1, 2, 3, 4, 5])
     a1.set_xticklabels(["lowest", "2", "3", "4", "highest"])
-    a1.set_xlabel(r"$\Lambda^*$ quintile (relative density)", fontsize=7.5)
+    a1.set_xlabel(r"$\Lambda^*$ quintile (density contrast)", fontsize=7.5)
     a1.set_ylabel("disc fraction / region mean", fontsize=7.5)
     a1.set_title("(a) where the discs are", fontsize=7.5, loc="left")
     lim = (0.33, 3.0)
@@ -635,10 +635,10 @@ def reversal():
         ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     a2.text(0.72, 0.36, "fewer discs where dense", fontsize=6.0, color="0.4", va="bottom")
     a2.text(0.72, 2.75, "more discs where dense", fontsize=6.0, color="0.4", va="top")
-    a2.set_xlabel(r"odds per sd of $\Lambda^*$ predicted from subgroup ages", fontsize=7.5)
-    a2.set_ylabel(r"observed odds per sd of $\Lambda^*$", fontsize=7.5)
+    a2.set_xlabel(r"odds ratio per sd of $\Lambda^*$ predicted from subgroup ages", fontsize=7.5)
+    a2.set_ylabel(r"observed odds ratio per sd of $\Lambda^*$", fontsize=7.5)
     a2.set_title("(b) what the ages predict", fontsize=7.5, loc="left")
-    a2.plot([], [], "s", color="0.3", mfc="0.3", ms=5, label="prediction fixed in advance")
+    a2.plot([], [], "s", color="0.3", mfc="0.3", ms=5, label="prediction specified in advance")
     a2.plot([], [], "s", color="0.3", mfc="white", mew=1.2, ms=5, label="computed afterwards")
     a2.legend(fontsize=6.0, frameon=False, loc="lower right", handletextpad=0.3)
     for ax in (a1, a2):

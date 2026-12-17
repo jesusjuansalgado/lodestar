@@ -3,7 +3,7 @@ Numbers for the disc-environment paper: data/numbers_disc.tex.
 
 Reads the result files of the disc-environment analysis -- disc_validation,
 wise_discs, disc_density, disc_robustness, disc_age, disc_fuv, disc_fuv_full,
-disc_specage, disc_scale -- and writes disc-environment/numbers.tex in the
+disc_specage, disc_scale -- and writes disc-aa/numbers.tex in the
 manuscript repository, after checking the claims the text makes. No number
 in that paper is typed by hand.
 
@@ -11,7 +11,7 @@ in that paper is typed by hand.
 
 If a manuscript checkout exists (the directory in LODESTAR_PAPER, or
 ../lodestar-paper next to this repository), the macros are also copied to its
-disc-environment/numbers.tex.
+disc-aa/numbers.tex, the rewrite for A&A.
 """
 import json
 import os
@@ -1335,7 +1335,8 @@ def main():
     text = "\n".join(out) + "\n"
     (DATA / "numbers_disc.tex").write_text(text)
     print(f"wrote {DATA / 'numbers_disc.tex'} ({len(m)} macros); {len(claims)} claims hold")
-    paper = Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-environment"
+    # the A&A rewrite; the version submitted to The Open Journal of Astrophysics (disc-environment/) keeps its own copy
+    paper = Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa"
     if paper.is_dir():
         (paper / "numbers.tex").write_text(text)
         print(f"   copied to {paper / 'numbers.tex'}")
