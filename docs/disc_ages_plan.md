@@ -110,3 +110,6 @@ Written after a first trial on four Sco-Cen subgroups, which is part of the vali
 - **Trial (four subgroups, PARSEC and BHAC15 against Ratzenböck et al. 2023b, Myr)**: σ Sco 10.5 vs
   10.0 and 6.3 vs 6.0; ν Cen 15.8 vs 15.7 and 10.2 vs 9.5; σ Cen 14.8 vs 15.5 and 9.8 vs 9.5; δ Sco
   7.6 vs 9.8 and 5.8 vs 6.4.
+- **Permutations in the rerun.** The age permutations of criteria 2 and 3 use 2000 random
+  reassignments per scale (the paper's tests used 10 000), which resolves p to 0.0005; recorded
+  before the rerun (`scripts/disc_age_scales.py`).

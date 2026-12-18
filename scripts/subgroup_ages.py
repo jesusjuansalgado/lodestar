@@ -389,7 +389,7 @@ def validate():
 
     val["V1 Sco-Cen P vs Ratzenboeck PARSEC BP-RP"] = compare("scocen", scd.group_ages("AgeP-BpRp"), "P")
     val["V2 Sco-Cen B vs Ratzenboeck BHAC15 BP-RP"] = compare("scocen", scd.group_ages("AgeB-BpRp"), "B")
-    kag = {g: 10 ** v / 1e6 for g, v in dum.kounkel_ages().items()}
+    kag = {g: 10 ** v for g, v in dum.kounkel_ages().items()}              # kounkel_ages: log10 of Myr
     val["V3 Orion (Kounkel subgroups) P vs Kounkel CMD"] = compare("orion_kounkel", kag, "P")
     val["V4 Taurus P vs Krolikowski"] = compare("taurus", dict(tdm.AGES_MYR), "P")
     for k, v in val.items():
