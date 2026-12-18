@@ -257,9 +257,10 @@ p 0.875). The spotted SPOTS scales leave 3–6 Orion subgroups and test nothing.
 why the PARSEC HR ages differ. They are the only Orion scale that follows neither Kounkel's ages
 (0.10) nor the joint colour ages (−0.23); this is a reading made after the test.
 
-**What this pass settles and what it does not.** Orion's age relation is recovered on six of the
-seven informative scales across both passes that use BP−RP or spectroscopic temperatures. It is lost
-on the three G−RP scales and on PARSEC HR. Its strength is poorly constrained on every scale: the
+**What this pass settles and what it does not.** Across both passes, Orion's ages predict the left-out
+subgroups on eight of the nine informative scales that use BP−RP or spectroscopic temperatures
+(BP−RP, joint and HR, each on P, B and S0; the joint scales lean on BP−RP, so these are not nine
+independent checks). They do not on the three G−RP scales or on PARSEC HR. Its strength is poorly constrained on every scale: the
 95% intervals of the odds per dex span about three orders of magnitude. The Sco-Cen transfer (S2)
 holds on every scale where Orion's coefficient is estimated, including PARSEC HR, where that
 coefficient is close to 1 and the gain is smaller. The remaining weakness is the precision of
