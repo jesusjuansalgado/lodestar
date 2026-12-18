@@ -16,6 +16,7 @@ data/neighbours_*.ecsv
 data/tge_*.ecsv
 data/apxp_*.ecsv
 data/phot_dr4_*.ecsv
+data/rv_dr4_*.ecsv
 data/orion_hot.ecsv
 data/fuv_orion.ecsv
 data/raw/

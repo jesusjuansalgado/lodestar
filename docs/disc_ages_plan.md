@@ -329,3 +329,62 @@ surveys −0.68 to 0.28; `data/results_phase_lithium.json`). Lithium cannot rank
 
 Code: `scripts/subgroup_expansion.py` → `data/results_subgroup_expansion.json`; tests with
 `python scripts/disc_age_scales.py expansion`, added to `data/results_disc_age_scales.json`.
+
+## Phase 1e: expansion ages, results (2026-12-18)
+
+`python scripts/subgroup_expansion.py`, then `python scripts/disc_age_scales.py expansion`.
+
+**Samples.** Orion: 1528 stars in 26 Kounkel subgroups (371 with DR4 radial velocities), 21
+subgroups with at least 20 stars. Sco-Cen: 10249 stars (3640 with radial velocities), 36 of 37
+subgroups. Taurus: 287 stars (96), 7 of 12 groups.
+
+**Expanding subgroups** (κ above 0 at 95%): 16 of 21 in Orion (expansion ages 5.4–25 Myr),
+25 of 36 in Sco-Cen (7–65 Myr), 2 of 7 in Taurus. Not expanding: in Orion Rigel, NGC 1981, ori CC,
+ori CN and σ Ori; in Sco-Cen, among others, Antares, ρ Oph/L1688, Lupus 1–4 and Centaurus-Far
+(which contracts); in Taurus C3, C5, C6 (contracts), D2 and D4. Per-subgroup rates and intervals
+are in `data/results_subgroup_expansion.json`.
+
+**Validation.**
+
+| check | Spearman | n | p | median ratio expansion/isochrone age |
+|---|---|---|---|---|
+| E1 Sco-Cen vs Ratzenböck et al. (2023b) | 0.75 | 25 | 2 × 10⁻⁵ | 2.2 |
+| E2 Orion vs Kounkel et al. (2018) | 0.49 | 16 | 0.057 | 2.7 |
+| E2 Orion vs our PARSEC BP−RP ages | 0.73 | 16 | 0.0015 | 1.3 |
+| E2 Orion vs our PARSEC joint ages | 0.73 | 16 | 0.0013 | 1.5 |
+| E2 Taurus | — | 2 | — | — |
+
+E1 passes: the expansion ages count as an age scale. They are longer than the isochrone ages, not
+shorter as expected for a delayed start. A group that expands from a finite size has a velocity
+gradient below 1/t (positions keep their initial spread), so 1/κ overestimates the time since the
+expansion began. The order of the subgroups is kept. In Orion the expansion ages follow our
+isochrone ages more closely than Kounkel et al.'s.
+
+**Tests on the expansion scale.**
+
+| quantity | result |
+|---|---|
+| Orion subgroups with expansion ages (in the test set) | 13 |
+| Orion odds of a disk per dex of age | 0.16 [0.011, 2.3] (literature scale: 0.015 [0.001, 0.17]) |
+| Orion S1 (left-out subgroups) | Δln L = +5.3; permutation p = 0.055 (11 of 200) |
+| Sco-Cen subgroups with expansion ages | 24 |
+| Sco-Cen odds per dex | 0.093 [0.039, 0.22] |
+| Sco-Cen S1 | +35.2, p = 0.0025 |
+| Sco-Cen S2 (Orion's relation without refitting) | +34.6 [+19.0, +51.9], better in 19/24 |
+| Sco-Cen S3 (Λ* added to the age) | +9.6 |
+| signs (predicted/observed odds per sd of Λ*) | Orion 0.9994/0.65, Upper Sco 1.12/1.09, Sco-Cen 1.14/1.83, Taurus 1.002/1.23 |
+
+**Outcome, as specified.** E1 passes and criteria 1, 2 and 4 hold; criterion 3 fails (Orion
+p = 0.055 against the 0.05 threshold). By the reading fixed in the plan, Orion's age relation
+depends on the isochrone ages there. On expansion ages Orion's age relation keeps its direction,
+but its strength is lower (odds per dex 0.16 against 0.015) and not significant. In Orion the
+expansion ages show no trend with Λ* (slope of log age +0.0003 per sd), so the Orion and Taurus
+signs agree only formally: the predictions are 1.00. In Sco-Cen an age that uses no isochrones
+reproduces both the within-region result (S1) and Orion's relation applied without refitting
+(S2), with gains about a third of those on isochrone ages.
+
+**Where this leaves D1.** Sco-Cen's result holds on every isochrone scale and on expansion ages.
+Orion's age relation holds on BP−RP, joint and spectroscopic ages of three model families (except
+PARSEC HR). It is lost with G−RP ages, and only marginal with expansion ages (p = 0.055). The
+Orion part of the paper's argument should be stated as dependent on the age scale. The
+Sco-Cen part is not.

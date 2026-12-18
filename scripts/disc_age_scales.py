@@ -22,6 +22,7 @@ the reported gains (S1, S2, S3) use the full model as in the paper.
     python scripts/disc_age_scales.py          -> data/results_disc_age_scales.json
     python scripts/disc_age_scales.py second   second pass: Orion on the joint-colour and HR-diagram scales, Sco-Cen
                                                and Taurus on the joint-colour scale (added as "second_pass")
+    python scripts/disc_age_scales.py expansion   expansion ages in every region (added as "expansion")
 """
 import os
 
@@ -214,6 +215,31 @@ def second():
     log("wrote data/results_disc_age_scales.json (second_pass added)")
 
 
+def expansion():
+    """Phase 1e (plan section "Phase 1e: expansion ages"): criteria 1-4 with the expansion ages of
+    scripts/subgroup_expansion.py replacing the subgroup ages in every region."""
+    rng = np.random.default_rng(85)
+    E = json.loads((DATA / "results_subgroup_expansion.json").read_text())
+    SY = json.loads((DATA / "results_disc_synthesis.json").read_text())["regions"]
+    observed = {k: float(v["odds"]) for k, v in SY.items()}
+    ages = {}
+    for key, r in E["subgroups"].items():
+        reg, grp = key.split("|", 1)
+        if r and r["expanding"]:
+            ages.setdefault(reg, {})[grp] = float(np.log10(r["tau_myr"] * 1e6))
+    with Pool(4) as pool:
+        r = run_scale("expansion", ages.get("orion_kounkel", {}), ages.get("scocen", {}), ages.get("taurus", {}),
+                      pool, rng, observed)
+    r["E1_usable"] = E["validation"]["E1"]["usable"]
+    r["orion_informative"] = r["orion"]["n_groups"] >= 6
+    r["counts_for_D1"] = bool(r["E1_usable"])
+    out = json.loads((DATA / "results_disc_age_scales.json").read_text())
+    out["expansion"] = r
+    (DATA / "results_disc_age_scales.json").write_text(json.dumps(out, indent=1))
+    log("wrote data/results_disc_age_scales.json (expansion added)")
+
+
 if __name__ == "__main__":
     import sys
-    second() if sys.argv[1:] == ["second"] else main()
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    {"second": second, "expansion": expansion}.get(mode, main)()
