@@ -21,6 +21,11 @@ the reported gains (S1, S2, S3) use the full model as in the paper.
 
     python scripts/disc_age_scales.py   -> data/results_disc_age_scales.json
 """
+import os
+
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):     # one BLAS thread per worker: four
+    os.environ.setdefault(_v, "1")                                         # workers with four threads each spin
+
 import copy
 import json
 from multiprocessing import Pool
