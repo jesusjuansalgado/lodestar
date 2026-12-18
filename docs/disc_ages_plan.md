@@ -88,3 +88,25 @@ e-folding time itself.
 Outcome: the conclusion is **scale-independent** if 1–4 hold on every set and diagram; **scale-
 dependent** otherwise, in which case the paper reports which sets support it and why the others
 do not (for example, a change in the age order of subgroups).
+
+## Implementation notes (recorded before the full run and before any test was rerun)
+
+Written after a first trial on four Sco-Cen subgroups, which is part of the validation step.
+
+- **Bright limit.** Stars with M_G < 2 are not fitted, so that the isochrone colour is single-valued
+  in M_G (the pre-main-sequence knee of intermediate-mass stars is excluded).
+- **Range each model covers.** BHAC15 stops at 1.4 M⊙ and SPOTS gives Gaia magnitudes only where
+  both of its surface temperatures are inside its colour tables (about 0.35–1.3 M⊙ unspotted and
+  0.55–1.3 M⊙ spotted). For each set the fitted stars are those whose dereddened M_G lies inside the
+  range the set covers at every age considered: 4.5–12 mag for BHAC15, about 4.8–8.6 mag for S0 and
+  about 4.9–6.0 mag for S34 and S51. The SPOTS ages use 2–40 Myr, where that range is widest. The
+  spotted ages therefore rest on K and early-M stars and exist only for subgroups with at least 10
+  of them.
+- **Extinction in two passes.** A_V is first estimated with PARSEC over all ages (2 < M_G < 10);
+  the star set of each model is then fixed with that A_V, and the age is profiled with A_V within
+  ±0.5 mag of it (with a 0.5 mag margin on the M_G range), so that likelihoods at different ages
+  compare the same stars. For S34 and S51, whose range is only about 1 mag wide, there is no margin
+  and A_V is fixed at the first estimate.
+- **Trial (four subgroups, PARSEC and BHAC15 against Ratzenböck et al. 2023b, Myr)**: σ Sco 10.5 vs
+  10.0 and 6.3 vs 6.0; ν Cen 15.8 vs 15.7 and 10.2 vs 9.5; σ Cen 14.8 vs 15.5 and 9.8 vs 9.5; δ Sco
+  7.6 vs 9.8 and 5.8 vs 6.4.
