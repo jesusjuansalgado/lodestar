@@ -195,3 +195,74 @@ pass or its verdict is changed.
   relation applied without refitting) with Orion's coefficient from the new scale and the Sco-Cen
   ages from the joint colour fit of the same model set. The outcome is reported per scale as for the
   first pass.
+
+## Second pass: results (2026-12-18)
+
+### Implementation notes
+
+- Joint colour fit: the star set and the A_V window are those of the first pass, with the first A_V
+  estimate taken from the PARSEC BP−RP fit for both colours. 370 fits (74 subgroups, 5 sets).
+- HR diagram: 1546 Orion members carry a Kounkel subgroup, and 283 of them have APOGEE Teff and Fbol
+  in Kounkel et al. (2018). After the quality cuts and removing stars with infrared excess, 228 stars
+  remain. That leaves 9 subgroups (PARSEC) and 7 (BHAC15, SPOTS unspotted) with at least 10 stars
+  inside the model's temperature range. BHAC15 and SPOTS reach only about 4650 K at every age, so
+  their upper temperature limit is lower than the planned 5500 K.
+- Tests: `python scripts/disc_age_scales.py second`, results under `second_pass` in
+  `data/results_disc_age_scales.json`. On a model set's HR scale the Sco-Cen and Taurus ages are the
+  joint-colour ages of the same set, so Sco-Cen S1 is the same on both scales of a set.
+
+### Precision of the Orion ages
+
+Spearman rank correlation between age sets of the same Orion subgroups. Kounkel = Kounkel et al.
+(2018) CMD ages, as used in the tests.
+
+| set | joint vs Kounkel | joint vs BP−RP | joint vs G−RP | HR vs joint | HR vs Kounkel |
+|---|---|---|---|---|---|
+| PARSEC | 0.75 (22) | 0.75 | 0.62 | −0.23 (9) | 0.10 (9) |
+| BHAC15 | 0.61 (22) | 0.97 | 0.68 | 0.45 (7) | 0.77 (7) |
+| SPOTS unspotted | 0.71 (21) | 0.96 | 0.63 | 0.49 (7) | 0.72 (7) |
+
+In Sco-Cen the joint ages follow the BP−RP ages at 0.97, 0.85 and 0.97. The joint fit is weighted
+towards BP−RP, the longer colour baseline. It does not decide between the two colours on its own.
+The HR ages do not use Gaia colours or our extinction, so they are the independent check, but each
+subgroup has only 10–47 stars with spectra. No method ranks Orion's subgroups as consistently as
+the methods agree in Sco-Cen.
+
+### Tests on the new Orion scales
+
+Columns as in the first-pass table. Orion odds = the odds of a disk per dex of subgroup age, with
+its 95% interval. "planned" = criteria 1 and 3 and the Orion sign, as fixed for this pass. "all four"
+= the first-pass criteria 1–4.
+
+| scale | Orion subgroups | Orion odds per dex | Orion S1 | Sco-Cen S2 | signs | planned | all four |
+|---|---|---|---|---|---|---|---|
+| P joint | 15 | 0.045 [0.001, 2.0] | +8.2 (p 0.0025) | +115.9 [+67.7, +171.7], 23/28 | ++++ | yes | yes |
+| P HR | 9 | 0.68 [0.008, 58] | −2.4 (p 0.875) | +21.9 [+12.0, +33.7], 23/28 | ++++ | no | no |
+| B joint | 15 | 0.030 [0.001, 1.4] | +9.8 (p 0.0025) | +70.9 [+29.3, +114.2], 20/28 | +−++ | yes | no |
+| B HR | 7 | 0.088 [0.001, 7.7] | +5.3 (p 0.022) | +56.3 [+25.4, +93.4], 21/28 | +−++ | yes | no |
+| S0 joint | 15 | 0.039 [0.001, 2.0] | +8.6 (p 0.015) | +103.1 [+62.0, +152.5], 21/24 | +++0 | yes | no |
+| S0 HR | 7 | 0.028 [0.000, 1.6] | +10.2 (p 0.0125) | +106.8 [+63.9, +153.4], 21/24 | +++0 | yes | no |
+| S34 joint / HR | 3 / 6 | — | p 0.48 / 0.65 | 5 Sco-Cen subgroups | — | no | no |
+| S51 joint / HR | 3 / 5 | — | p 0.53 / 0.70 | 9 Sco-Cen subgroups | — | no | no |
+
+Sco-Cen S1 (the age relation fitted within Sco-Cen, left-out subgroups): p = 0.0025 on P, B and S0.
+The two failing Upper Sco signs (B joint, B HR) come from predictions of 0.9996 and 0.9998: on
+BHAC15 the Upper Sco subgroup ages show no trend with Λ*, so that test has nothing to test there.
+The Taurus zeros are the single Taurus subgroup with an age, as in the first pass.
+
+**Outcome, as specified.** The planned criteria hold on the joint-colour scales of all three model
+sets with enough subgroups, and on the HR scales of BHAC15 and SPOTS unspotted. They fail on the
+PARSEC HR scale: the PARSEC HR ages do not predict the left-out Orion subgroups (Δln L −2.4,
+p 0.875). The spotted SPOTS scales leave 3–6 Orion subgroups and test nothing. We have not found
+why the PARSEC HR ages differ. They are the only Orion scale that follows neither Kounkel's ages
+(0.10) nor the joint colour ages (−0.23); this is a reading made after the test.
+
+**What this pass settles and what it does not.** Orion's age relation is recovered on six of the
+seven informative scales across both passes that use BP−RP or spectroscopic temperatures. It is lost
+on the three G−RP scales and on PARSEC HR. Its strength is poorly constrained on every scale: the
+95% intervals of the odds per dex span about three orders of magnitude. The Sco-Cen transfer (S2)
+holds on every scale where Orion's coefficient is estimated, including PARSEC HR, where that
+coefficient is close to 1 and the gain is smaller. The remaining weakness is the precision of
+Orion's subgroup ages, not the choice of model set. A larger spectroscopic sample (APOGEE DR17 or
+GALAH temperatures for the members without Kounkel's fluxes) or an age that does not use
+isochrones (expansion, lithium) is needed to sharpen them further; that is phase 1e.

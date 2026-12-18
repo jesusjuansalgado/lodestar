@@ -19,7 +19,9 @@ as large as observed (p = 10 / n) or after 400 (p = (k + 1) / (n + 1), at least 
 subgroup scatter at the full-data value of the model without ages, for the observed and every permuted assignment;
 the reported gains (S1, S2, S3) use the full model as in the paper.
 
-    python scripts/disc_age_scales.py   -> data/results_disc_age_scales.json
+    python scripts/disc_age_scales.py          -> data/results_disc_age_scales.json
+    python scripts/disc_age_scales.py second   second pass: Orion on the joint-colour and HR-diagram scales, Sco-Cen
+                                               and Taurus on the joint-colour scale (added as "second_pass")
 """
 import os
 
@@ -180,5 +182,38 @@ def main():
     log("wrote data/results_disc_age_scales.json")
 
 
+def second():
+    """Second pass (plan section "Second pass: sharper Orion ages"): Orion on the joint-colour and HR-diagram
+    scales of each model set; Sco-Cen and Taurus on the joint-colour scale of the same set. The plan's outcome
+    per scale is criteria 1, 3 and the Orion sign; the other criteria are computed and reported as well."""
+    rng = np.random.default_rng(84)
+    A = json.loads((DATA / "results_subgroup_ages.json").read_text())["ages"]
+    SY = json.loads((DATA / "results_disc_synthesis.json").read_text())["regions"]
+    observed = {k: float(v["odds"]) for k, v in SY.items()}
+    res = {}
+    with Pool(4) as pool:
+        for s in SETS:
+            sc, ta = scale_ages(A, "scocen", s, "joint"), scale_ages(A, "taurus", s, "joint")
+            for kind in ("joint", "hr"):
+                oK = scale_ages(A, "orion_kounkel", s, kind)
+                name = f"{s} {kind}"
+                if len(oK) < 3 or len(sc) < 3:
+                    res[name] = dict(scale=name, skipped=f"{len(oK)} Orion and {len(sc)} Sco-Cen subgroups with ages")
+                    log(f"== {name}: skipped ({res[name]['skipped']})")
+                    continue
+                r = run_scale(name, oK, sc, ta, pool, rng, observed)
+                r["planned"] = {"1 Sco-Cen S2 held": r["criteria"]["1 Sco-Cen S2 held"],
+                                "3 Orion S1 permutation p < 0.05": r["criteria"]["3 Orion S1 permutation p < 0.05"],
+                                "4 Orion sign agrees": r["signs"]["Orion"]["agree"]}
+                r["planned_hold"] = all(r["planned"].values())
+                res[name] = r
+    out = json.loads((DATA / "results_disc_age_scales.json").read_text())
+    out["second_pass"] = res
+    (DATA / "results_disc_age_scales.json").write_text(json.dumps(out, indent=1))
+    log("second pass: planned criteria hold on " + ", ".join(k for k, v in res.items() if v.get("planned_hold")))
+    log("wrote data/results_disc_age_scales.json (second_pass added)")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    second() if sys.argv[1:] == ["second"] else main()

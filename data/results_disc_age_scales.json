@@ -2206,5 +2206,1986 @@
     "4 signs agree in every region"
    ]
   }
+ },
+ "second_pass": {
+  "P joint": {
+   "scale": "P joint",
+   "orion": {
+    "n_groups": 15,
+    "age_odds_per_dex": [
+     0.04530459910494,
+     0.0010415761544512747,
+     1.9705776589524902
+    ],
+    "beta": -3.094346726151149,
+    "S1": {
+     "delta": 8.2247120984218,
+     "se": 1.7439059691976775,
+     "boot_ci": [
+      1.8445185696263868,
+      15.563230654223192
+     ],
+     "groups_better": 9,
+     "n_groups": 15,
+     "per_group": {
+      "22Ori": 0.7433938796620132,
+      "25Ori": 2.9825552017687214,
+      "B30": 0.2051613049561451,
+      "B35": 0.887196184473555,
+      "deltaOri": 0.09060538998500156,
+      "epsilonOri": 0.48322777009244705,
+      "etaOri": 1.9737001752096746,
+      "l1641N": -0.4610759725266628,
+      "lambdaOri": -0.2532054582903973,
+      "ngc1981": 0.24919167119803481,
+      "onc": -0.05335103332604793,
+      "oriCC": -0.005124761825953721,
+      "oriDS": -0.11892889430260965,
+      "psi2Ori": 1.5278208406644485,
+      "zetaOri": -0.02645419931656809
+     },
+     "held": true,
+     "perm": {
+      "observed": 5.376823246498027,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 0.9774142763275875,
+      "sequential": true,
+      "null_median": -0.9010385415197257,
+      "null_max": 4.378302203211269,
+      "n_groups": 15
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 28,
+    "S1": {
+     "delta": 110.97980754052895,
+     "se": 15.013152202486324,
+     "boot_ci": [
+      61.47717379272915,
+      166.86044568656905
+     ],
+     "groups_better": 25,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.017373901720099796,
+      "Cham/Chamaeleon-2": 5.870099767096952,
+      "CrA/CrA-Main": 0.26418914654732584,
+      "CrA/CrA-North": 1.475307359131546,
+      "LCC/Acrux": 0.3356722325729278,
+      "LCC/Musca-foreground": -0.7478187775044609,
+      "LCC/epsilon Cham": 0.1323447488095203,
+      "LCC/sigma Cen": 13.325060033698351,
+      "Pipe/Pipe-North": -0.7510974691104746,
+      "Pipe/theta Oph": 0.6529792409793368,
+      "UCL/Libra-South": 4.44845321789971,
+      "UCL/Lupus 1-4": 8.554606108205055,
+      "UCL/UPK606": 0.9186447780878026,
+      "UCL/V1062-Sco": 4.49261831553113,
+      "UCL/e Lup": 9.129043569553799,
+      "UCL/nu Cen": 20.249289051986512,
+      "UCL/nu Lup": 7.426400871678968,
+      "UCL/phi Lup": 13.757622461272273,
+      "UCL/rho Lup": 2.6503754796598464,
+      "US/Antares": 3.9862297205203454,
+      "US/Scorpio-Body": 3.8331769864554945,
+      "US/US-foreground": 6.921920380541128,
+      "US/beta Sco": 0.17891476487266117,
+      "US/delta Sco": 0.5278917898106058,
+      "US/nu Sco": 0.22101924374068768,
+      "US/rho Oph/L1688": -2.7082069681557757,
+      "US/rho Sco": 2.5890718995417528,
+      "US/sigma Sco": 3.2286256853858326
+     },
+     "held": true,
+     "perm": {
+      "observed": 81.22383167428696,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 1.1988015714225015,
+      "sequential": true,
+      "null_median": -6.980314113673078,
+      "null_max": 34.57365588913028,
+      "n_groups": 28
+     }
+    },
+    "S2": {
+     "delta": 115.9283405397117,
+     "se": 10.453341448105968,
+     "boot_ci": [
+      67.70275298887955,
+      171.7402800536584
+     ],
+     "groups_better": 23,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.2516580313916562,
+      "Cham/Chamaeleon-2": 4.608499714957139,
+      "CrA/CrA-Main": 0.3259202550813823,
+      "CrA/CrA-North": 1.4816801257730083,
+      "LCC/Acrux": 0.372111591561165,
+      "LCC/Musca-foreground": -0.6200674260139101,
+      "LCC/epsilon Cham": -0.061169820258339586,
+      "LCC/sigma Cen": 13.116584975501251,
+      "Pipe/Pipe-North": -0.652092110878199,
+      "Pipe/theta Oph": 0.5874050137292989,
+      "UCL/Libra-South": 3.965240507947815,
+      "UCL/Lupus 1-4": 6.431612705857492,
+      "UCL/UPK606": 0.8987543991206736,
+      "UCL/V1062-Sco": 4.163198610338425,
+      "UCL/e Lup": 8.31539696399561,
+      "UCL/nu Cen": 20.89496775042641,
+      "UCL/nu Lup": 6.98057124524273,
+      "UCL/phi Lup": 14.136775319857195,
+      "UCL/rho Lup": 2.431984285591768,
+      "US/Antares": 3.8884212106258946,
+      "US/Scorpio-Body": 3.448672103021634,
+      "US/US-foreground": 6.480495928499858,
+      "US/beta Sco": 0.3925541159734442,
+      "US/delta Sco": -0.2527814598838932,
+      "US/nu Sco": 1.0143166255239149,
+      "US/rho Oph/L1688": 8.130755849038657,
+      "US/rho Sco": 2.6149718379071283,
+      "US/sigma Sco": 3.0852182525657956
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": -13.743676942408745,
+     "se": 4.2313388395784735,
+     "boot_ci": [
+      -50.184105824225135,
+      8.558865650264611
+     ],
+     "groups_better": 15,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 1.0361027154387314,
+      "Cham/Chamaeleon-2": -0.5597092571204959,
+      "CrA/CrA-Main": -0.7384130882395232,
+      "CrA/CrA-North": -0.3645383312231766,
+      "LCC/Acrux": -0.3625044306466629,
+      "LCC/Musca-foreground": 0.1963410278082969,
+      "LCC/epsilon Cham": 0.49817385730022096,
+      "LCC/sigma Cen": 0.7126597283406725,
+      "Pipe/Pipe-North": 0.0010811293320238669,
+      "Pipe/theta Oph": 0.011388941273340501,
+      "UCL/Libra-South": 0.25406339749198836,
+      "UCL/Lupus 1-4": 1.2941027472038436,
+      "UCL/UPK606": -0.3379246743812119,
+      "UCL/V1062-Sco": -1.1633345980579635,
+      "UCL/e Lup": -0.24930421325683383,
+      "UCL/nu Cen": 1.240342522170362,
+      "UCL/nu Lup": -0.1722029046515846,
+      "UCL/phi Lup": 0.581251117601746,
+      "UCL/rho Lup": 0.06746540243395882,
+      "US/Antares": -0.21718915825003782,
+      "US/Scorpio-Body": 0.16094590513375442,
+      "US/US-foreground": 0.24078190648797554,
+      "US/beta Sco": 0.8327666773922021,
+      "US/delta Sco": 1.9857489307209044,
+      "US/nu Sco": -1.0346562625878932,
+      "US/rho Oph/L1688": -15.977836824999935,
+      "US/rho Sco": -0.040333309285236,
+      "US/sigma Sco": -1.6389458958382082
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.013783289162299544,
+     0.005537617569755803,
+     0.034307002558131086
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.013966226166737305,
+     "predicted": 0.9577041719790178,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": -0.04644999722116161,
+     "predicted": 1.1545750992254589,
+     "observed": 1.0935818260182504,
+     "agree": true
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.10138229253650827,
+     "predicted": 1.36849550517111,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": -0.07428950707694085,
+     "predicted": 1.2584458320759235,
+     "observed": 1.2254106759046062,
+     "agree": true
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 signs agree in every region": true
+   },
+   "holds": true,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": true
+  },
+  "P hr": {
+   "scale": "P hr",
+   "orion": {
+    "n_groups": 9,
+    "age_odds_per_dex": [
+     0.677343046690621,
+     0.007895948686127092,
+     58.104937245377144
+    ],
+    "beta": -0.3895774184681528,
+    "S1": {
+     "delta": -2.427353928449068,
+     "se": 0.46854134777163353,
+     "boot_ci": [
+      -5.183392806930409,
+      -0.3449252852276524
+     ],
+     "groups_better": 2,
+     "n_groups": 9,
+     "per_group": {
+      "22Ori": -0.030461087372068194,
+      "25Ori": -1.34319431055398,
+      "B30": 0.03681389920507337,
+      "epsilonOri": -0.6120001326461483,
+      "etaOri": -0.31116310377970335,
+      "lambdaOri": -0.02973660952999585,
+      "onc": 0.05574046381031217,
+      "oriCC": -0.06369196869382543,
+      "psi2Ori": -0.12966107888873257
+     },
+     "held": false,
+     "perm": {
+      "observed": -1.6161007888951695,
+      "n_perm": 40,
+      "n_ge": 35,
+      "p": 0.875,
+      "sigma_fixed": 1.0953042101536323,
+      "sequential": true,
+      "null_median": -0.3293773249840689,
+      "null_max": 3.1559362195261915,
+      "n_groups": 9
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 28,
+    "S1": {
+     "delta": 110.97980754052895,
+     "se": 15.013152202486324,
+     "boot_ci": [
+      61.24968321141793,
+      168.2426150181404
+     ],
+     "groups_better": 25,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.017373901720099796,
+      "Cham/Chamaeleon-2": 5.870099767096952,
+      "CrA/CrA-Main": 0.26418914654732584,
+      "CrA/CrA-North": 1.475307359131546,
+      "LCC/Acrux": 0.3356722325729278,
+      "LCC/Musca-foreground": -0.7478187775044609,
+      "LCC/epsilon Cham": 0.1323447488095203,
+      "LCC/sigma Cen": 13.325060033698351,
+      "Pipe/Pipe-North": -0.7510974691104746,
+      "Pipe/theta Oph": 0.6529792409793368,
+      "UCL/Libra-South": 4.44845321789971,
+      "UCL/Lupus 1-4": 8.554606108205055,
+      "UCL/UPK606": 0.9186447780878026,
+      "UCL/V1062-Sco": 4.49261831553113,
+      "UCL/e Lup": 9.129043569553799,
+      "UCL/nu Cen": 20.249289051986512,
+      "UCL/nu Lup": 7.426400871678968,
+      "UCL/phi Lup": 13.757622461272273,
+      "UCL/rho Lup": 2.6503754796598464,
+      "US/Antares": 3.9862297205203454,
+      "US/Scorpio-Body": 3.8331769864554945,
+      "US/US-foreground": 6.921920380541128,
+      "US/beta Sco": 0.17891476487266117,
+      "US/delta Sco": 0.5278917898106058,
+      "US/nu Sco": 0.22101924374068768,
+      "US/rho Oph/L1688": -2.7082069681557757,
+      "US/rho Sco": 2.5890718995417528,
+      "US/sigma Sco": 3.2286256853858326
+     },
+     "held": true,
+     "perm": {
+      "observed": 81.22383167428696,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 1.1988015714225015,
+      "sequential": true,
+      "null_median": -7.3377483495759375,
+      "null_max": 49.439044811227106,
+      "n_groups": 28
+     }
+    },
+    "S2": {
+     "delta": 21.898882087539523,
+     "se": 1.1161538563635889,
+     "boot_ci": [
+      12.002537818958423,
+      33.684481485965335
+     ],
+     "groups_better": 23,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.02922712465869616,
+      "Cham/Chamaeleon-2": 0.4553047351474809,
+      "CrA/CrA-Main": 0.04537701733611948,
+      "CrA/CrA-North": 0.22105091968744814,
+      "LCC/Acrux": 0.06832223294173888,
+      "LCC/Musca-foreground": -0.031543476548138424,
+      "LCC/epsilon Cham": -0.01932116261639373,
+      "LCC/sigma Cen": 2.665007894150336,
+      "Pipe/Pipe-North": -0.06421045059469978,
+      "Pipe/theta Oph": 0.09580489971846556,
+      "UCL/Libra-South": 0.6540991286408135,
+      "UCL/Lupus 1-4": 0.7064565812538508,
+      "UCL/UPK606": 0.17206211791717815,
+      "UCL/V1062-Sco": 0.7020523422381506,
+      "UCL/e Lup": 1.459675077490639,
+      "UCL/nu Cen": 4.584524596702815,
+      "UCL/nu Lup": 1.3083813593710958,
+      "UCL/phi Lup": 3.1103994449692127,
+      "UCL/rho Lup": 0.3889345538043983,
+      "US/Antares": 0.5961665861129213,
+      "US/Scorpio-Body": 0.5600259133441505,
+      "US/US-foreground": 1.2077126575876067,
+      "US/beta Sco": 0.058293215942804594,
+      "US/delta Sco": -0.03380371743062481,
+      "US/nu Sco": 0.1881542482527041,
+      "US/rho Oph/L1688": 1.7998517311349544,
+      "US/rho Sco": 0.5302879412863044,
+      "US/sigma Sco": 0.4990428243568862
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": -13.743676942408745,
+     "se": 4.2313388395784735,
+     "boot_ci": [
+      -49.53419213411105,
+      8.5540597751827
+     ],
+     "groups_better": 15,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 1.0361027154387314,
+      "Cham/Chamaeleon-2": -0.5597092571204959,
+      "CrA/CrA-Main": -0.7384130882395232,
+      "CrA/CrA-North": -0.3645383312231766,
+      "LCC/Acrux": -0.3625044306466629,
+      "LCC/Musca-foreground": 0.1963410278082969,
+      "LCC/epsilon Cham": 0.49817385730022096,
+      "LCC/sigma Cen": 0.7126597283406725,
+      "Pipe/Pipe-North": 0.0010811293320238669,
+      "Pipe/theta Oph": 0.011388941273340501,
+      "UCL/Libra-South": 0.25406339749198836,
+      "UCL/Lupus 1-4": 1.2941027472038436,
+      "UCL/UPK606": -0.3379246743812119,
+      "UCL/V1062-Sco": -1.1633345980579635,
+      "UCL/e Lup": -0.24930421325683383,
+      "UCL/nu Cen": 1.240342522170362,
+      "UCL/nu Lup": -0.1722029046515846,
+      "UCL/phi Lup": 0.581251117601746,
+      "UCL/rho Lup": 0.06746540243395882,
+      "US/Antares": -0.21718915825003782,
+      "US/Scorpio-Body": 0.16094590513375442,
+      "US/US-foreground": 0.24078190648797554,
+      "US/beta Sco": 0.8327666773922021,
+      "US/delta Sco": 1.9857489307209044,
+      "US/nu Sco": -1.0346562625878932,
+      "US/rho Oph/L1688": -15.977836824999935,
+      "US/rho Sco": -0.040333309285236,
+      "US/sigma Sco": -1.6389458958382082
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.013783289162299544,
+     0.005537617569755803,
+     0.034307002558131086
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.0029580059944971544,
+     "predicted": 0.9988482913868768,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": -0.04644999722116161,
+     "predicted": 1.018260592358856,
+     "observed": 1.0935818260182504,
+     "agree": true
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.10138229253650827,
+     "predicted": 1.0402865996803652,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": -0.07428950707694085,
+     "predicted": 1.029364389706545,
+     "observed": 1.2254106759046062,
+     "agree": true
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 signs agree in every region": true
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": false
+  },
+  "B joint": {
+   "scale": "B joint",
+   "orion": {
+    "n_groups": 15,
+    "age_odds_per_dex": [
+     0.029627089741442087,
+     0.0006170445292173865,
+     1.4225301497458447
+    ],
+    "beta": -3.5190661422191427,
+    "S1": {
+     "delta": 9.793210034043897,
+     "se": 1.9079594986856503,
+     "boot_ci": [
+      2.7950465600690766,
+      18.852487812610743
+     ],
+     "groups_better": 10,
+     "n_groups": 15,
+     "per_group": {
+      "22Ori": 0.8387755603231136,
+      "25Ori": 3.6213364127811793,
+      "B30": 0.0048582274634085265,
+      "B35": 0.9813279785935877,
+      "deltaOri": 0.282389168713413,
+      "epsilonOri": 0.3994464814572294,
+      "etaOri": 2.1304214717600223,
+      "l1641N": -0.03423579738488691,
+      "lambdaOri": -0.11052554264936115,
+      "ngc1981": 0.21659700033246343,
+      "onc": 0.0227633485803935,
+      "oriCC": -0.2074113860885092,
+      "oriDS": -0.11869832851389228,
+      "psi2Ori": 1.7974375134861142,
+      "zetaOri": -0.0312720748103783
+     },
+     "held": true,
+     "perm": {
+      "observed": 5.854404656944433,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 0.9774142763275875,
+      "sequential": true,
+      "null_median": -0.5779323137754704,
+      "null_max": 5.318042626065854,
+      "n_groups": 15
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 28,
+    "S1": {
+     "delta": 70.01476343049492,
+     "se": 8.102249233006528,
+     "boot_ci": [
+      24.673634908927784,
+      118.6400645968874
+     ],
+     "groups_better": 20,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.13332109606883796,
+      "Cham/Chamaeleon-2": 3.3423303668773174,
+      "CrA/CrA-Main": -0.21056070929366935,
+      "CrA/CrA-North": 0.5899446098902307,
+      "LCC/Acrux": 0.17334376025821668,
+      "LCC/Musca-foreground": -0.05825305540711434,
+      "LCC/epsilon Cham": -0.6296950330212419,
+      "LCC/sigma Cen": 9.331898413348824,
+      "Pipe/Pipe-North": -2.885298442432453,
+      "Pipe/theta Oph": 0.5579414214929073,
+      "UCL/Libra-South": 4.360530380455754,
+      "UCL/Lupus 1-4": 5.014012244919924,
+      "UCL/UPK606": 0.5992863523784553,
+      "UCL/V1062-Sco": 2.4984931760990565,
+      "UCL/e Lup": 5.635715827171359,
+      "UCL/nu Cen": 16.39744201369657,
+      "UCL/nu Lup": 4.810792957693211,
+      "UCL/phi Lup": 10.685248555900566,
+      "UCL/rho Lup": 1.6090502300989373,
+      "US/Antares": -2.2288408996747706,
+      "US/Scorpio-Body": 1.7235601955824809,
+      "US/US-foreground": 4.850509246279254,
+      "US/beta Sco": -0.08950835525191825,
+      "US/delta Sco": 0.8979587476438025,
+      "US/nu Sco": -4.670305569643597,
+      "US/rho Oph/L1688": 9.073552860434646,
+      "US/rho Sco": 1.2514331939740233,
+      "US/sigma Sco": -2.7491401550446977
+     },
+     "held": true,
+     "perm": {
+      "observed": 41.45429812648153,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 1.1988015714225015,
+      "sequential": true,
+      "null_median": -6.65501254339986,
+      "null_max": 34.55406651033985,
+      "n_groups": 28
+     }
+    },
+    "S2": {
+     "delta": 70.89333824008833,
+     "se": 7.071070469690662,
+     "boot_ci": [
+      29.284773866726773,
+      114.19518109031412
+     ],
+     "groups_better": 20,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.3511020493072091,
+      "Cham/Chamaeleon-2": 3.1455947522265495,
+      "CrA/CrA-Main": -0.14597018203309617,
+      "CrA/CrA-North": 0.579820688874349,
+      "LCC/Acrux": 0.1691944357426012,
+      "LCC/Musca-foreground": -0.05772217706868715,
+      "LCC/epsilon Cham": -0.5446952229233184,
+      "LCC/sigma Cen": 8.907303174062836,
+      "Pipe/Pipe-North": -2.052341622510739,
+      "Pipe/theta Oph": 0.5357241560811112,
+      "UCL/Libra-South": 4.508994125286008,
+      "UCL/Lupus 1-4": 4.656938661202245,
+      "UCL/UPK606": 0.5666039281942941,
+      "UCL/V1062-Sco": 2.3645795544264296,
+      "UCL/e Lup": 5.498618719112324,
+      "UCL/nu Cen": 15.670159419897097,
+      "UCL/nu Lup": 4.597191473873847,
+      "UCL/phi Lup": 10.214342718070998,
+      "UCL/rho Lup": 1.5250927868832957,
+      "US/Antares": -1.5966602814842932,
+      "US/Scorpio-Body": 1.6069637393378207,
+      "US/US-foreground": 4.716878080186359,
+      "US/beta Sco": -0.022604061067714953,
+      "US/delta Sco": 0.96095010755211,
+      "US/nu Sco": -3.131263112363103,
+      "US/rho Oph/L1688": 8.760646256304222,
+      "US/rho Sco": 1.185832017472771,
+      "US/sigma Sco": -2.077935944555194
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": 7.734586917409146,
+     "se": 4.5754243716527006,
+     "boot_ci": [
+      -7.150524703706464,
+      22.167311584820332
+     ],
+     "groups_better": 19,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.5165923645295548,
+      "Cham/Chamaeleon-2": -0.8642311418019025,
+      "CrA/CrA-Main": -0.924515374406263,
+      "CrA/CrA-North": -0.34878576345119877,
+      "LCC/Acrux": -0.4415538270575045,
+      "LCC/Musca-foreground": 0.16005661186334885,
+      "LCC/epsilon Cham": 0.7169009109415236,
+      "LCC/sigma Cen": 1.8080570507838558,
+      "Pipe/Pipe-North": 0.19974652527609066,
+      "Pipe/theta Oph": 0.02155612193515608,
+      "UCL/Libra-South": 0.2123402272828021,
+      "UCL/Lupus 1-4": 0.9041376047739378,
+      "UCL/UPK606": -0.3778062294683084,
+      "UCL/V1062-Sco": -1.3966930292533428,
+      "UCL/e Lup": -0.006236755359735918,
+      "UCL/nu Cen": 2.920252657474463,
+      "UCL/nu Lup": 0.25918312245562347,
+      "UCL/phi Lup": 0.954332827866236,
+      "UCL/rho Lup": 0.3409351082772569,
+      "US/Antares": 0.14389397458386055,
+      "US/Scorpio-Body": 0.7854613077543436,
+      "US/US-foreground": 0.8521446819871308,
+      "US/beta Sco": 0.9929781212722603,
+      "US/delta Sco": 1.9220343976290875,
+      "US/nu Sco": 3.4891659590521233,
+      "US/rho Oph/L1688": -4.468128313807635,
+      "US/rho Sco": 0.09799112989515385,
+      "US/sigma Sco": -0.7352233536187718
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.01786889519976555,
+     0.0017904805815858636,
+     0.17833056607483366
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.013274977187535033,
+     "predicted": 0.954358852350062,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": 0.00010062856008129365,
+     "predicted": 0.999645944133854,
+     "observed": 1.0935818260182504,
+     "agree": false
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.06453268285264158,
+     "predicted": 1.2549488054646887,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": -0.018914187806987975,
+     "predicted": 1.0688253887038237,
+     "observed": 1.2254106759046062,
+     "agree": true
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": true
+  },
+  "B hr": {
+   "scale": "B hr",
+   "orion": {
+    "n_groups": 7,
+    "age_odds_per_dex": [
+     0.08755967741551413,
+     0.000989616692034591,
+     7.747138029115734
+    ],
+    "beta": -2.4354346904878232,
+    "S1": {
+     "delta": 5.323040852526628,
+     "se": 0.5669571283198139,
+     "boot_ci": [
+      1.412870300844279,
+      9.943298328035013
+     ],
+     "groups_better": 6,
+     "n_groups": 7,
+     "per_group": {
+      "25Ori": 1.9484352783988919,
+      "B30": 0.0386838942395597,
+      "etaOri": 1.5773616312824714,
+      "lambdaOri": 0.14456701885467077,
+      "onc": -0.13764233137824677,
+      "oriCC": 0.05210204935994327,
+      "psi2Ori": 1.6995333117693374
+     },
+     "held": true,
+     "perm": {
+      "observed": 1.6922213123806185,
+      "n_perm": 400,
+      "n_ge": 8,
+      "p": 0.022443890274314215,
+      "sigma_fixed": 1.1928478734268737,
+      "sequential": true,
+      "null_median": -0.17699943213378905,
+      "null_max": 2.4569856224435362,
+      "n_groups": 7
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 28,
+    "S1": {
+     "delta": 70.01476343049492,
+     "se": 8.102249233006528,
+     "boot_ci": [
+      26.685702766979155,
+      118.82736155951694
+     ],
+     "groups_better": 20,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.13332109606883796,
+      "Cham/Chamaeleon-2": 3.3423303668773174,
+      "CrA/CrA-Main": -0.21056070929366935,
+      "CrA/CrA-North": 0.5899446098902307,
+      "LCC/Acrux": 0.17334376025821668,
+      "LCC/Musca-foreground": -0.05825305540711434,
+      "LCC/epsilon Cham": -0.6296950330212419,
+      "LCC/sigma Cen": 9.331898413348824,
+      "Pipe/Pipe-North": -2.885298442432453,
+      "Pipe/theta Oph": 0.5579414214929073,
+      "UCL/Libra-South": 4.360530380455754,
+      "UCL/Lupus 1-4": 5.014012244919924,
+      "UCL/UPK606": 0.5992863523784553,
+      "UCL/V1062-Sco": 2.4984931760990565,
+      "UCL/e Lup": 5.635715827171359,
+      "UCL/nu Cen": 16.39744201369657,
+      "UCL/nu Lup": 4.810792957693211,
+      "UCL/phi Lup": 10.685248555900566,
+      "UCL/rho Lup": 1.6090502300989373,
+      "US/Antares": -2.2288408996747706,
+      "US/Scorpio-Body": 1.7235601955824809,
+      "US/US-foreground": 4.850509246279254,
+      "US/beta Sco": -0.08950835525191825,
+      "US/delta Sco": 0.8979587476438025,
+      "US/nu Sco": -4.670305569643597,
+      "US/rho Oph/L1688": 9.073552860434646,
+      "US/rho Sco": 1.2514331939740233,
+      "US/sigma Sco": -2.7491401550446977
+     },
+     "held": true,
+     "perm": {
+      "observed": 41.45429812648153,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 1.1988015714225015,
+      "sequential": true,
+      "null_median": -6.445546672687618,
+      "null_max": 35.57685408702729,
+      "n_groups": 28
+     }
+    },
+    "S2": {
+     "delta": 56.30068788388476,
+     "se": 4.777975476123249,
+     "boot_ci": [
+      25.44059294873447,
+      93.43914767615153
+     ],
+     "groups_better": 21,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.5006508972547519,
+      "Cham/Chamaeleon-2": 2.120425929841522,
+      "CrA/CrA-Main": -0.07714183148078196,
+      "CrA/CrA-North": 0.4396702784025974,
+      "LCC/Acrux": 0.13170281090989877,
+      "LCC/Musca-foreground": -0.038793794415522,
+      "LCC/epsilon Cham": -0.37575774465418893,
+      "LCC/sigma Cen": 6.83680225609381,
+      "Pipe/Pipe-North": -1.2913983982466115,
+      "Pipe/theta Oph": 0.4159997909535069,
+      "UCL/Libra-South": 3.6570966936491134,
+      "UCL/Lupus 1-4": 3.0973670535495694,
+      "UCL/UPK606": 0.43099936537382666,
+      "UCL/V1062-Sco": 1.763411290045745,
+      "UCL/e Lup": 4.147552553902285,
+      "UCL/nu Cen": 12.198144693218277,
+      "UCL/nu Lup": 3.4978898603239537,
+      "UCL/phi Lup": 7.9027534100708206,
+      "UCL/rho Lup": 1.1415435961323388,
+      "US/Antares": -0.9299532854470614,
+      "US/Scorpio-Body": 1.1875058867570192,
+      "US/US-foreground": 3.6263862096421215,
+      "US/beta Sco": 0.09765876141512832,
+      "US/delta Sco": 0.8762679138382704,
+      "US/nu Sco": -1.8736768747190995,
+      "US/rho Oph/L1688": 7.186792015396259,
+      "US/rho Sco": 0.8915793104043074,
+      "US/sigma Sco": -1.2607907643270915
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": 7.734586917409146,
+     "se": 4.5754243716527006,
+     "boot_ci": [
+      -6.988441846321262,
+      22.144752696784057
+     ],
+     "groups_better": 19,
+     "n_groups": 28,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.5165923645295548,
+      "Cham/Chamaeleon-2": -0.8642311418019025,
+      "CrA/CrA-Main": -0.924515374406263,
+      "CrA/CrA-North": -0.34878576345119877,
+      "LCC/Acrux": -0.4415538270575045,
+      "LCC/Musca-foreground": 0.16005661186334885,
+      "LCC/epsilon Cham": 0.7169009109415236,
+      "LCC/sigma Cen": 1.8080570507838558,
+      "Pipe/Pipe-North": 0.19974652527609066,
+      "Pipe/theta Oph": 0.02155612193515608,
+      "UCL/Libra-South": 0.2123402272828021,
+      "UCL/Lupus 1-4": 0.9041376047739378,
+      "UCL/UPK606": -0.3778062294683084,
+      "UCL/V1062-Sco": -1.3966930292533428,
+      "UCL/e Lup": -0.006236755359735918,
+      "UCL/nu Cen": 2.920252657474463,
+      "UCL/nu Lup": 0.25918312245562347,
+      "UCL/phi Lup": 0.954332827866236,
+      "UCL/rho Lup": 0.3409351082772569,
+      "US/Antares": 0.14389397458386055,
+      "US/Scorpio-Body": 0.7854613077543436,
+      "US/US-foreground": 0.8521446819871308,
+      "US/beta Sco": 0.9929781212722603,
+      "US/delta Sco": 1.9220343976290875,
+      "US/nu Sco": 3.4891659590521233,
+      "US/rho Oph/L1688": -4.468128313807635,
+      "US/rho Sco": 0.09799112989515385,
+      "US/sigma Sco": -0.7352233536187718
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.01786889519976555,
+     0.0017904805815858636,
+     0.17833056607483366
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.015825754885477106,
+     "predicted": 0.962190721805632,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": 0.00010062856008129365,
+     "predicted": 0.9997549557421739,
+     "observed": 1.0935818260182504,
+     "agree": false
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.06453268285264158,
+     "predicted": 1.1701888364828337,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": -0.018914187806987975,
+     "predicted": 1.0471417076783267,
+     "observed": 1.2254106759046062,
+     "agree": true
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": true
+  },
+  "S0 joint": {
+   "scale": "S0 joint",
+   "orion": {
+    "n_groups": 15,
+    "age_odds_per_dex": [
+     0.039030922869611615,
+     0.0007660373986836055,
+     1.9886926443427893
+    ],
+    "beta": -3.2434010529343458,
+    "S1": {
+     "delta": 8.617360324613939,
+     "se": 1.5713519865608194,
+     "boot_ci": [
+      2.2474588690469752,
+      16.532541587959624
+     ],
+     "groups_better": 11,
+     "n_groups": 15,
+     "per_group": {
+      "22Ori": 0.7332845353145697,
+      "25Ori": 3.2394623342779907,
+      "B30": 0.09412390193116199,
+      "B35": 0.8367327664332496,
+      "deltaOri": 0.2657637708142493,
+      "epsilonOri": 0.29078939378370516,
+      "etaOri": 2.072309350932454,
+      "l1641N": -0.11277707112277827,
+      "lambdaOri": -0.13831277844171302,
+      "ngc1981": 0.2445200718666078,
+      "onc": 0.017649440321334225,
+      "oriCC": 0.03806342839382847,
+      "oriDS": -0.1627162275457027,
+      "psi2Ori": 1.412508172407708,
+      "zetaOri": -0.21404076475272643
+     },
+     "held": true,
+     "perm": {
+      "observed": 5.270679828976993,
+      "n_perm": 400,
+      "n_ge": 5,
+      "p": 0.014962593516209476,
+      "sigma_fixed": 0.9774142763275875,
+      "sequential": true,
+      "null_median": -0.6084247554946365,
+      "null_max": 7.441160068744345,
+      "n_groups": 15
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 24,
+    "S1": {
+     "delta": 103.24428184659234,
+     "se": 14.261093168797512,
+     "boot_ci": [
+      59.77627199216008,
+      152.8347351036009
+     ],
+     "groups_better": 20,
+     "n_groups": 24,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.492747357676033,
+      "Cham/Chamaeleon-2": 7.976669933062248,
+      "CrA/CrA-Main": -0.023394428599537137,
+      "CrA/CrA-North": 1.6858991849211569,
+      "LCC/Acrux": 0.31658549825085697,
+      "LCC/Musca-foreground": -0.31617867525801324,
+      "LCC/sigma Cen": 12.246933160640172,
+      "UCL/Lupus 1-4": 6.845183063506737,
+      "UCL/UPK606": 0.7634317318322102,
+      "UCL/V1062-Sco": 4.2972966380143856,
+      "UCL/e Lup": 8.429121567910988,
+      "UCL/nu Cen": 18.295231502733678,
+      "UCL/nu Lup": 6.648859441535771,
+      "UCL/phi Lup": 12.512435009472622,
+      "UCL/rho Lup": 2.433270617875833,
+      "US/Antares": 4.028951368646396,
+      "US/Scorpio-Body": 3.406353654614348,
+      "US/US-foreground": 6.634436335844073,
+      "US/beta Sco": -1.6765566141951957,
+      "US/delta Sco": 1.0862226421948769,
+      "US/nu Sco": 1.0316483456952026,
+      "US/rho Oph/L1688": 2.6981701690446496,
+      "US/rho Sco": 2.310223244651721,
+      "US/sigma Sco": 2.1062358118731885
+     },
+     "held": true,
+     "perm": {
+      "observed": 80.04462505028891,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 1.1379998937370999,
+      "sequential": true,
+      "null_median": -6.982366072348632,
+      "null_max": 35.362540987123076,
+      "n_groups": 24
+     }
+    },
+    "S2": {
+     "delta": 103.09319331210698,
+     "se": 9.42367915577903,
+     "boot_ci": [
+      62.01072879334014,
+      152.47052766291282
+     ],
+     "groups_better": 21,
+     "n_groups": 24,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.5765289921972147,
+      "Cham/Chamaeleon-2": 6.180051533424405,
+      "CrA/CrA-Main": 0.10786106419359341,
+      "CrA/CrA-North": 1.5277653629685621,
+      "LCC/Acrux": 0.35098445056230765,
+      "LCC/Musca-foreground": -0.2715074304347343,
+      "LCC/sigma Cen": 11.698917499619618,
+      "UCL/Lupus 1-4": 4.731895807525942,
+      "UCL/UPK606": 0.8103836019681157,
+      "UCL/V1062-Sco": 3.912908702597317,
+      "UCL/e Lup": 7.343278430457095,
+      "UCL/nu Cen": 18.401880974755798,
+      "UCL/nu Lup": 5.9882482100520615,
+      "UCL/phi Lup": 12.577435611116814,
+      "UCL/rho Lup": 2.140230857279238,
+      "US/Antares": 3.6365267537078925,
+      "US/Scorpio-Body": 2.918268107852011,
+      "US/US-foreground": 6.315666354672356,
+      "US/beta Sco": -0.21477514424775693,
+      "US/delta Sco": 0.35786665272708984,
+      "US/nu Sco": 1.112505060694941,
+      "US/rho Oph/L1688": 9.783032882424965,
+      "US/rho Sco": 2.291395207735165,
+      "US/sigma Sco": 1.9689017526513963
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": -9.802323518118975,
+     "se": 3.8993691960618064,
+     "boot_ci": [
+      -38.176489932280234,
+      8.343099679536271
+     ],
+     "groups_better": 12,
+     "n_groups": 24,
+     "per_group": {
+      "Cham/Chamaeleon-1": 1.1590915693118033,
+      "Cham/Chamaeleon-2": -0.7169448585628488,
+      "CrA/CrA-Main": -0.7307751921853544,
+      "CrA/CrA-North": -0.2574605050834827,
+      "LCC/Acrux": -0.3245554049276398,
+      "LCC/Musca-foreground": 0.12502123602404558,
+      "LCC/sigma Cen": 0.700885342921042,
+      "UCL/Lupus 1-4": 0.6965239108618285,
+      "UCL/UPK606": -0.290230715287773,
+      "UCL/V1062-Sco": -1.0073862798703312,
+      "UCL/e Lup": -0.18428122383053913,
+      "UCL/nu Cen": 1.0961737277244588,
+      "UCL/nu Lup": -0.1045232189189059,
+      "UCL/phi Lup": 0.48134164049878003,
+      "UCL/rho Lup": 0.09568681180302802,
+      "US/Antares": 0.11823874043344318,
+      "US/Scorpio-Body": 0.2183398696777769,
+      "US/US-foreground": 0.18686098026286324,
+      "US/beta Sco": 1.2664909976643481,
+      "US/delta Sco": 1.847473179501337,
+      "US/nu Sco": -0.3748425288490167,
+      "US/rho Oph/L1688": -12.409668702685074,
+      "US/rho Sco": -0.03275334118945946,
+      "US/sigma Sco": -1.3610295534133041
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.009097238664057712,
+     0.003241364501623976,
+     0.025532380350732714
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.01160187006803367,
+     "predicted": 0.9630696751749926,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": -0.0324193065280416,
+     "predicted": 1.1108759107534074,
+     "observed": 1.0935818260182504,
+     "agree": true
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.08729362473929289,
+     "predicted": 1.3272753532551602,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": 2.2191545778040728e-16,
+     "predicted": 0.9999999999999992,
+     "observed": 1.2254106759046062,
+     "agree": false
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": true
+  },
+  "S0 hr": {
+   "scale": "S0 hr",
+   "orion": {
+    "n_groups": 7,
+    "age_odds_per_dex": [
+     0.027652464797856744,
+     0.0004639656290778876,
+     1.6480936549468839
+    ],
+    "beta": -3.5880404122071456,
+    "S1": {
+     "delta": 10.210580288930572,
+     "se": 1.114305043502767,
+     "boot_ci": [
+      2.268222959032774,
+      19.109780634875865
+     ],
+     "groups_better": 6,
+     "n_groups": 7,
+     "per_group": {
+      "25Ori": 4.043066904292048,
+      "B30": 0.0738117412725908,
+      "etaOri": 3.2151326214448837,
+      "lambdaOri": 0.17531165832286566,
+      "onc": -0.34207890208043235,
+      "oriCC": 0.06445929834322225,
+      "psi2Ori": 2.980876967335392
+     },
+     "held": true,
+     "perm": {
+      "observed": 3.2767771925869686,
+      "n_perm": 400,
+      "n_ge": 4,
+      "p": 0.012468827930174564,
+      "sigma_fixed": 1.1928478734268737,
+      "sequential": true,
+      "null_median": -0.6540532036302195,
+      "null_max": 4.043748789651814,
+      "n_groups": 7
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 24,
+    "S1": {
+     "delta": 103.24428184659234,
+     "se": 14.261093168797512,
+     "boot_ci": [
+      60.95054601096384,
+      153.58138812787087
+     ],
+     "groups_better": 20,
+     "n_groups": 24,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.492747357676033,
+      "Cham/Chamaeleon-2": 7.976669933062248,
+      "CrA/CrA-Main": -0.023394428599537137,
+      "CrA/CrA-North": 1.6858991849211569,
+      "LCC/Acrux": 0.31658549825085697,
+      "LCC/Musca-foreground": -0.31617867525801324,
+      "LCC/sigma Cen": 12.246933160640172,
+      "UCL/Lupus 1-4": 6.845183063506737,
+      "UCL/UPK606": 0.7634317318322102,
+      "UCL/V1062-Sco": 4.2972966380143856,
+      "UCL/e Lup": 8.429121567910988,
+      "UCL/nu Cen": 18.295231502733678,
+      "UCL/nu Lup": 6.648859441535771,
+      "UCL/phi Lup": 12.512435009472622,
+      "UCL/rho Lup": 2.433270617875833,
+      "US/Antares": 4.028951368646396,
+      "US/Scorpio-Body": 3.406353654614348,
+      "US/US-foreground": 6.634436335844073,
+      "US/beta Sco": -1.6765566141951957,
+      "US/delta Sco": 1.0862226421948769,
+      "US/nu Sco": 1.0316483456952026,
+      "US/rho Oph/L1688": 2.6981701690446496,
+      "US/rho Sco": 2.310223244651721,
+      "US/sigma Sco": 2.1062358118731885
+     },
+     "held": true,
+     "perm": {
+      "observed": 80.04462505028891,
+      "n_perm": 400,
+      "n_ge": 0,
+      "p": 0.0024937655860349127,
+      "sigma_fixed": 1.1379998937370999,
+      "sequential": true,
+      "null_median": -7.037976776071128,
+      "null_max": 33.20362924617331,
+      "n_groups": 24
+     }
+    },
+    "S2": {
+     "delta": 106.77236208125373,
+     "se": 10.517874313370868,
+     "boot_ci": [
+      63.91616701551276,
+      153.3541791855185
+     ],
+     "groups_better": 21,
+     "n_groups": 24,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.5883642285298636,
+      "Cham/Chamaeleon-2": 6.797229098449049,
+      "CrA/CrA-Main": 0.10311042726969613,
+      "CrA/CrA-North": 1.5972593555800123,
+      "LCC/Acrux": 0.3482974881652479,
+      "LCC/Musca-foreground": -0.30061848871518804,
+      "LCC/sigma Cen": 12.007378034992083,
+      "UCL/Lupus 1-4": 5.562931161748391,
+      "UCL/UPK606": 0.8052155156620616,
+      "UCL/V1062-Sco": 4.070969125136836,
+      "UCL/e Lup": 7.7496954014560595,
+      "UCL/nu Cen": 18.68393839928809,
+      "UCL/nu Lup": 6.24105209227706,
+      "UCL/phi Lup": 12.765130051080543,
+      "UCL/rho Lup": 2.2494923236401245,
+      "US/Antares": 3.8122779291036633,
+      "US/Scorpio-Body": 3.0897465769513177,
+      "US/US-foreground": 6.47959757409984,
+      "US/beta Sco": -0.39620674634053027,
+      "US/delta Sco": 0.4856587563541412,
+      "US/nu Sco": 1.159561895089752,
+      "US/rho Oph/L1688": 9.64627094081022,
+      "US/rho Sco": 2.3327081397185276,
+      "US/sigma Sco": 2.070031257966577
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": -9.802323518118975,
+     "se": 3.8993691960618064,
+     "boot_ci": [
+      -37.920470815339854,
+      8.248857306787375
+     ],
+     "groups_better": 12,
+     "n_groups": 24,
+     "per_group": {
+      "Cham/Chamaeleon-1": 1.1590915693118033,
+      "Cham/Chamaeleon-2": -0.7169448585628488,
+      "CrA/CrA-Main": -0.7307751921853544,
+      "CrA/CrA-North": -0.2574605050834827,
+      "LCC/Acrux": -0.3245554049276398,
+      "LCC/Musca-foreground": 0.12502123602404558,
+      "LCC/sigma Cen": 0.700885342921042,
+      "UCL/Lupus 1-4": 0.6965239108618285,
+      "UCL/UPK606": -0.290230715287773,
+      "UCL/V1062-Sco": -1.0073862798703312,
+      "UCL/e Lup": -0.18428122383053913,
+      "UCL/nu Cen": 1.0961737277244588,
+      "UCL/nu Lup": -0.1045232189189059,
+      "UCL/phi Lup": 0.48134164049878003,
+      "UCL/rho Lup": 0.09568681180302802,
+      "US/Antares": 0.11823874043344318,
+      "US/Scorpio-Body": 0.2183398696777769,
+      "US/US-foreground": 0.18686098026286324,
+      "US/beta Sco": 1.2664909976643481,
+      "US/delta Sco": 1.847473179501337,
+      "US/nu Sco": -0.3748425288490167,
+      "US/rho Oph/L1688": -12.409668702685074,
+      "US/rho Sco": -0.03275334118945946,
+      "US/sigma Sco": -1.3610295534133041
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.009097238664057712,
+     0.003241364501623976,
+     0.025532380350732714
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.025332139082501814,
+     "predicted": 0.9131156475673441,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": -0.0324193065280416,
+     "predicted": 1.1233572900899726,
+     "observed": 1.0935818260182504,
+     "agree": true
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.08729362473929289,
+     "predicted": 1.3678129170318025,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": 2.2191545778040728e-16,
+     "predicted": 0.9999999999999992,
+     "observed": 1.2254106759046062,
+     "agree": false
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": true,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": true
+  },
+  "S34 joint": {
+   "scale": "S34 joint",
+   "orion": {
+    "n_groups": 3,
+    "age_odds_per_dex": [
+     1.0245731741390758,
+     0.0094746638368169,
+     110.79550760273669
+    ],
+    "beta": 0.02427611039129898,
+    "S1": {
+     "delta": -0.14580224971541328,
+     "se": 0.08361347428828157,
+     "boot_ci": [
+      -0.3567500517784937,
+      0.018411535111708247
+     ],
+     "groups_better": 1,
+     "n_groups": 3,
+     "per_group": {
+      "etaOri": -0.11891668392616457,
+      "onc": 0.0061371783705694155,
+      "oriCC": -0.033022744159818124
+     },
+     "held": false,
+     "perm": {
+      "observed": -0.1530190332559316,
+      "n_perm": 40,
+      "n_ge": 19,
+      "p": 0.475,
+      "sigma_fixed": 0.8164719365338042,
+      "sequential": true,
+      "null_median": -0.18637478858564338,
+      "null_max": 0.20018109596805067,
+      "n_groups": 3
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 5,
+    "S1": {
+     "delta": -0.05701782171996247,
+     "se": 0.2136577975110254,
+     "boot_ci": [
+      -0.25975169276613697,
+      0.10308815636082745
+     ],
+     "groups_better": 3,
+     "n_groups": 5,
+     "per_group": {
+      "LCC/Acrux": 0.006200559745173393,
+      "LCC/sigma Cen": 0.03896034696611553,
+      "UCL/V1062-Sco": 0.002702919457529762,
+      "UCL/nu Cen": -0.08838584389373216,
+      "UCL/phi Lup": -0.01649580399504889
+     },
+     "held": false,
+     "perm": {
+      "observed": -0.05701782171996247,
+      "n_perm": 40,
+      "n_ge": 14,
+      "p": 0.35,
+      "sigma_fixed": 0.02,
+      "sequential": true,
+      "null_median": -0.0764300104226606,
+      "null_max": 0.051939919776645284,
+      "n_groups": 5
+     }
+    },
+    "S2": {
+     "delta": 0.0036389221747028574,
+     "se": 0.009194646265645307,
+     "boot_ci": [
+      -0.005000620491772105,
+      0.01227846484117782
+     ],
+     "groups_better": 3,
+     "n_groups": 5,
+     "per_group": {
+      "LCC/Acrux": 0.00025997160282097663,
+      "LCC/sigma Cen": 0.002783646039788255,
+      "UCL/V1062-Sco": 0.0032256005793901664,
+      "UCL/nu Cen": -0.0020120457065218485,
+      "UCL/phi Lup": -0.0006182503407746922
+     },
+     "held": false
+    },
+    "S3": {
+     "delta": 0.20615155119806916,
+     "se": 1.6166950997265561,
+     "boot_ci": [
+      -4.991202333105702,
+      4.566624926967858
+     ],
+     "groups_better": 3,
+     "n_groups": 5,
+     "per_group": {
+      "LCC/Acrux": -0.2879100842562274,
+      "LCC/sigma Cen": 1.152116443750356,
+      "UCL/V1062-Sco": -1.9518028975332764,
+      "UCL/nu Cen": 0.9686439502299296,
+      "UCL/phi Lup": 0.32510413900728746
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     1.8584627076453286,
+     0.03327489805352096,
+     103.7984738571704
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": -0.0018723987010740755,
+     "predicted": 0.999954546475479,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": NaN,
+     "predicted": NaN,
+     "observed": 1.0935818260182504,
+     "agree": false
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.0037275800048969646,
+     "predicted": 0.9999095129505088,
+     "observed": 1.8327377670480465,
+     "agree": false
+    },
+    "Taurus": {
+     "slope_logage_per_sd": NaN,
+     "predicted": NaN,
+     "observed": 1.2254106759046062,
+     "agree": false
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": false,
+    "2 Sco-Cen S1 permutation p < 0.05": false,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": false,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": false
+  },
+  "S34 hr": {
+   "scale": "S34 hr",
+   "orion": {
+    "n_groups": 6,
+    "age_odds_per_dex": [
+     0.09882797301033727,
+     0.0012072389651209606,
+     8.090335494061312
+    ],
+    "beta": -2.3143745866663874,
+    "S1": {
+     "delta": 2.0450541340512656,
+     "se": 0.6672585055702606,
+     "boot_ci": [
+      -0.8439382385267906,
+      6.0316910025468955
+     ],
+     "groups_better": 3,
+     "n_groups": 6,
+     "per_group": {
+      "25Ori": 0.2961193468086144,
+      "B30": -0.03267497368563847,
+      "etaOri": 1.951178096413024,
+      "lambdaOri": 0.22765276028838166,
+      "onc": -0.38040002247819615,
+      "oriCC": -0.01682107329491994
+     },
+     "held": false,
+     "perm": {
+      "observed": -0.3343710242356689,
+      "n_perm": 40,
+      "n_ge": 26,
+      "p": 0.65,
+      "sigma_fixed": 1.1481927104133762,
+      "sequential": true,
+      "null_median": -0.19975054536335055,
+      "null_max": 1.0569047844047148,
+      "n_groups": 6
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 5,
+    "S1": {
+     "delta": -0.05701782171996247,
+     "se": 0.2136577975110254,
+     "boot_ci": [
+      -0.25634149348568436,
+      0.10658579664847108
+     ],
+     "groups_better": 3,
+     "n_groups": 5,
+     "per_group": {
+      "LCC/Acrux": 0.006200559745173393,
+      "LCC/sigma Cen": 0.03896034696611553,
+      "UCL/V1062-Sco": 0.002702919457529762,
+      "UCL/nu Cen": -0.08838584389373216,
+      "UCL/phi Lup": -0.01649580399504889
+     },
+     "held": false,
+     "perm": {
+      "observed": -0.05701782171996247,
+      "n_perm": 40,
+      "n_ge": 15,
+      "p": 0.375,
+      "sigma_fixed": 0.02,
+      "sequential": true,
+      "null_median": -0.07480320031218154,
+      "null_max": 0.0727229611383347,
+      "n_groups": 5
+     }
+    },
+    "S2": {
+     "delta": -0.7854753059237232,
+     "se": 0.885960485381885,
+     "boot_ci": [
+      -1.6789179586203589,
+      0.0531625310152833
+     ],
+     "groups_better": 1,
+     "n_groups": 5,
+     "per_group": {
+      "LCC/Acrux": -0.02702717568267911,
+      "LCC/sigma Cen": -0.43278127729064403,
+      "UCL/V1062-Sco": -0.3657617062993813,
+      "UCL/nu Cen": -0.014812420449045516,
+      "UCL/phi Lup": 0.05490727379802672
+     },
+     "held": false
+    },
+    "S3": {
+     "delta": 0.20615155119806916,
+     "se": 1.6166950997265561,
+     "boot_ci": [
+      -4.991202333105702,
+      4.566624926967858
+     ],
+     "groups_better": 3,
+     "n_groups": 5,
+     "per_group": {
+      "LCC/Acrux": -0.2879100842562274,
+      "LCC/sigma Cen": 1.152116443750356,
+      "UCL/V1062-Sco": -1.9518028975332764,
+      "UCL/nu Cen": 0.9686439502299296,
+      "UCL/phi Lup": 0.32510413900728746
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     1.8584627076453286,
+     0.03327489805352096,
+     103.7984738571704
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.024300584305777022,
+     "predicted": 0.9453116147761758,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": NaN,
+     "predicted": NaN,
+     "observed": 1.0935818260182504,
+     "agree": false
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.0037275800048969646,
+     "predicted": 1.008664336382107,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": NaN,
+     "predicted": NaN,
+     "observed": 1.2254106759046062,
+     "agree": false
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": false,
+    "2 Sco-Cen S1 permutation p < 0.05": false,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": false,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": false
+  },
+  "S51 joint": {
+   "scale": "S51 joint",
+   "orion": {
+    "n_groups": 3,
+    "age_odds_per_dex": [
+     0.9009740049673663,
+     0.008922263953020475,
+     90.98073783752275
+    ],
+    "beta": -0.10427887310258523,
+    "S1": {
+     "delta": 0.05619766276447398,
+     "se": 0.06894591371537627,
+     "boot_ci": [
+      -0.032595630843413506,
+      0.13203715712761538
+     ],
+     "groups_better": 2,
+     "n_groups": 3,
+     "per_group": {
+      "etaOri": 0.044012385709205126,
+      "onc": 0.02305048733640669,
+      "oriCC": -0.010865210281137835
+     },
+     "held": false,
+     "perm": {
+      "observed": -0.06854845161653272,
+      "n_perm": 40,
+      "n_ge": 21,
+      "p": 0.525,
+      "sigma_fixed": 0.8164719365338042,
+      "sequential": true,
+      "null_median": -0.06854845161653272,
+      "null_max": 0.1868536872867479,
+      "n_groups": 3
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 9,
+    "S1": {
+     "delta": 28.79102474071849,
+     "se": 5.037085701212002,
+     "boot_ci": [
+      7.809605624176008,
+      58.744988538618
+     ],
+     "groups_better": 7,
+     "n_groups": 9,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.04560425888747468,
+      "CrA/CrA-North": -0.015506332913016771,
+      "LCC/Acrux": -0.08272326490700763,
+      "LCC/sigma Cen": 2.855076519995449,
+      "UCL/V1062-Sco": 0.7001318963864276,
+      "UCL/nu Cen": 5.3370154102393395,
+      "UCL/nu Lup": 1.8109290229619726,
+      "UCL/phi Lup": 3.476634021555122,
+      "US/delta Sco": 14.663863208512726
+     },
+     "held": true,
+     "perm": {
+      "observed": 14.802159566511012,
+      "n_perm": 400,
+      "n_ge": 1,
+      "p": 0.004987531172069825,
+      "sigma_fixed": 0.6369873376384483,
+      "sequential": true,
+      "null_median": -2.036300468521362,
+      "null_max": 17.007688608553334,
+      "n_groups": 9
+     }
+    },
+    "S2": {
+     "delta": 1.8393191024337643,
+     "se": 0.25575057093794223,
+     "boot_ci": [
+      0.4049401541775612,
+      4.008212891224156
+     ],
+     "groups_better": 8,
+     "n_groups": 9,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.016717378847355514,
+      "CrA/CrA-North": 0.0026645026866872444,
+      "LCC/Acrux": 0.00018612950482072357,
+      "LCC/sigma Cen": 0.14869008594581867,
+      "UCL/V1062-Sco": 0.0282767099176227,
+      "UCL/nu Cen": 0.3754321616759906,
+      "UCL/nu Lup": 0.07218684104340904,
+      "UCL/phi Lup": 0.21326883898823182,
+      "US/delta Sco": 1.015331211518539
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": 3.990174390537001,
+     "se": 3.629301028939852,
+     "boot_ci": [
+      -4.297577643355647,
+      11.696838262909317
+     ],
+     "groups_better": 5,
+     "n_groups": 9,
+     "per_group": {
+      "Cham/Chamaeleon-1": 2.2581633525810263,
+      "CrA/CrA-North": -0.43593432072153604,
+      "LCC/Acrux": -0.4955649393088967,
+      "LCC/sigma Cen": 2.1395132745502963,
+      "UCL/V1062-Sco": -2.3911369001117686,
+      "UCL/nu Cen": 1.478359959938832,
+      "UCL/nu Lup": -0.13792911464522312,
+      "UCL/phi Lup": 0.9290118358720656,
+      "US/delta Sco": 0.6456912423822059
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.03397356500949865,
+     0.010921403552828198,
+     0.10568267291576633
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": -0.005123382277780845,
+     "predicted": 1.0005344032729773,
+     "observed": 0.650567022591273,
+     "agree": false
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": 8.93160219546545e-16,
+     "predicted": 0.9999999999999999,
+     "observed": 1.0935818260182504,
+     "agree": false
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.049620769432288395,
+     "predicted": 1.005187808235922,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": NaN,
+     "predicted": NaN,
+     "observed": 1.2254106759046062,
+     "agree": false
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 Orion sign agrees": false
+   },
+   "planned_hold": false
+  },
+  "S51 hr": {
+   "scale": "S51 hr",
+   "orion": {
+    "n_groups": 5,
+    "age_odds_per_dex": [
+     0.21409395665106973,
+     0.002103325445321175,
+     21.792263473288116
+    ],
+    "beta": -1.5413403105430807,
+    "S1": {
+     "delta": 1.2044358888980544,
+     "se": 0.4064006155696423,
+     "boot_ci": [
+      -0.5093616071676061,
+      3.8956100131034943
+     ],
+     "groups_better": 3,
+     "n_groups": 5,
+     "per_group": {
+      "25Ori": -0.12070428496840485,
+      "B30": 0.0130505758321951,
+      "etaOri": 1.2916889512239387,
+      "lambdaOri": 0.18069997490491235,
+      "onc": -0.16029932809458658
+     },
+     "held": false,
+     "perm": {
+      "observed": -0.5838132726163622,
+      "n_perm": 40,
+      "n_ge": 28,
+      "p": 0.7,
+      "sigma_fixed": 1.4181952469915518,
+      "sequential": true,
+      "null_median": -0.1436071427329752,
+      "null_max": 0.7782309259817685,
+      "n_groups": 5
+     }
+    }
+   },
+   "scocen": {
+    "n_groups": 9,
+    "S1": {
+     "delta": 28.79102474071849,
+     "se": 5.037085701212002,
+     "boot_ci": [
+      7.863234769492826,
+      58.51292365054314
+     ],
+     "groups_better": 7,
+     "n_groups": 9,
+     "per_group": {
+      "Cham/Chamaeleon-1": 0.04560425888747468,
+      "CrA/CrA-North": -0.015506332913016771,
+      "LCC/Acrux": -0.08272326490700763,
+      "LCC/sigma Cen": 2.855076519995449,
+      "UCL/V1062-Sco": 0.7001318963864276,
+      "UCL/nu Cen": 5.3370154102393395,
+      "UCL/nu Lup": 1.8109290229619726,
+      "UCL/phi Lup": 3.476634021555122,
+      "US/delta Sco": 14.663863208512726
+     },
+     "held": true,
+     "perm": {
+      "observed": 14.802159566511012,
+      "n_perm": 400,
+      "n_ge": 3,
+      "p": 0.00997506234413965,
+      "sigma_fixed": 0.6369873376384483,
+      "sequential": true,
+      "null_median": -2.137092877445774,
+      "null_max": 15.513634199918954,
+      "n_groups": 9
+     }
+    },
+    "S2": {
+     "delta": 22.657271120426767,
+     "se": 3.7710632427180237,
+     "boot_ci": [
+      5.122808114397926,
+      47.88560272325598
+     ],
+     "groups_better": 7,
+     "n_groups": 9,
+     "per_group": {
+      "Cham/Chamaeleon-1": -0.1620754040392563,
+      "CrA/CrA-North": 0.03244378741885591,
+      "LCC/Acrux": -0.012358775264659415,
+      "LCC/sigma Cen": 1.9065950722418208,
+      "UCL/V1062-Sco": 0.3857750126418866,
+      "UCL/nu Cen": 4.167419442680268,
+      "UCL/nu Lup": 1.0485118125048682,
+      "UCL/phi Lup": 2.542771310194973,
+      "US/delta Sco": 12.748188862048007
+     },
+     "held": true
+    },
+    "S3": {
+     "delta": 3.990174390537001,
+     "se": 3.629301028939852,
+     "boot_ci": [
+      -4.410322864330294,
+      11.637856808832693
+     ],
+     "groups_better": 5,
+     "n_groups": 9,
+     "per_group": {
+      "Cham/Chamaeleon-1": 2.2581633525810263,
+      "CrA/CrA-North": -0.43593432072153604,
+      "LCC/Acrux": -0.4955649393088967,
+      "LCC/sigma Cen": 2.1395132745502963,
+      "UCL/V1062-Sco": -2.3911369001117686,
+      "UCL/nu Cen": 1.478359959938832,
+      "UCL/nu Lup": -0.13792911464522312,
+      "UCL/phi Lup": 0.9290118358720656,
+      "US/delta Sco": 0.6456912423822059
+     },
+     "held": false
+    },
+    "age_odds_per_dex": [
+     0.03397356500949865,
+     0.010921403552828198,
+     0.10568267291576633
+    ]
+   },
+   "signs": {
+    "Orion": {
+     "slope_logage_per_sd": 0.029194039265352745,
+     "predicted": 0.9559994420627602,
+     "observed": 0.650567022591273,
+     "agree": true
+    },
+    "Upper Sco": {
+     "slope_logage_per_sd": 8.93160219546545e-16,
+     "predicted": 0.9999999999999986,
+     "observed": 1.0935818260182504,
+     "agree": false
+    },
+    "Sco-Cen": {
+     "slope_logage_per_sd": -0.049620769432288395,
+     "predicted": 1.0794832907576222,
+     "observed": 1.8327377670480465,
+     "agree": true
+    },
+    "Taurus": {
+     "slope_logage_per_sd": NaN,
+     "predicted": NaN,
+     "observed": 1.2254106759046062,
+     "agree": false
+    }
+   },
+   "criteria": {
+    "1 Sco-Cen S2 held": true,
+    "2 Sco-Cen S1 permutation p < 0.05": true,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 signs agree in every region": false
+   },
+   "holds": false,
+   "planned": {
+    "1 Sco-Cen S2 held": true,
+    "3 Orion S1 permutation p < 0.05": false,
+    "4 Orion sign agrees": true
+   },
+   "planned_hold": false
+  }
  }
 }

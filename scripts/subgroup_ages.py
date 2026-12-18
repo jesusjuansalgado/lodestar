@@ -21,6 +21,8 @@ Isochrone ages of the subgroups of Orion, Sco-Cen and Taurus on several model sc
     python scripts/subgroup_ages.py phot       DR4 photometry of all members (cached, data/phot_dr4_{region}.ecsv)
     python scripts/subgroup_ages.py fit        all subgroups, sets and diagrams -> data/results_subgroup_ages.json
     python scripts/subgroup_ages.py validate   V1-V4 of the plan, appended to the results file
+    python scripts/subgroup_ages.py second     second pass: joint colour fit (all regions) and HR-diagram ages
+                                               (Orion, Kounkel et al. 2018 APOGEE Teff and Fbol), added to the file
 """
 import gzip
 import io
@@ -361,6 +363,233 @@ def fit():
     log("wrote data/results_subgroup_ages.json")
 
 
+# ------------------------------------------------------------------ second pass: joint colours, HR diagram
+
+def ll_grid(mg, col, ecol, grid, diagram, av_grid, fixed):
+    """Log-likelihood maximised over sigma_int, f_b, f_out, for every (age, A_V): shape (n_age, n_av)."""
+    ext_col = EXT["BP"] - EXT["RP"] if diagram == "bp_rp" else EXT["G"] - EXT["RP"]
+    ages = grid.log_ages
+    LL = np.full((len(ages), len(av_grid)), -np.inf)
+    sel = fixed
+    for i, la in enumerate(ages):
+        for a, av in enumerate(av_grid):
+            m0 = mg[sel] - EXT["G"] * av
+            c0 = col[sel] - ext_col * av
+            ds = (c0 - grid.colour(m0, la, diagram))[None, :]
+            db = (c0 - grid.colour(m0 + BIN_SHIFT, la, diagram))[None, :]
+            var = ecol[sel][None, :] ** 2 + SIG_GRID[:, None] ** 2
+            ns = np.where(np.isnan(ds), 0.0, np.exp(-0.5 * np.nan_to_num(ds) ** 2 / var) / np.sqrt(2 * np.pi * var))
+            nb = np.where(np.isnan(db), 0.0, np.exp(-0.5 * np.nan_to_num(db) ** 2 / var) / np.sqrt(2 * np.pi * var))
+            for fb in FB_GRID:
+                for fo in FO_GRID:
+                    ll = np.sum(np.log((1 - fb - fo) * ns + fb * nb + max(fo, 1e-3) / OUT_RANGE), axis=1)
+                    LL[i, a] = max(LL[i, a], float(ll.max()))
+    return ages, LL
+
+
+def _fit_joint(args):
+    """Both colours at the same age and A_V; star set and A_V window as in _fit_one (first-pass A_V from PARSEC
+    BP-RP). Only the maximum is used."""
+    key, set_, mg, cols, ecols = args
+    P, G = GRIDS["P"], GRIDS[set_]
+    first = (mg > MG_BRIGHT) & (mg < MG_FAINT["P"])
+    if first.sum() < MIN_N:
+        return key, set_, None
+    ages, prof, best = profile(mg, cols["bp_rp"], ecols["bp_rp"], P, "bp_rp", MG_FAINT["P"], fixed=first)
+    if not np.isfinite(prof).any():
+        return key, set_, None
+    av0 = best[int(np.nanargmax(prof))]["av"]
+    m0 = mg - EXT["G"] * av0
+    narrow = set_ in ("S34", "S51")
+    margin = 0.0 if narrow else 0.5
+    bright, faint = max(MG_BRIGHT, G.mg_bright) + margin, min(MG_FAINT[set_], G.mg_faint) - margin
+    fixed = (m0 > bright) & (m0 < faint)
+    if fixed.sum() < MIN_N:
+        return key, set_, None
+    avg = np.array([av0]) if narrow else AV_GRID[(AV_GRID >= av0 - 0.5 - 1e-9) & (AV_GRID <= av0 + 0.5 + 1e-9)]
+    tot = None
+    for d in DIAGRAMS:
+        ages, LL = ll_grid(mg, cols[d], ecols[d], G, d, avg, fixed)
+        tot = LL if tot is None else tot + LL
+    i, a = np.unravel_index(int(np.nanargmax(tot)), tot.shape)
+    return key, set_, dict(log_age=float(ages[i]), age_myr=float(10 ** (ages[i] - 6)), av=float(avg[a]),
+                           n=int(fixed.sum()), at_grid_edge=bool(i in (0, len(ages) - 1)))
+
+
+# HR diagram: log L against log Teff
+HR_TEFF = (3200.0, 5500.0)
+HR_SIG_MEAS = 0.05
+HR_BIN = 0.301
+HR_OUT = 3.0
+
+
+def load_hr(set_):
+    """{log age: (mass, log Teff, log L)} for a model set."""
+    if set_ == "P":
+        txt = _read_gz("parsec_v1.2S_gaiaDR4")
+        hdr = [l for l in txt.splitlines() if l.startswith("# Zini")][0][1:].split()
+        a = np.array([l.split() for l in txt.splitlines() if l.strip() and not l.startswith("#")], float)
+        c = {k: a[:, hdr.index(k)] for k in ("logAge", "Mini", "label", "logTe", "logL")}
+        return {round(float(la), 2): (c["Mini"][s], c["logTe"][s], c["logL"][s])
+                for la in np.unique(c["logAge"]) for s in [(c["logAge"] == la) & (c["label"] <= 1)]}
+    if set_ == "B":
+        out, age, rows = {}, None, []
+        for l in _read_gz("bhac15_gaia").splitlines():
+            m = re.search(r"t \(Gyr\)\s*=\s*([0-9.]+)", l)
+            if m:
+                if age is not None and rows:
+                    out[age] = rows
+                age, rows = round(float(np.log10(float(m.group(1)) * 1e9)), 3), []
+            elif age is not None and l.strip() and not l.strip().startswith("!"):
+                v = l.split()
+                rows.append((float(v[0]), np.log10(float(v[1])), float(v[2])))
+        if age is not None and rows:
+            out[age] = rows
+        return {a: tuple(np.array(r).T) for a, r in out.items() if 5.5 <= a <= 8.0}
+    f = {"S0": "f000", "S34": "f034", "S51": "f051"}[set_]
+    out, age, rows = {}, None, []
+    for l in _read_gz(f"spots_{f}").splitlines():
+        m = re.search(r"log10 Age\(yr\) = ([0-9.]+)", l)
+        if m:
+            if age is not None and rows:
+                out[age] = rows
+            age, rows = round(float(m.group(1)), 3), []
+        elif age is not None and l.strip() and not l.startswith("#"):
+            v = l.split()
+            rows.append((float(v[1]), float(v[7]), float(v[4])))            # mass, log Teff (effective), log L
+    if age is not None and rows:
+        out[age] = rows
+    return {a: tuple(np.array(r).T) for a, r in out.items() if 5.5 <= a <= 8.0}
+
+
+class HRGrid:
+    """log L as a function of log Teff and log age (the part of each isochrone where Teff rises with mass)."""
+
+    def __init__(self, iso, age_range=(LOG_AGES.min(), LOG_AGES.max())):
+        self.ages = np.array(sorted(iso))
+        self.curves = []
+        for a in self.ages:
+            m, t, L = iso[a]
+            o = np.argsort(m)
+            t, L = t[o], L[o]
+            keep, hi = [], -np.inf
+            for i in range(len(t)):
+                if t[i] > hi + 1e-5:
+                    keep.append(i)
+                    hi = t[i]
+            self.curves.append((t[keep], L[keep]))
+        lo, hi_ = max(self.ages.min(), age_range[0]), min(self.ages.max(), age_range[1])
+        self.log_ages = LOG_AGES[(LOG_AGES >= lo - 1e-9) & (LOG_AGES <= hi_ + 1e-9)]
+        inside = [c for a, c in zip(self.ages, self.curves) if lo - 0.15 <= a <= hi_ + 0.15]
+        self.t_lo = max(c[0].min() for c in inside)
+        self.t_hi = min(c[0].max() for c in inside)
+
+    def logl(self, logt, la):
+        k = int(np.clip(np.searchsorted(self.ages, la) - 1, 0, len(self.ages) - 2))
+        a0, a1 = self.ages[k], self.ages[k + 1]
+        w = float(np.clip((la - a0) / (a1 - a0), 0.0, 1.0))
+        v = [np.interp(logt, c[0], c[1], left=np.nan, right=np.nan) for c in (self.curves[k], self.curves[k + 1])]
+        return (1 - w) * v[0] + w * v[1]
+
+
+def hr_stars():
+    """Orion Kounkel-subgroup members with APOGEE Teff and bolometric flux (Kounkel et al. 2018)."""
+    ok_ = members("orion")["orion_kounkel"]
+    k = Table.read(data("ref_kounkel2018_apogee.ecsv"))
+    m = unique(Table.read(data("orion_dr4_match.ecsv"))["dr2_source_id", "dr4_source_id"], keys="dr4_source_id")
+    d2 = dict(zip(np.ma.filled(np.ma.asarray(m["dr2_source_id"]), 0).astype(np.int64), np.asarray(m["dr4_source_id"], np.int64)))
+    kid = np.ma.filled(np.ma.asarray(k["Gaia"]), 0).astype(np.int64)
+    kt = Table({"dr4_source_id": np.array([d2.get(int(x), -1) for x in kid], np.int64),
+                "teff": np.ma.filled(np.ma.asarray(k["Teff"]).astype(float), np.nan),
+                "fbol": np.ma.filled(np.ma.asarray(k["Fbol"]).astype(float), np.nan)})
+    kt = unique(kt[kt["dr4_source_id"] > 0], keys="dr4_source_id")
+    t = join(ok_, kt, keys="dr4_source_id", join_type="inner")
+    f = lambda c: np.ma.filled(np.ma.asarray(t[c]).astype(float), np.nan)
+    plx = f("parallax")
+    ok = (plx / f("parallax_error") > 10) & (f("ruwe") < 1.4) & ~np.asarray(t["excess"], bool)
+    ok &= np.isfinite(f("teff")) & np.isfinite(f("fbol")) & (f("fbol") > 0)
+    d_cm = 1000.0 / plx * 3.0857e18
+    t["logt"] = np.log10(f("teff"))
+    t["logl"] = np.log10(4 * np.pi * d_cm ** 2 * f("fbol") * 1e-10 / 3.828e33)
+    return t[ok]
+
+
+HR_GRIDS = {}
+
+
+def _init_hr():
+    global GRIDS, HR_GRIDS
+    GRIDS = grids()
+    sp = (6.3, 7.6)
+    HR_GRIDS = {s: HRGrid(load_hr(s), sp if s.startswith("S") else (LOG_AGES.min(), LOG_AGES.max())) for s in SETS}
+
+
+def _fit_hr(args):
+    key, set_, logt, logl = args
+    G = HR_GRIDS[set_]
+    fixed = (logt > max(np.log10(HR_TEFF[0]), G.t_lo)) & (logt < min(np.log10(HR_TEFF[1]), G.t_hi))
+    if fixed.sum() < MIN_N:
+        return key, set_, None
+    x, y = logt[fixed], logl[fixed]
+    ages = G.log_ages
+    prof = np.full(len(ages), -np.inf)
+    best = [None] * len(ages)
+    var = HR_SIG_MEAS ** 2 + SIG_GRID[:, None] ** 2
+    for i, la in enumerate(ages):
+        iso = G.logl(x, la)
+        ds = (y - iso)[None, :]
+        db = (y - iso - HR_BIN)[None, :]
+        ns = np.where(np.isnan(ds), 0.0, np.exp(-0.5 * np.nan_to_num(ds) ** 2 / var) / np.sqrt(2 * np.pi * var))
+        nb = np.where(np.isnan(db), 0.0, np.exp(-0.5 * np.nan_to_num(db) ** 2 / var) / np.sqrt(2 * np.pi * var))
+        for fb in FB_GRID:
+            for fo in FO_GRID:
+                ll = np.sum(np.log((1 - fb - fo) * ns + fb * nb + max(fo, 1e-3) / HR_OUT), axis=1)
+                j = int(np.argmax(ll))
+                if ll[j] > prof[i]:
+                    prof[i] = ll[j]
+                    best[i] = dict(sigma_int=float(SIG_GRID[j]), f_b=float(fb), f_out=float(fo), n=int(fixed.sum()))
+    r = summarise(ages, prof, best)
+    if r:
+        r["teff_range"] = [float(10 ** max(np.log10(HR_TEFF[0]), G.t_lo)), float(10 ** min(np.log10(HR_TEFF[1]), G.t_hi))]
+    return key, set_, r
+
+
+def second_pass():
+    R = json.loads(Path(DATA, "results_subgroup_ages.json").read_text())
+    A = R["ages"]
+    jobs = []
+    for reg in ("scocen", "orion", "taurus"):
+        for name, t in stars(reg).items():
+            g = np.asarray(t["group"]).astype(str)
+            for x in np.unique(g):
+                s = g == x
+                if s.sum() < MIN_N or x in ("", "nan"):
+                    continue
+                for set_ in SETS:
+                    jobs.append(("joint", (f"{name}|{x}", set_, np.asarray(t["mg"])[s],
+                                           {d: np.asarray(t[d])[s] for d in DIAGRAMS},
+                                           {d: np.asarray(t[f"e_{d}"])[s] for d in DIAGRAMS})))
+    h = hr_stars()
+    g = np.asarray(h["group"]).astype(str)
+    for x in np.unique(g):
+        s = g == x
+        if s.sum() < MIN_N or x in ("", "nan"):
+            continue
+        for set_ in SETS:
+            jobs.append(("hr", (f"orion_kounkel|{x}", set_, np.asarray(h["logt"])[s], np.asarray(h["logl"])[s])))
+    log(f"second pass: {sum(1 for j in jobs if j[0] == 'joint')} joint fits, {sum(1 for j in jobs if j[0] == 'hr')} HR fits "
+        f"({len(h)} Orion stars with APOGEE Teff and Fbol)")
+    with Pool(4, initializer=_init_hr) as pool:
+        joint = pool.map(_fit_joint, [a for kind, a in jobs if kind == "joint"], chunksize=4)
+        hr = pool.map(_fit_hr, [a for kind, a in jobs if kind == "hr"], chunksize=4)
+    for key, set_, r in joint:
+        A.setdefault(key, {}).setdefault(set_, {})["joint"] = r
+    for key, set_, r in hr:
+        A.setdefault(key, {}).setdefault(set_, {})["hr"] = r
+    Path(DATA, "results_subgroup_ages.json").write_text(json.dumps(R, indent=1))
+    log("wrote data/results_subgroup_ages.json (joint and hr added)")
+
+
 # ------------------------------------------------------------------ validation
 
 def validate():
@@ -412,3 +641,5 @@ if __name__ == "__main__":
         fit()
     elif mode == "validate":
         validate()
+    elif mode == "second":
+        second_pass()

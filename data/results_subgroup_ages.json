@@ -4,15 +4,18 @@
    "n_stars": 64,
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -48,6 +51,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "av": 0.1,
+     "n": 17,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -84,6 +94,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 7.19,
+     "age_myr": 15.488166189124827,
+     "av": 0.1,
+     "n": 52,
+     "at_grid_edge": false
     }
    }
   },
@@ -123,6 +140,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "av": 1.4,
+     "n": 77,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -159,6 +183,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.62,
+     "age_myr": 4.168693834703355,
+     "av": 1.4,
+     "n": 118,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -195,11 +226,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.04,
+     "age_myr": 10.964781961431852,
+     "av": 1.4,
+     "n": 56,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": {
@@ -219,7 +258,14 @@
       6.122
      ]
     },
-    "g_rp": null
+    "g_rp": null,
+    "joint": {
+     "log_age": 7.26,
+     "age_myr": 18.197008586099827,
+     "av": 1.9,
+     "n": 11,
+     "at_grid_edge": false
+    }
    }
   },
   "scocen|Cham/Chamaeleon-2": {
@@ -258,11 +304,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.68,
+     "age_myr": 4.7863009232263805,
+     "av": 1.0,
+     "n": 18,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -298,6 +352,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.66,
+     "age_myr": 4.570881896148752,
+     "av": 1.0,
+     "n": 25,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -334,11 +395,19 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.66,
+     "age_myr": 4.570881896148752,
+     "av": 1.0,
+     "n": 29,
+     "at_grid_edge": false
     }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|CrA/CrA-Main": {
@@ -377,6 +446,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.93,
+     "age_myr": 8.51138038202376,
+     "av": 0.0,
+     "n": 23,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -413,6 +489,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.77,
+     "age_myr": 5.888436553555884,
+     "av": 0.0,
+     "n": 58,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -449,15 +532,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.97,
+     "age_myr": 9.332543007969905,
+     "av": 0.4,
+     "n": 11,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|CrA/CrA-North": {
@@ -496,11 +588,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.11,
+     "age_myr": 12.88249551693135,
+     "av": 0.6,
+     "n": 59,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -536,6 +636,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "av": 0.1,
+     "n": 115,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -572,6 +679,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.85,
+     "age_myr": 7.079457843841373,
+     "av": 0.1,
+     "n": 199,
+     "at_grid_edge": false
     }
    },
    "S51": {
@@ -592,7 +706,14 @@
       6.122
      ]
     },
-    "g_rp": null
+    "g_rp": null,
+    "joint": {
+     "log_age": 7.24,
+     "age_myr": 17.378008287493763,
+     "av": 0.3,
+     "n": 12,
+     "at_grid_edge": false
+    }
    }
   },
   "scocen|CrA/Scorpio-Sting": {
@@ -631,6 +752,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.93,
+     "age_myr": 8.51138038202376,
+     "av": 0.1,
+     "n": 72,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -667,6 +795,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.13,
+     "age_myr": 13.489628825916533,
+     "av": 0.1,
+     "n": 13,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -703,15 +838,24 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.14,
+     "age_myr": 13.803842646028839,
+     "av": 0.1,
+     "n": 36,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|LCC/Acrux": {
@@ -750,6 +894,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.01,
+     "age_myr": 10.232929922807536,
+     "av": 0.0,
+     "n": 116,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -786,6 +937,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.85,
+     "age_myr": 7.079457843841373,
+     "av": 0.0,
+     "n": 217,
+     "at_grid_edge": false
     }
    },
    "S51": {
@@ -822,6 +980,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.31,
+     "age_myr": 20.417379446695275,
+     "av": 0.3,
+     "n": 14,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -858,6 +1023,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.12,
+     "age_myr": 13.182567385564074,
+     "av": 0.6,
+     "n": 43,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -894,6 +1066,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.31,
+     "age_myr": 20.417379446695275,
+     "av": 0.3,
+     "n": 12,
+     "at_grid_edge": false
     }
    }
   },
@@ -933,6 +1112,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.84,
+     "age_myr": 6.918309709189363,
+     "av": 0.0,
+     "n": 55,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -969,6 +1155,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.05,
+     "age_myr": 11.220184543019629,
+     "av": 0.5,
+     "n": 13,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -1005,30 +1198,42 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.03,
+     "age_myr": 10.71519305237607,
+     "av": 0.1,
+     "n": 27,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|LCC/epsilon Cham": {
    "n_stars": 20,
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -1048,7 +1253,14 @@
       9.081
      ]
     },
-    "g_rp": null
+    "g_rp": null,
+    "joint": {
+     "log_age": 6.91,
+     "age_myr": 8.128305161640995,
+     "av": 0.2,
+     "n": 10,
+     "at_grid_edge": false
+    }
    },
    "B": {
     "bp_rp": {
@@ -1084,6 +1296,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.89,
+     "age_myr": 7.762471166286912,
+     "av": 0.2,
+     "n": 14,
+     "at_grid_edge": false
     }
    }
   },
@@ -1107,7 +1326,14 @@
       9.081
      ]
     },
-    "g_rp": null
+    "g_rp": null,
+    "joint": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "av": 0.4,
+     "n": 10,
+     "at_grid_edge": false
+    }
    },
    "B": {
     "bp_rp": {
@@ -1143,65 +1369,85 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.78,
+     "age_myr": 6.025595860743581,
+     "av": 0.4,
+     "n": 13,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|NE/L134/L183": {
    "n_stars": 10,
    "B": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|NE/Oph-NorthFar": {
    "n_stars": 21,
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|NE/Oph-Southeast": {
@@ -1224,7 +1470,14 @@
       9.081
      ]
     },
-    "g_rp": null
+    "g_rp": null,
+    "joint": {
+     "log_age": 7.07,
+     "age_myr": 11.748975549395302,
+     "av": 0.6,
+     "n": 10,
+     "at_grid_edge": false
+    }
    },
    "B": {
     "bp_rp": {
@@ -1260,19 +1513,29 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 7.05,
+     "age_myr": 11.220184543019629,
+     "av": 0.2,
+     "n": 42,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|LCC/sigma Cen": {
@@ -1311,6 +1574,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.33,
+     "age_myr": 21.379620895022324,
+     "av": 0.0,
+     "n": 25,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -1347,6 +1617,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.24,
+     "age_myr": 17.378008287493763,
+     "av": 0.4,
+     "n": 145,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -1383,6 +1660,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.26,
+     "age_myr": 18.197008586099827,
+     "av": 0.0,
+     "n": 16,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -1419,6 +1703,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.1,
+     "n": 427,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -1455,6 +1746,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.96,
+     "age_myr": 9.120108393559097,
+     "av": 0.0,
+     "n": 941,
+     "at_grid_edge": false
     }
    }
   },
@@ -1462,23 +1760,28 @@
    "n_stars": 15,
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|Pipe/Pipe-North": {
@@ -1517,15 +1820,24 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.04,
+     "age_myr": 10.964781961431852,
+     "av": 0.0,
+     "n": 11,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": {
@@ -1561,22 +1873,32 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 7.25,
+     "age_myr": 17.78279410038923,
+     "av": 0.3,
+     "n": 26,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|Pipe/theta Oph": {
    "n_stars": 75,
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -1612,6 +1934,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.1,
+     "n": 25,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -1648,11 +1977,19 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 7.1,
+     "age_myr": 12.589254117941662,
+     "av": 0.2,
+     "n": 56,
+     "at_grid_edge": false
     }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|UCL/Libra-South": {
@@ -1691,6 +2028,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.26,
+     "age_myr": 18.197008586099827,
+     "av": 0.2,
+     "n": 18,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -1727,49 +2071,65 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 7.29,
+     "age_myr": 19.498445997580454,
+     "av": 0.3,
+     "n": 43,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|UCL/Norma-North": {
    "n_stars": 35,
    "B": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|UCL/Lupus 1-4": {
    "n_stars": 130,
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -1805,6 +2165,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.63,
+     "age_myr": 4.265795188015925,
+     "av": 0.0,
+     "n": 54,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -1841,6 +2208,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.66,
+     "age_myr": 4.570881896148752,
+     "av": 0.1,
+     "n": 106,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -1877,11 +2251,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.81,
+     "age_myr": 6.456542290346549,
+     "av": 0.6,
+     "n": 30,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|UCL/UPK606": {
@@ -1920,6 +2302,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.08,
+     "age_myr": 12.02264434617413,
+     "av": 0.0,
+     "n": 35,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -1956,6 +2345,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.9,
+     "age_myr": 7.943282347242821,
+     "av": 0.0,
+     "n": 87,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -1992,15 +2388,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.5,
+     "n": 19,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|UCL/V1062-Sco": {
@@ -2039,6 +2444,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.16,
+     "age_myr": 14.45439770745928,
+     "av": 0.2,
+     "n": 289,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -2075,6 +2487,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.24,
+     "age_myr": 17.378008287493763,
+     "av": 0.4,
+     "n": 17,
+     "at_grid_edge": false
     }
    },
    "S51": {
@@ -2111,6 +2530,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.27,
+     "age_myr": 18.620871366628656,
+     "av": 0.4,
+     "n": 20,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -2147,6 +2573,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.93,
+     "age_myr": 8.51138038202376,
+     "av": 0.0,
+     "n": 636,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -2183,6 +2616,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.26,
+     "age_myr": 18.197008586099827,
+     "av": 0.6,
+     "n": 113,
+     "at_grid_edge": false
     }
    }
   },
@@ -2222,6 +2662,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.29,
+     "age_myr": 19.498445997580454,
+     "av": 0.1,
+     "n": 112,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -2258,6 +2705,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 7.02,
+     "age_myr": 10.471285480508985,
+     "av": 0.0,
+     "n": 302,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -2294,15 +2748,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.32,
+     "age_myr": 20.892961308540407,
+     "av": 0.4,
+     "n": 42,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|UCL/mu Sco": {
@@ -2341,19 +2804,29 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.91,
+     "age_myr": 8.128305161640995,
+     "av": 0.0,
+     "n": 31,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -2389,6 +2862,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.21,
+     "age_myr": 16.218100973589298,
+     "av": 0.1,
+     "n": 10,
+     "at_grid_edge": false
     }
    }
   },
@@ -2428,6 +2908,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.96,
+     "age_myr": 9.120108393559097,
+     "av": 0.0,
+     "n": 449,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -2464,6 +2951,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.22,
+     "age_myr": 16.595869074375596,
+     "av": 0.4,
+     "n": 89,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -2500,6 +2994,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.19,
+     "age_myr": 15.488166189124827,
+     "av": 0.1,
+     "n": 244,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -2520,7 +3021,8 @@
       4.8866,
       5.887
      ]
-    }
+    },
+    "joint": null
    },
    "S51": {
     "bp_rp": {
@@ -2556,6 +3058,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.33,
+     "age_myr": 21.379620895022324,
+     "av": 0.0,
+     "n": 13,
+     "at_grid_edge": false
     }
    }
   },
@@ -2595,6 +3104,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.4,
+     "age_myr": 25.11886431509582,
+     "av": 0.0,
+     "n": 30,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -2631,6 +3147,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.24,
+     "age_myr": 17.378008287493763,
+     "av": 0.2,
+     "n": 167,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -2667,6 +3190,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.35,
+     "age_myr": 22.38721138568338,
+     "av": 0.0,
+     "n": 25,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -2703,6 +3233,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.0,
+     "n": 413,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -2739,6 +3276,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.97,
+     "age_myr": 9.332543007969905,
+     "av": 0.0,
+     "n": 962,
+     "at_grid_edge": false
     }
    }
   },
@@ -2778,6 +3322,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.37,
+     "age_myr": 23.442288153199225,
+     "av": 0.1,
+     "n": 26,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -2814,6 +3365,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.26,
+     "age_myr": 18.197008586099827,
+     "av": 0.4,
+     "n": 110,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -2850,6 +3408,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.33,
+     "age_myr": 21.379620895022324,
+     "av": 0.1,
+     "n": 26,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -2886,6 +3451,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.22,
+     "age_myr": 16.595869074375596,
+     "av": 0.1,
+     "n": 269,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -2922,6 +3494,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.97,
+     "age_myr": 9.332543007969905,
+     "av": 0.0,
+     "n": 633,
+     "at_grid_edge": false
     }
    }
   },
@@ -2961,6 +3540,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.13,
+     "age_myr": 13.489628825916533,
+     "av": 0.0,
+     "n": 58,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -2997,6 +3583,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.94,
+     "age_myr": 8.709635899560814,
+     "av": 0.0,
+     "n": 140,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -3033,15 +3626,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.19,
+     "age_myr": 15.488166189124827,
+     "av": 0.2,
+     "n": 25,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|US/Antares": {
@@ -3080,11 +3682,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.1,
+     "age_myr": 12.589254117941662,
+     "av": 0.5,
+     "n": 38,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -3120,6 +3730,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "av": 0.0,
+     "n": 110,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -3156,11 +3773,19 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.77,
+     "age_myr": 5.888436553555884,
+     "av": 0.0,
+     "n": 258,
+     "at_grid_edge": false
     }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|US/Scorpio-Body": {
@@ -3199,6 +3824,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.2,
+     "n": 98,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -3235,6 +3867,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "av": 0.0,
+     "n": 213,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -3271,15 +3910,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.23,
+     "age_myr": 16.98243652461746,
+     "av": 0.4,
+     "n": 41,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|US/US-foreground": {
@@ -3318,11 +3966,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.38,
+     "age_myr": 23.9883291901949,
+     "av": 0.4,
+     "n": 24,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -3358,6 +4014,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.25,
+     "age_myr": 17.78279410038923,
+     "av": 0.0,
+     "n": 61,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -3394,11 +4057,19 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 7.02,
+     "age_myr": 10.471285480508985,
+     "av": 0.0,
+     "n": 147,
+     "at_grid_edge": false
     }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|US/beta Sco": {
@@ -3437,15 +4108,24 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.88,
+     "age_myr": 7.585775750291836,
+     "av": 0.4,
+     "n": 89,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": {
@@ -3481,6 +4161,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.9,
+     "age_myr": 7.943282347242821,
+     "av": 0.4,
+     "n": 163,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -3517,6 +4204,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.89,
+     "age_myr": 7.762471166286912,
+     "av": 0.6,
+     "n": 45,
+     "at_grid_edge": false
     }
    }
   },
@@ -3556,6 +4250,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.87,
+     "age_myr": 7.413102413009177,
+     "av": 0.0,
+     "n": 177,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -3592,6 +4293,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.73,
+     "age_myr": 5.370317963702533,
+     "av": 0.0,
+     "n": 372,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -3628,11 +4336,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.95,
+     "age_myr": 8.91250938133746,
+     "av": 0.5,
+     "n": 92,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": {
@@ -3668,6 +4384,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "av": 0.0,
+     "n": 14,
+     "at_grid_edge": false
     }
    }
   },
@@ -3707,6 +4430,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.99,
+     "age_myr": 9.772372209558112,
+     "av": 0.8,
+     "n": 84,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -3743,6 +4473,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.86,
+     "age_myr": 7.244359600749906,
+     "av": 0.8,
+     "n": 33,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -3779,15 +4516,24 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.72,
+     "age_myr": 5.248074602497723,
+     "av": 0.8,
+     "n": 56,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|US/rho Oph/L1688": {
@@ -3826,6 +4572,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.59,
+     "age_myr": 3.890451449942805,
+     "av": 0.0,
+     "n": 93,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -3862,6 +4615,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.6,
+     "age_myr": 3.981071705534969,
+     "av": 0.2,
+     "n": 234,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -3898,15 +4658,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.72,
+     "age_myr": 5.248074602497723,
+     "av": 0.5,
+     "n": 39,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|US/rho Sco": {
@@ -3945,6 +4714,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.15,
+     "age_myr": 14.125375446227554,
+     "av": 0.2,
+     "n": 61,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -3981,6 +4757,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.88,
+     "age_myr": 7.585775750291836,
+     "av": 0.0,
+     "n": 129,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -4017,15 +4800,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.6,
+     "n": 21,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "scocen|US/sigma Sco": {
@@ -4064,11 +4856,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.05,
+     "age_myr": 11.220184543019629,
+     "av": 0.4,
+     "n": 34,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -4104,6 +4904,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "av": 0.0,
+     "n": 89,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -4140,11 +4947,19 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.77,
+     "age_myr": 5.888436553555884,
+     "av": 0.0,
+     "n": 284,
+     "at_grid_edge": false
     }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion|$\\lambda$ Ori": {
@@ -4183,6 +4998,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.79,
+     "age_myr": 6.165950018614822,
+     "av": 0.2,
+     "n": 196,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -4219,6 +5041,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.66,
+     "age_myr": 4.570881896148752,
+     "av": 0.1,
+     "n": 191,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -4255,6 +5084,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.88,
+     "age_myr": 7.585775750291836,
+     "av": 0.7,
+     "n": 160,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -4291,6 +5127,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.05,
+     "age_myr": 11.220184543019629,
+     "av": 0.6,
+     "n": 17,
+     "at_grid_edge": false
     }
    },
    "S51": {
@@ -4327,6 +5170,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.09,
+     "age_myr": 12.30268770812381,
+     "av": 0.6,
+     "n": 24,
+     "at_grid_edge": false
     }
    }
   },
@@ -4366,6 +5216,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.96,
+     "age_myr": 9.120108393559097,
+     "av": 0.3,
+     "n": 163,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -4402,6 +5259,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.81,
+     "age_myr": 6.456542290346549,
+     "av": 0.3,
+     "n": 155,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -4438,6 +5302,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.04,
+     "age_myr": 10.964781961431852,
+     "av": 0.7,
+     "n": 138,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -4474,6 +5345,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.8,
+     "n": 18,
+     "at_grid_edge": false
     }
    },
    "S51": {
@@ -4510,6 +5388,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.25,
+     "age_myr": 17.78279410038923,
+     "av": 0.8,
+     "n": 23,
+     "at_grid_edge": false
     }
    }
   },
@@ -4549,6 +5434,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.25,
+     "age_myr": 17.78279410038923,
+     "av": 0.2,
+     "n": 27,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -4585,19 +5477,29 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.98,
+     "age_myr": 9.549925860214369,
+     "av": 0.2,
+     "n": 32,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion|25 Ori/OB1a": {
@@ -4636,6 +5538,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.89,
+     "age_myr": 7.762471166286912,
+     "av": 0.0,
+     "n": 892,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -4672,6 +5581,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.76,
+     "age_myr": 5.754399373371567,
+     "av": 0.0,
+     "n": 1065,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -4708,6 +5624,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.01,
+     "age_myr": 10.232929922807536,
+     "av": 0.5,
+     "n": 463,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -4744,6 +5667,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "av": 0.0,
+     "n": 37,
+     "at_grid_edge": false
     }
    },
    "S51": {
@@ -4780,6 +5710,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.08,
+     "age_myr": 12.02264434617413,
+     "av": 0.0,
+     "n": 57,
+     "at_grid_edge": false
     }
    }
   },
@@ -4819,6 +5756,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.79,
+     "age_myr": 6.165950018614822,
+     "av": 0.1,
+     "n": 292,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -4855,6 +5799,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.65,
+     "age_myr": 4.4668359215096345,
+     "av": 0.0,
+     "n": 315,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -4891,6 +5842,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.89,
+     "age_myr": 7.762471166286912,
+     "av": 0.5,
+     "n": 170,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -4927,6 +5885,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "av": 0.0,
+     "n": 15,
+     "at_grid_edge": false
     }
    },
    "S51": {
@@ -4963,6 +5928,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 6.97,
+     "age_myr": 9.332543007969905,
+     "av": 0.0,
+     "n": 20,
+     "at_grid_edge": false
     }
    }
   },
@@ -5002,6 +5974,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.68,
+     "age_myr": 4.7863009232263805,
+     "av": 0.0,
+     "n": 147,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -5038,6 +6017,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.84,
+     "age_myr": 6.918309709189363,
+     "av": 0.6,
+     "n": 84,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -5058,7 +6044,8 @@
       4.8866,
       5.887
      ]
-    }
+    },
+    "joint": null
    },
    "S51": {
     "bp_rp": {
@@ -5094,6 +6081,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 6.93,
+     "age_myr": 8.51138038202376,
+     "av": 0.3,
+     "n": 17,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -5130,6 +6124,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.85,
+     "age_myr": 7.079457843841373,
+     "av": 0.1,
+     "n": 144,
+     "at_grid_edge": false
     }
    }
   },
@@ -5169,6 +6170,13 @@
       4.9495,
       6.122
      ]
+    },
+    "joint": {
+     "log_age": 7.2,
+     "age_myr": 15.848931924611142,
+     "av": 0.3,
+     "n": 209,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -5205,6 +6213,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.05,
+     "age_myr": 11.220184543019629,
+     "av": 0.7,
+     "n": 1239,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -5241,6 +6256,13 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.16,
+     "age_myr": 14.45439770745928,
+     "av": 0.3,
+     "n": 168,
+     "at_grid_edge": false
     }
    },
    "P": {
@@ -5277,6 +6299,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.9,
+     "age_myr": 7.943282347242821,
+     "av": 0.0,
+     "n": 2325,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -5313,6 +6342,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.78,
+     "age_myr": 6.025595860743581,
+     "av": 0.0,
+     "n": 2570,
+     "at_grid_edge": false
     }
    }
   },
@@ -5352,6 +6388,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.93,
+     "age_myr": 8.51138038202376,
+     "av": 0.0,
+     "n": 84,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.88,
+     "age_myr": 7.585775750291836,
+     "lo_myr": 7.244359600749906,
+     "hi_myr": 7.943282347242821,
+     "at_grid_edge": false,
+     "sigma_int": 0.02,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 11,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -5388,7 +6446,15 @@
       4.961,
       11.5
      ]
-    }
+    },
+    "joint": {
+     "log_age": 6.78,
+     "age_myr": 6.025595860743581,
+     "av": 0.0,
+     "n": 81,
+     "at_grid_edge": false
+    },
+    "hr": null
    },
    "S0": {
     "bp_rp": {
@@ -5424,15 +6490,27 @@
       5.3057,
       8.1149
      ]
-    }
+    },
+    "joint": {
+     "log_age": 7.01,
+     "age_myr": 10.232929922807536,
+     "av": 0.5,
+     "n": 42,
+     "at_grid_edge": false
+    },
+    "hr": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": null
    }
   },
   "orion_kounkel|25Ori": {
@@ -5471,6 +6549,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.96,
+     "age_myr": 9.120108393559097,
+     "av": 0.0,
+     "n": 125,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.98,
+     "age_myr": 9.549925860214369,
+     "lo_myr": 8.91250938133746,
+     "hi_myr": 10.471285480508985,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 23,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -5506,6 +6606,28 @@
      "mg_range": [
       4.961,
       11.5
+     ]
+    },
+    "joint": {
+     "log_age": 6.82,
+     "age_myr": 6.606934480075965,
+     "av": 0.0,
+     "n": 125,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.1,
+     "age_myr": 12.589254117941662,
+     "lo_myr": 11.748975549395302,
+     "hi_myr": 13.803842646028839,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 21,
+     "teff_range": [
+      3199.999999999999,
+      4647.0
      ]
     }
    },
@@ -5543,15 +6665,69 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.06,
+     "age_myr": 11.481536214968818,
+     "av": 0.5,
+     "n": 64,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.09,
+     "age_myr": 12.30268770812381,
+     "lo_myr": 11.220184543019629,
+     "hi_myr": 13.182567385564074,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 21,
+     "teff_range": [
+      3199.999999999999,
+      4643.351918654705
+     ]
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": {
+     "log_age": 7.29,
+     "age_myr": 19.498445997580454,
+     "lo_myr": 18.197008586099827,
+     "hi_myr": 24.547089156850287,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 19,
+     "teff_range": [
+      3199.999999999999,
+      4448.679923788415
+     ]
+    }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": {
+     "log_age": 7.38,
+     "age_myr": 23.9883291901949,
+     "lo_myr": 22.38721138568338,
+     "hi_myr": 28.84031503126606,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 16,
+     "teff_range": [
+      3199.999999999999,
+      4343.023806745442
+     ]
+    }
    }
   },
   "orion_kounkel|B30": {
@@ -5590,6 +6766,28 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.88,
+     "age_myr": 7.585775750291836,
+     "av": 0.5,
+     "n": 23,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.81,
+     "age_myr": 6.456542290346549,
+     "lo_myr": 5.623413251903491,
+     "hi_myr": 7.413102413009177,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 13,
+     "teff_range": [
+      3199.999999999999,
+      4643.351918654705
+     ]
     }
    },
    "S34": {
@@ -5609,6 +6807,22 @@
      "mg_range": [
       4.8866,
       5.887
+     ]
+    },
+    "joint": null,
+    "hr": {
+     "log_age": 7.02,
+     "age_myr": 10.471285480508985,
+     "lo_myr": 9.120108393559097,
+     "hi_myr": 12.02264434617413,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 11,
+     "teff_range": [
+      3199.999999999999,
+      4448.679923788415
      ]
     }
    },
@@ -5646,6 +6860,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.74,
+     "age_myr": 5.4954087385762485,
+     "av": 0.0,
+     "n": 25,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.82,
+     "age_myr": 6.606934480075965,
+     "lo_myr": 5.754399373371567,
+     "hi_myr": 7.413102413009177,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 13,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -5682,6 +6918,28 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.67,
+     "age_myr": 4.677351412871981,
+     "av": 0.2,
+     "n": 25,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.84,
+     "age_myr": 6.918309709189363,
+     "lo_myr": 6.165950018614822,
+     "hi_myr": 7.943282347242821,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 13,
+     "teff_range": [
+      3199.999999999999,
+      4647.0
+     ]
     }
    },
    "S51": {
@@ -5701,6 +6959,22 @@
      "mg_range": [
       4.9495,
       6.122
+     ]
+    },
+    "joint": null,
+    "hr": {
+     "log_age": 7.09,
+     "age_myr": 12.30268770812381,
+     "lo_myr": 10.964781961431852,
+     "hi_myr": 14.45439770745928,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 10,
+     "teff_range": [
+      3199.999999999999,
+      4343.023806745442
      ]
     }
    }
@@ -5741,6 +7015,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.72,
+     "age_myr": 5.248074602497723,
+     "av": 0.1,
+     "n": 20,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -5777,6 +7058,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.57,
+     "age_myr": 3.715352290971728,
+     "av": 0.0,
+     "n": 20,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -5813,15 +7101,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.82,
+     "age_myr": 6.606934480075965,
+     "av": 0.4,
+     "n": 19,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|Rigel": {
@@ -5860,11 +7157,19 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.11,
+     "age_myr": 12.88249551693135,
+     "av": 0.6,
+     "n": 25,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -5900,6 +7205,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.97,
+     "age_myr": 9.332543007969905,
+     "av": 0.0,
+     "n": 43,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -5936,11 +7248,19 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.82,
+     "age_myr": 6.606934480075965,
+     "av": 0.0,
+     "n": 45,
+     "at_grid_edge": false
     }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|deltaOri": {
@@ -5979,6 +7299,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.84,
+     "age_myr": 6.918309709189363,
+     "av": 0.1,
+     "n": 43,
+     "at_grid_edge": false
     }
    },
    "S34": {
@@ -5999,7 +7326,8 @@
       4.8866,
       5.887
      ]
-    }
+    },
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
@@ -6019,7 +7347,8 @@
       4.9495,
       6.122
      ]
-    }
+    },
+    "joint": null
    },
    "B": {
     "bp_rp": {
@@ -6055,6 +7384,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.71,
+     "age_myr": 5.1286138399136485,
+     "av": 0.1,
+     "n": 42,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -6091,6 +7427,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.95,
+     "age_myr": 8.91250938133746,
+     "av": 0.6,
+     "n": 39,
+     "at_grid_edge": false
     }
    }
   },
@@ -6130,6 +7473,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.76,
+     "age_myr": 5.754399373371567,
+     "av": 0.0,
+     "n": 57,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "lo_myr": 9.332543007969905,
+     "hi_myr": 10.964781961431852,
+     "at_grid_edge": false,
+     "sigma_int": 0.04,
+     "f_b": 0.4,
+     "f_out": 0.0,
+     "n": 10,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -6166,7 +7531,15 @@
       4.961,
       11.5
      ]
-    }
+    },
+    "joint": {
+     "log_age": 6.63,
+     "age_myr": 4.265795188015925,
+     "av": 0.0,
+     "n": 57,
+     "at_grid_edge": false
+    },
+    "hr": null
    },
    "S0": {
     "bp_rp": {
@@ -6202,15 +7575,27 @@
       5.3057,
       8.1149
      ]
-    }
+    },
+    "joint": {
+     "log_age": 6.88,
+     "age_myr": 7.585775750291836,
+     "av": 0.5,
+     "n": 37,
+     "at_grid_edge": false
+    },
+    "hr": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": null
    }
   },
   "orion_kounkel|etaOri": {
@@ -6249,6 +7634,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.94,
+     "age_myr": 8.709635899560814,
+     "av": 0.0,
+     "n": 144,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.81,
+     "age_myr": 6.456542290346549,
+     "lo_myr": 5.888436553555884,
+     "hi_myr": 7.079457843841373,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 21,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -6284,6 +7691,28 @@
      "mg_range": [
       4.961,
       11.5
+     ]
+    },
+    "joint": {
+     "log_age": 6.78,
+     "age_myr": 6.025595860743581,
+     "av": 0.0,
+     "n": 145,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.95,
+     "age_myr": 8.91250938133746,
+     "lo_myr": 8.128305161640995,
+     "hi_myr": 10.0,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 19,
+     "teff_range": [
+      3199.999999999999,
+      4647.0
      ]
     }
    },
@@ -6321,6 +7750,28 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.03,
+     "age_myr": 10.71519305237607,
+     "av": 0.5,
+     "n": 82,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "lo_myr": 7.413102413009177,
+     "hi_myr": 9.120108393559097,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 19,
+     "teff_range": [
+      3199.999999999999,
+      4643.351918654705
+     ]
     }
    },
    "S34": {
@@ -6341,7 +7792,29 @@
       5.887
      ]
     },
-    "g_rp": null
+    "g_rp": null,
+    "joint": {
+     "log_age": 7.13,
+     "age_myr": 13.489628825916533,
+     "av": 0.2,
+     "n": 10,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.09,
+     "age_myr": 12.30268770812381,
+     "lo_myr": 10.964781961431852,
+     "hi_myr": 13.803842646028839,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 13,
+     "teff_range": [
+      3199.999999999999,
+      4448.679923788415
+     ]
+    }
    },
    "S51": {
     "bp_rp": {
@@ -6376,6 +7849,28 @@
      "mg_range": [
       4.9495,
       6.122
+     ]
+    },
+    "joint": {
+     "log_age": 7.17,
+     "age_myr": 14.791083881682072,
+     "av": 0.2,
+     "n": 16,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.17,
+     "age_myr": 14.791083881682072,
+     "lo_myr": 13.182567385564074,
+     "hi_myr": 17.378008287493763,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 11,
+     "teff_range": [
+      3199.999999999999,
+      4343.023806745442
      ]
     }
    }
@@ -6416,6 +7911,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.89,
+     "age_myr": 7.762471166286912,
+     "av": 0.0,
+     "n": 70,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -6452,6 +7954,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.76,
+     "age_myr": 5.754399373371567,
+     "av": 0.0,
+     "n": 68,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -6488,15 +7997,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.02,
+     "age_myr": 10.471285480508985,
+     "av": 0.6,
+     "n": 44,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|l1641N": {
@@ -6535,15 +8053,24 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.9,
+     "age_myr": 7.943282347242821,
+     "av": 0.1,
+     "n": 35,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": {
@@ -6579,6 +8106,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.69,
+     "age_myr": 4.897788193684466,
+     "av": 0.0,
+     "n": 35,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -6615,6 +8149,13 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.94,
+     "age_myr": 8.709635899560814,
+     "av": 0.6,
+     "n": 26,
+     "at_grid_edge": false
     }
    }
   },
@@ -6654,15 +8195,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.06,
+     "age_myr": 11.481536214968818,
+     "av": 0.9,
+     "n": 18,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -6698,6 +8248,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.83,
+     "age_myr": 6.760829753919819,
+     "av": 0.2,
+     "n": 26,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -6734,6 +8291,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.8,
+     "age_myr": 6.30957344480193,
+     "av": 0.2,
+     "n": 22,
+     "at_grid_edge": false
     }
    }
   },
@@ -6773,6 +8337,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.78,
+     "age_myr": 6.025595860743581,
+     "av": 0.0,
+     "n": 57,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.82,
+     "age_myr": 6.606934480075965,
+     "lo_myr": 6.165950018614822,
+     "hi_myr": 7.244359600749906,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.0,
+     "n": 19,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -6808,6 +8394,28 @@
      "mg_range": [
       4.961,
       11.5
+     ]
+    },
+    "joint": {
+     "log_age": 6.66,
+     "age_myr": 4.570881896148752,
+     "av": 0.0,
+     "n": 57,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.94,
+     "age_myr": 8.709635899560814,
+     "lo_myr": 7.943282347242821,
+     "hi_myr": 9.549925860214369,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.0,
+     "n": 18,
+     "teff_range": [
+      3199.999999999999,
+      4647.0
      ]
     }
    },
@@ -6845,15 +8453,69 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.89,
+     "age_myr": 7.762471166286912,
+     "av": 0.5,
+     "n": 43,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "lo_myr": 7.585775750291836,
+     "hi_myr": 9.332543007969905,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.0,
+     "n": 18,
+     "teff_range": [
+      3199.999999999999,
+      4643.351918654705
+     ]
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": {
+     "log_age": 7.08,
+     "age_myr": 12.02264434617413,
+     "lo_myr": 10.964781961431852,
+     "hi_myr": 13.182567385564074,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.0,
+     "n": 17,
+     "teff_range": [
+      3199.999999999999,
+      4448.679923788415
+     ]
+    }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": {
+     "log_age": 7.17,
+     "age_myr": 14.791083881682072,
+     "lo_myr": 13.182567385564074,
+     "hi_myr": 16.595869074375596,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.0,
+     "n": 13,
+     "teff_range": [
+      3199.999999999999,
+      4343.023806745442
+     ]
+    }
    }
   },
   "orion_kounkel|ngc1981": {
@@ -6892,6 +8554,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.93,
+     "age_myr": 8.51138038202376,
+     "av": 0.1,
+     "n": 39,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -6928,6 +8597,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.75,
+     "age_myr": 5.623413251903491,
+     "av": 0.0,
+     "n": 39,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -6964,15 +8640,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.01,
+     "age_myr": 10.232929922807536,
+     "av": 0.6,
+     "n": 30,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|onc": {
@@ -7011,6 +8696,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.83,
+     "age_myr": 6.760829753919819,
+     "av": 0.2,
+     "n": 139,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.84,
+     "age_myr": 6.918309709189363,
+     "lo_myr": 6.606934480075965,
+     "hi_myr": 7.585775750291836,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.25,
+     "f_out": 0.0,
+     "n": 43,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -7046,6 +8753,28 @@
      "mg_range": [
       4.961,
       11.5
+     ]
+    },
+    "joint": {
+     "log_age": 6.66,
+     "age_myr": 4.570881896148752,
+     "av": 0.1,
+     "n": 130,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.85,
+     "age_myr": 7.079457843841373,
+     "lo_myr": 6.760829753919819,
+     "hi_myr": 7.585775750291836,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.05,
+     "n": 42,
+     "teff_range": [
+      3199.999999999999,
+      4647.0
      ]
     }
    },
@@ -7083,6 +8812,28 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.9,
+     "age_myr": 7.943282347242821,
+     "av": 0.6,
+     "n": 113,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.83,
+     "age_myr": 6.760829753919819,
+     "lo_myr": 6.456542290346549,
+     "hi_myr": 7.244359600749906,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.05,
+     "n": 42,
+     "teff_range": [
+      3199.999999999999,
+      4643.351918654705
+     ]
     }
    },
    "S34": {
@@ -7119,6 +8870,28 @@
       4.8866,
       5.887
      ]
+    },
+    "joint": {
+     "log_age": 7.09,
+     "age_myr": 12.30268770812381,
+     "av": 0.6,
+     "n": 12,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.06,
+     "age_myr": 11.481536214968818,
+     "lo_myr": 10.964781961431852,
+     "hi_myr": 12.30268770812381,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.05,
+     "n": 38,
+     "teff_range": [
+      3199.999999999999,
+      4448.679923788415
+     ]
     }
    },
    "S51": {
@@ -7154,6 +8927,28 @@
      "mg_range": [
       4.9495,
       6.122
+     ]
+    },
+    "joint": {
+     "log_age": 7.1,
+     "age_myr": 12.589254117941662,
+     "av": 0.6,
+     "n": 19,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.16,
+     "age_myr": 14.45439770745928,
+     "lo_myr": 13.803842646028839,
+     "hi_myr": 15.488166189124827,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.25,
+     "f_out": 0.05,
+     "n": 37,
+     "teff_range": [
+      3199.999999999999,
+      4343.023806745442
      ]
     }
    }
@@ -7194,6 +8989,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.01,
+     "age_myr": 10.232929922807536,
+     "av": 0.4,
+     "n": 97,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.74,
+     "age_myr": 5.4954087385762485,
+     "lo_myr": 5.011872336272725,
+     "hi_myr": 6.165950018614822,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 18,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -7229,6 +9046,28 @@
      "mg_range": [
       4.961,
       11.5
+     ]
+    },
+    "joint": {
+     "log_age": 6.86,
+     "age_myr": 7.244359600749906,
+     "av": 0.4,
+     "n": 89,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.89,
+     "age_myr": 7.762471166286912,
+     "lo_myr": 6.918309709189363,
+     "hi_myr": 8.91250938133746,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 16,
+     "teff_range": [
+      3199.999999999999,
+      4647.0
      ]
     }
    },
@@ -7266,6 +9105,28 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.08,
+     "age_myr": 12.02264434617413,
+     "av": 0.7,
+     "n": 87,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.86,
+     "age_myr": 7.244359600749906,
+     "lo_myr": 6.30957344480193,
+     "hi_myr": 8.128305161640995,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 16,
+     "teff_range": [
+      3199.999999999999,
+      4643.351918654705
+     ]
     }
    },
    "S34": {
@@ -7301,6 +9162,28 @@
      "mg_range": [
       4.8866,
       5.887
+     ]
+    },
+    "joint": {
+     "log_age": 7.25,
+     "age_myr": 17.78279410038923,
+     "av": 0.9,
+     "n": 17,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "lo_myr": 8.91250938133746,
+     "hi_myr": 10.964781961431852,
+     "at_grid_edge": false,
+     "sigma_int": 0.07,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 13,
+     "teff_range": [
+      3199.999999999999,
+      4448.679923788415
      ]
     }
    },
@@ -7338,7 +9221,15 @@
       4.9495,
       6.122
      ]
-    }
+    },
+    "joint": {
+     "log_age": 7.29,
+     "age_myr": 19.498445997580454,
+     "av": 0.9,
+     "n": 19,
+     "at_grid_edge": false
+    },
+    "hr": null
    }
   },
   "orion_kounkel|oriCN": {
@@ -7377,6 +9268,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.85,
+     "age_myr": 7.079457843841373,
+     "av": 0.0,
+     "n": 44,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -7413,15 +9311,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.08,
+     "age_myr": 12.02264434617413,
+     "av": 0.4,
+     "n": 33,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -7457,6 +9364,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.0,
+     "age_myr": 10.0,
+     "av": 0.1,
+     "n": 44,
+     "at_grid_edge": false
     }
    }
   },
@@ -7496,6 +9410,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "av": 0.1,
+     "n": 67,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -7532,6 +9453,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.76,
+     "age_myr": 5.754399373371567,
+     "av": 0.1,
+     "n": 67,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -7568,15 +9496,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.02,
+     "age_myr": 10.471285480508985,
+     "av": 0.5,
+     "n": 47,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|oriX": {
@@ -7615,6 +9552,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.88,
+     "age_myr": 7.585775750291836,
+     "av": 0.0,
+     "n": 102,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -7651,6 +9595,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.72,
+     "age_myr": 5.248074602497723,
+     "av": 0.0,
+     "n": 100,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -7687,15 +9638,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.03,
+     "age_myr": 10.71519305237607,
+     "av": 0.7,
+     "n": 75,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|oriY": {
@@ -7734,6 +9694,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.22,
+     "age_myr": 16.595869074375596,
+     "av": 0.1,
+     "n": 17,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -7770,19 +9737,29 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.95,
+     "age_myr": 8.91250938133746,
+     "av": 0.0,
+     "n": 18,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|psi2Ori": {
@@ -7821,6 +9798,28 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.92,
+     "age_myr": 8.317637711026709,
+     "av": 0.0,
+     "n": 111,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.85,
+     "age_myr": 7.079457843841373,
+     "lo_myr": 6.165950018614822,
+     "hi_myr": 7.943282347242821,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 14,
+     "teff_range": [
+      3199.999999999999,
+      5499.999999999997
+     ]
     }
    },
    "B": {
@@ -7856,6 +9855,28 @@
      "mg_range": [
       4.961,
       11.5
+     ]
+    },
+    "joint": {
+     "log_age": 6.77,
+     "age_myr": 5.888436553555884,
+     "av": 0.0,
+     "n": 109,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 6.95,
+     "age_myr": 8.91250938133746,
+     "lo_myr": 7.762471166286912,
+     "hi_myr": 10.232929922807536,
+     "at_grid_edge": false,
+     "sigma_int": 0.1,
+     "f_b": 0.1,
+     "f_out": 0.0,
+     "n": 11,
+     "teff_range": [
+      3199.999999999999,
+      4647.0
      ]
     }
    },
@@ -7893,15 +9914,41 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.99,
+     "age_myr": 9.772372209558112,
+     "av": 0.4,
+     "n": 61,
+     "at_grid_edge": false
+    },
+    "hr": {
+     "log_age": 7.05,
+     "age_myr": 11.220184543019629,
+     "lo_myr": 7.413102413009177,
+     "hi_myr": 12.02264434617413,
+     "at_grid_edge": false,
+     "sigma_int": 0.04,
+     "f_b": 0.25,
+     "f_out": 0.0,
+     "n": 11,
+     "teff_range": [
+      3199.999999999999,
+      4643.351918654705
+     ]
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null,
+    "hr": null
    }
   },
   "orion_kounkel|sigmaOri": {
@@ -7940,6 +9987,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.94,
+     "age_myr": 8.709635899560814,
+     "av": 0.0,
+     "n": 22,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -7976,6 +10030,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.83,
+     "age_myr": 6.760829753919819,
+     "av": 0.0,
+     "n": 22,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -8012,15 +10073,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.81,
+     "age_myr": 6.456542290346549,
+     "av": 0.6,
+     "n": 20,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "orion_kounkel|zetaOri": {
@@ -8059,6 +10129,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.83,
+     "age_myr": 6.760829753919819,
+     "av": 0.4,
+     "n": 29,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -8095,6 +10172,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.68,
+     "age_myr": 4.7863009232263805,
+     "av": 0.4,
+     "n": 27,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -8131,15 +10215,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 6.87,
+     "age_myr": 7.413102413009177,
+     "av": 0.6,
+     "n": 26,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "taurus|C1": {
@@ -8178,6 +10271,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.62,
+     "age_myr": 4.168693834703355,
+     "av": 0.5,
+     "n": 10,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -8214,26 +10314,37 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.36,
+     "age_myr": 2.290867652767775,
+     "av": 0.4,
+     "n": 12,
+     "at_grid_edge": false
     }
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "taurus|C2": {
    "n_stars": 16,
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": {
@@ -8269,61 +10380,80 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.6,
+     "age_myr": 3.981071705534969,
+     "av": 0.3,
+     "n": 11,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "taurus|C5": {
    "n_stars": 15,
    "B": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "taurus|C3": {
    "n_stars": 19,
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": {
@@ -8359,6 +10489,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.63,
+     "age_myr": 4.265795188015925,
+     "av": 0.0,
+     "n": 16,
+     "at_grid_edge": false
     }
    }
   },
@@ -8366,38 +10503,46 @@
    "n_stars": 13,
    "B": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "taurus|C6": {
    "n_stars": 26,
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "P": {
     "bp_rp": {
@@ -8433,6 +10578,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.99,
+     "age_myr": 9.772372209558112,
+     "av": 0.8,
+     "n": 15,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -8469,6 +10621,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.7,
+     "age_myr": 5.011872336272725,
+     "av": 0.7,
+     "n": 23,
+     "at_grid_edge": false
     }
    }
   },
@@ -8508,6 +10667,13 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 7.13,
+     "age_myr": 13.489628825916533,
+     "av": 0.1,
+     "n": 17,
+     "at_grid_edge": false
     }
    },
    "B": {
@@ -8544,6 +10710,13 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.71,
+     "age_myr": 5.1286138399136485,
+     "av": 0.0,
+     "n": 18,
+     "at_grid_edge": false
     }
    },
    "S0": {
@@ -8580,15 +10753,24 @@
       5.3057,
       8.1149
      ]
+    },
+    "joint": {
+     "log_age": 7.6,
+     "age_myr": 39.81071705534969,
+     "av": 0.5,
+     "n": 10,
+     "at_grid_edge": true
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   },
   "taurus|D4": {
@@ -8627,15 +10809,24 @@
       2.5,
       9.081
      ]
+    },
+    "joint": {
+     "log_age": 6.93,
+     "age_myr": 8.51138038202376,
+     "av": 0.0,
+     "n": 14,
+     "at_grid_edge": false
     }
    },
    "S34": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "S51": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    },
    "B": {
     "bp_rp": {
@@ -8671,11 +10862,19 @@
       4.961,
       11.5
      ]
+    },
+    "joint": {
+     "log_age": 6.5,
+     "age_myr": 3.1622776601683795,
+     "av": 0.1,
+     "n": 20,
+     "at_grid_edge": false
     }
    },
    "S0": {
     "bp_rp": null,
-    "g_rp": null
+    "g_rp": null,
+    "joint": null
    }
   }
  },
