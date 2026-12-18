@@ -118,3 +118,55 @@ Written after a first trial on four Sco-Cen subgroups, which is part of the vali
   statistic fixes the subgroup scatter at the full-data value of the model without ages, for the
   observed and every permuted assignment, which makes a permutation about 100 times faster. The
   reported gains of criteria 1 and 2 still use the full model as in the paper.
+
+## Results (2026-12-18)
+
+### Validation
+
+| check | result |
+|---|---|
+| V1 Sco-Cen, PARSEC BP−RP vs Ratzenböck et al. (2023b), 33 subgroups | Spearman 0.95, median ratio 0.94: passes |
+| V2 Sco-Cen, BHAC15 BP−RP vs Ratzenböck et al. (2023b), 33 subgroups | Spearman 0.85, median ratio 1.00: passes |
+| V3 Orion, Kounkel subgroups, PARSEC BP−RP vs Kounkel et al. (2018), 22 subgroups | Spearman 0.75; our ages 1.65 times older |
+| V4 Taurus, PARSEC BP−RP vs Krolikowski et al. (2021) | only 4 subgroups have at least 10 diskless stars in range; ages about 3.7 times older |
+
+Across model sets the order of the subgroups is mostly kept (Spearman against PARSEC, BP−RP):
+BHAC15 0.84 in Sco-Cen and 0.80 in Orion, SPOTS unspotted 0.98 and 0.96, with absolute ages 0.68
+(BHAC15), 1.12 (SPOTS unspotted) and 1.55 (SPOTS, 51% spots; 9 subgroups) times the PARSEC ages.
+
+### D1 (criteria 1–4)
+
+Orion: Kounkel's subgroups, S1 = Δln L of the ages for left-out subgroups with its permutation p.
+Sco-Cen: S1 the same; S2 Orion's age relation applied without refitting (95% subgroup-bootstrap
+interval, subgroups better predicted). Signs, in the order Orion, Upper Sco, Sco-Cen, Taurus:
++ agrees with the age prediction, − disagrees, 0 not evaluable (prediction 1.00: fewer than two
+subgroups with ages, or no age gradient).
+
+| scale | Orion subgroups | Orion S1 | Sco-Cen subgroups | Sco-Cen S1 | Sco-Cen S2 | signs | holds |
+|---|---|---|---|---|---|---|---|
+| literature | 15 | +16.2 (p 0.0025) | 29 | +100.8 (p 0.0025) | +104.5 [+54.3, +158.5], 24/29 | ++++ | yes |
+| P bp_rp | 15 | +11.2 (p 0.0050) | 28 | +110.8 (p 0.0025) | +116.4 [+68.3, +171.2], 24/28 | ++++ | yes |
+| B bp_rp | 15 | +11.3 (p 0.0025) | 28 | +97.5 (p 0.0025) | +102.4 [+52.5, +160.4], 24/28 | ++++ | yes |
+| S0 bp_rp | 15 | +10.1 (p 0.0025) | 24 | +108.2 (p 0.0025) | +109.6 [+64.6, +158.2], 21/24 | +++0 | no |
+| P g_rp | 15 | -0.1 (p 0.1875) | 27 | +109.5 (p 0.0025) | +36.8 [+21.3, +56.2], 24/27 | −+++ | no |
+| B g_rp | 15 | -1.5 (p 0.3000) | 28 | +114.2 (p 0.0025) | +12.5 [+6.6, +19.4], 23/28 | 0+++ | no |
+| S0 g_rp | 15 | +0.2 (p 0.2125) | 24 | +95.7 (p 0.0025) | +46.3 [+24.7, +72.8], 20/24 | 0++0 | no |
+| S34 bp_rp | 3 | +0.0 (p 0.5750) | 5 | -0.1 (p 0.5500) | -0.0 [-0.1, +0.0], 2/5 | 00+0 | no |
+| S34 g_rp | 4 | +0.3 (p 0.1250) | 6 | -0.0 (p 0.4250) | -0.2 [-0.4, -0.0], 2/6 | −0+0 | no |
+| S51 bp_rp | 3 | +0.3 (p 0.1875) | 9 | +35.2 (p 0.0050) | +5.7 [+2.1, +10.4], 9/9 | 00+0 | no |
+| S51 g_rp | 5 | -4.6 (p 0.7250) | 7 | +10.3 (p 0.1000) | -6.1 [-12.9, -1.5], 1/7 | ++−0 | no |
+
+**Outcome, as specified: scale-dependent.** The conclusion holds on the literature ages and on the
+PARSEC and BHAC15 ages from BP−RP. On SPOTS unspotted BP−RP it holds in Orion and Sco-Cen and fails
+only the Taurus sign, which cannot be evaluated there (one Taurus subgroup has an age). On the G−RP
+ages of every model set, Orion's subgroup ages no longer predict the left-out subgroups, and the
+Orion sign is lost with them, while the Sco-Cen results hold on every G−RP scale. The spotted SPOTS
+scales leave 3–9 subgroups per region and cannot test anything.
+
+**Diagnostic (made after the results).** In Sco-Cen the ages from the two diagrams agree (Spearman
+between BP−RP and G−RP ages 0.95, 0.89 and 0.96 for PARSEC, BHAC15 and SPOTS unspotted; our G−RP
+ages against Ratzenböck et al.'s G−RP ages 0.94). In Orion they do not (0.47, 0.62 and 0.69), and the
+G−RP ages follow Kounkel et al.'s ages less closely than the BP−RP ones (0.69, 0.44, 0.45 against 0.75,
+0.58, 0.70). The G−RP baseline is about half as long, so Orion's small age differences between
+subgroups are measured less precisely in it. The Orion failures on G−RP are therefore consistent with
+imprecise ages rather than with a different age dependence, but this reading was made after the test.
