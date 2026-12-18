@@ -14,11 +14,14 @@ is rerun the same way as a reference. Subgroups without an age on a scale are le
                   the change of log subgroup age per sd of Lambda* on the scale and beta Orion's coefficient
   reported        Sco-Cen S3 (Lambda* added to the age); the age coefficients; the number of subgroups per scale
 
-The age permutations use 2000 random reassignments per scale (the paper's tests used 10 000), which resolves p to
-0.0005, enough for the p < 0.05 criteria.
+The age permutation test is sequential (Besag & Clifford 1991): it stops when 10 permutations give a gain at least
+as large as observed (p = 10 / n) or after 400 (p = (k + 1) / (n + 1), at least 0.0025). Its statistic fixes the
+subgroup scatter at the full-data value of the model without ages, for the observed and every permuted assignment;
+the reported gains (S1, S2, S3) use the full model as in the paper.
 
     python scripts/disc_age_scales.py   -> data/results_disc_age_scales.json
 """
+import copy
 import json
 from multiprocessing import Pool
 
@@ -27,18 +30,56 @@ from astropy.table import Table
 
 from lodestar.paths import DATA, data
 
-import disc_power as dpw
 import disc_unified_model as um
 import scocen_discs as scd
 import taurus_discs as td
 
 SETS = ("P", "B", "S0", "S34", "S51")
 DIAGRAMS = ("bp_rp", "g_rp")
-N_PERM = 2000          # per scale (the paper's tests used 10 000); resolves p to 0.0005, enough for p < 0.05
+PERM_MAX, PERM_H, PERM_BATCH = 400, 10, 40     # sequential permutation test (Besag & Clifford 1991)
 
 
 def log(*a):
     print(*a, flush=True)
+
+
+def _loso_fixed(args):
+    """Held-out log-likelihood of every star, each subgroup predicted from the others, with the subgroup scatter
+    fixed at sigma (one Newton solve per fit instead of the scatter search)."""
+    ds, ages, sigma, model = args
+    d2 = copy.copy(ds)
+    if ages is not None:
+        d2.age = ages[ds.gid]
+    X, pX = d2.design(model)
+    L = np.zeros(ds.n)
+    for j in range(len(ds.groups)):
+        tr, te = ds.gid != j, ds.gid == j
+        f = um.fit(ds.y[tr], X[tr], pX, ds.Z[tr], 0.0, sigmas=[sigma])
+        L[te] = um.predict_ll(f, X[te], ds.Z[te], ds.y[te], 0.0)
+    return L
+
+
+def perm_seq(ds, pool, rng):
+    """Age permutation test of the gain of model A over A0 for left-out subgroups. The statistic uses the subgroup
+    scatter of the full-data A0 fit (independent of the ages) for the observed and every permuted assignment.
+    Sequential: stop at PERM_H permutations at least as large as observed (p = h / n), else at PERM_MAX
+    (p = (k + 1) / (n + 1))."""
+    X0, p0 = ds.design("A0")
+    sigma = um.fit(ds.y, X0, p0, ds.Z)["sigma"]
+    J = len(ds.groups)
+    ages = np.array([ds.age[ds.gid == j][0] for j in range(J)])
+    L0 = _loso_fixed((ds, None, sigma, "A0"))
+    obs = float((_loso_fixed((ds, ages, sigma, "A")) - L0).sum())
+    gains, k = [], 0
+    while len(gains) < PERM_MAX and k < PERM_H:
+        batch = [(ds, ages[rng.permutation(J)], sigma, "A") for _ in range(PERM_BATCH)]
+        for L in pool.map(_loso_fixed, batch):
+            gains.append(float((L - L0).sum()))
+        k = int(np.sum(np.array(gains) >= obs - 1e-9))
+    n = len(gains)
+    p = k / n if k >= PERM_H else (k + 1) / (n + 1)
+    return dict(observed=obs, n_perm=n, n_ge=k, p=float(p), sigma_fixed=float(sigma), sequential=True,
+                null_median=float(np.median(gains)), null_max=float(np.max(gains)), n_groups=J)
 
 
 def scale_ages(A, prefix, set_, diagram):
@@ -75,12 +116,12 @@ def run_scale(name, ages_orionK, ages_scocen, ages_taurus, pool, rng, observed):
     beta = float(np.log(fA["age_odds_per_dex"][0]))
     out["orion"] = dict(n_groups=len(dsO.groups), age_odds_per_dex=fA["age_odds_per_dex"], beta=beta)
     c1, _, _ = scd.s123(dsO, beta, pool, rng, perm=False)
-    c1["perm"] = dpw.perm_one(dsO, pool, rng, N_PERM)
+    c1["perm"] = perm_seq(dsO, pool, rng)
     out["orion"]["S1"] = c1
     tS = with_ages(scd.load(), ages_scocen)
     dsS = um.DataSet(tS, "Sco-Cen")
     s1, s2, s3 = scd.s123(dsS, beta, pool, rng, perm=False)
-    s1["perm"] = dpw.perm_one(dsS, pool, rng, N_PERM)
+    s1["perm"] = perm_seq(dsS, pool, rng)
     out["scocen"] = dict(n_groups=len(dsS.groups), S1=s1, S2=s2, S3=s3,
                          age_odds_per_dex=um.full_fit(dsS, "A")["age_odds_per_dex"])
     tU = with_ages(U[np.asarray(U["set"]).astype(str) == "Upper Sco"], ages_scocen)
