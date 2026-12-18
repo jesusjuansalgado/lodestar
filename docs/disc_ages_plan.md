@@ -170,3 +170,28 @@ G−RP ages follow Kounkel et al.'s ages less closely than the BP−RP ones (0.6
 0.58, 0.70). The G−RP baseline is about half as long, so Orion's small age differences between
 subgroups are measured less precisely in it. The Orion failures on G−RP are therefore consistent with
 imprecise ages rather than with a different age dependence, but this reading was made after the test.
+
+## Second pass: sharper Orion ages (plan, committed before these ages are computed)
+
+The first pass left Orion's result dependent on the colour used: Orion's BP−RP and G−RP ages agree
+poorly (Spearman 0.47–0.69). Two more precise sets of Orion ages are added; nothing in the first
+pass or its verdict is changed.
+
+- **Joint colour fit.** The age profile of each subgroup is the sum of its BP−RP and G−RP profiles
+  at the same age and A_V (the intrinsic width, binary and outlier fractions maximised separately
+  for each diagram). This treats the two colours as independent, which they are not entirely (both
+  use G_RP), so only the maximum is used, not the interval. Computed for every region and set.
+- **HR-diagram ages (Orion).** Spectroscopic temperatures and bolometric fluxes of Kounkel et al.
+  (2018, APOGEE; Teff and Fbol from their SED fits, which include extinction), with L from Fbol and
+  the DR4 parallax. Each star's log L is compared with the isochrone's log L at its Teff, with the
+  same three-component mixture (binary sequence 0.301 dex brighter; uniform outliers over 3 dex; a
+  measurement width of 0.05 dex in log L plus the intrinsic width). Stars: Kounkel subgroup members
+  with Teff between 3200 and 5500 K and inside the range each model covers at every age, the same
+  quality cuts, and no infrared excess. Sets P, B, S0, S34 and S51: in the HR diagram the spotted
+  SPOTS models cover M dwarfs, so the spotted scale can be tested in Orion here.
+- **Precision (reported).** Spearman between joint-colour and HR ages of the same subgroups, per set.
+- **Tests on each new Orion scale.** Criterion 3 (Orion's ages predict the left-out subgroups,
+  age permutation p < 0.05) and criterion 4 for Orion (sign). Criterion 1 (Sco-Cen, Orion's age
+  relation applied without refitting) with Orion's coefficient from the new scale and the Sco-Cen
+  ages from the joint colour fit of the same model set. The outcome is reported per scale as for the
+  first pass.
