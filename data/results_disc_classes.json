@@ -1,0 +1,97 @@
+{
+ "matched": 1264,
+ "disc12": {
+  "classes": {
+   "full": {
+    "n": 213,
+    "classifiable": 147,
+    "flagged": 123,
+    "recall": 0.8367346938775511,
+    "share_of_flagged": 0.8661971830985915
+   },
+   "evolved": {
+    "n": 34,
+    "classifiable": 22,
+    "flagged": 10,
+    "recall": 0.45454545454545453,
+    "share_of_flagged": 0.07042253521126761
+   },
+   "transitional": {
+    "n": 15,
+    "classifiable": 13,
+    "flagged": 4,
+    "recall": 0.3076923076923077,
+    "share_of_flagged": 0.028169014084507043
+   },
+   "evolved or transitional": {
+    "n": 12,
+    "classifiable": 4,
+    "flagged": 4,
+    "recall": 1.0,
+    "share_of_flagged": 0.028169014084507043
+   },
+   "debris/evolved transitional": {
+    "n": 110,
+    "classifiable": 71,
+    "flagged": 0,
+    "recall": 0.0,
+    "share_of_flagged": 0.0
+   },
+   "class III": {
+    "n": 848,
+    "classifiable": 619,
+    "flagged": 1,
+    "recall": 0.0016155088852988692,
+    "share_of_flagged": 0.007042253521126761
+   }
+  },
+  "flagged_with_class": 142
+ },
+ "disc13": {
+  "classes": {
+   "full": {
+    "n": 213,
+    "classifiable": 42,
+    "flagged": 40,
+    "recall": 0.9523809523809523,
+    "share_of_flagged": 0.7692307692307693
+   },
+   "evolved": {
+    "n": 34,
+    "classifiable": 8,
+    "flagged": 5,
+    "recall": 0.625,
+    "share_of_flagged": 0.09615384615384616
+   },
+   "transitional": {
+    "n": 15,
+    "classifiable": 4,
+    "flagged": 4,
+    "recall": 1.0,
+    "share_of_flagged": 0.07692307692307693
+   },
+   "evolved or transitional": {
+    "n": 12,
+    "classifiable": 0,
+    "flagged": 0,
+    "recall": 0.0,
+    "share_of_flagged": 0.0
+   },
+   "debris/evolved transitional": {
+    "n": 110,
+    "classifiable": 48,
+    "flagged": 2,
+    "recall": 0.041666666666666664,
+    "share_of_flagged": 0.038461538461538464
+   },
+   "class III": {
+    "n": 848,
+    "classifiable": 254,
+    "flagged": 1,
+    "recall": 0.003937007874015748,
+    "share_of_flagged": 0.019230769230769232
+   }
+  },
+  "flagged_with_class": 52
+ }
+}
