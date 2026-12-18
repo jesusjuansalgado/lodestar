@@ -1,0 +1,76 @@
+{
+ "parsec_v1.2S_gaiaDR4": {
+  "file": "parsec_v1.2S_gaiaDR4.gz",
+  "source": "https://stev.oapd.inaf.it/cgi-bin/cmd",
+  "sha256_uncompressed": "3d4560d6ef34ce18e8639be1b8eb43753e0661e1e059e1e9adbb249e9c98b5b2",
+  "bytes_uncompressed": 13568444,
+  "retrieved": "2026-12-18",
+  "form": {
+   "cmd_version": "3.9",
+   "track_parsec": "parsec_CAF09_v1.2S",
+   "track_colibri": "parsec_CAF09_v1.2S_S_LMC_08_web",
+   "track_postagb": "no",
+   "n_inTPC": "10",
+   "eta_reimers": "0.2",
+   "kind_interp": "1",
+   "kind_postagb": "-1",
+   "photsys_file": "tab_mag_odfnew/tab_mag_gaiaDR4.dat",
+   "photsys_version": "YBCnewVega",
+   "dust_sourceM": "dpmod60alox40",
+   "dust_sourceC": "AMCSIC15",
+   "kind_mag": "2",
+   "kind_dust": "0",
+   "extinction_av": "0.0",
+   "extinction_coeff": "constant",
+   "extinction_curve": "cardelli",
+   "kind_LPV": "1",
+   "imf_file": "tab_imf/imf_kroupa_orig.dat",
+   "isoc_isagelog": "1",
+   "isoc_lagelow": "5.8",
+   "isoc_lageupp": "7.7",
+   "isoc_dlage": "0.01",
+   "isoc_ismetlog": "0",
+   "isoc_zlow": "0.0152",
+   "isoc_zupp": "0.0152",
+   "isoc_dz": "0.0",
+   "output_kind": "0",
+   "output_evstage": "1",
+   "output_gzip": "0",
+   "submit_form": "Submit"
+  },
+  "A_lambda_over_A_V": {
+   "G": "0.86445",
+   "G_BP": "1.06194",
+   "G_RP": "0.64453",
+   "G_RVS": "0.52572"
+  }
+ },
+ "bhac15_gaia": {
+  "file": "bhac15_gaia.gz",
+  "source": "https://perso.ens-lyon.fr/isabelle.baraffe/BHAC15dir/BHAC15_iso.GAIA",
+  "sha256_uncompressed": "43ba70b5ae87d32fdc2cd8b1346ad705b24c97d17b223510aa8a7bc8d753ab76",
+  "bytes_uncompressed": 178175,
+  "retrieved": "2026-12-18"
+ },
+ "spots_f000": {
+  "file": "spots_f000.gz",
+  "source": "https://zenodo.org/api/records/3593339/files/f000.isoc/content",
+  "sha256_uncompressed": "c4b9bb0f8146b5347a379e0d06e153a27c2e59550cc51495e1c07b14fe82cc3b",
+  "bytes_uncompressed": 482895,
+  "retrieved": "2026-12-18"
+ },
+ "spots_f034": {
+  "file": "spots_f034.gz",
+  "source": "https://zenodo.org/api/records/3593339/files/f034.isoc/content",
+  "sha256_uncompressed": "74d2449cdcb8a92b2edd776b76dd9fc9819b7fefe2544ec966ed9237906b1768",
+  "bytes_uncompressed": 482895,
+  "retrieved": "2026-12-18"
+ },
+ "spots_f051": {
+  "file": "spots_f051.gz",
+  "source": "https://zenodo.org/api/records/3593339/files/f051.isoc/content",
+  "sha256_uncompressed": "5624f455b4d791d36c59f0ac1d511d30ba73944698bb2d98d504528da23c0a9d",
+  "bytes_uncompressed": 482895,
+  "retrieved": "2026-12-18"
+ }
+}
