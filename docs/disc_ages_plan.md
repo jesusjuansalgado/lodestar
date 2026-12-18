@@ -267,3 +267,65 @@ coefficient is close to 1 and the gain is smaller. The remaining weakness is the
 Orion's subgroup ages, not the choice of model set. A larger spectroscopic sample (APOGEE DR17 or
 GALAH temperatures for the members without Kounkel's fluxes) or an age that does not use
 isochrones (expansion, lithium) is needed to sharpen them further; that is phase 1e.
+
+## Phase 1e: expansion ages (plan, committed before they are computed)
+
+Isochrone ages in Orion are imprecise and depend on the colour and the model (second pass). An
+expansion age does not use isochrones, photometry or extinction: if a subgroup expands linearly
+from a compact state, its velocity grows with distance from the centre and the inverse of the
+expansion rate is the time since expansion began. It is expected to be shorter than the stellar
+age by the time spent before the expansion started (e.g. Miret-Roig et al. 2024); what the disk
+tests use is the order of the subgroups and the log-age differences between them.
+
+**Stars.** Every member of the subgroup, with or without an infrared excess (disk labels are not
+used), with DR4 astrometry, parallax/error > 10 and RUWE < 1.4. Subgroups with fewer than 20 such
+stars get no expansion age. The subgroups are those of the isochrone fits (Kounkel et al. 2018 in
+Orion, SigMA in Sco-Cen, the Taurus groups).
+
+**Velocities relative to the subgroup.** Tangential velocities from DR4 proper motions and
+parallaxes. The subgroup's mean 3D velocity is fitted from the tangential velocities and the DR4
+radial velocities with errors below 5 km/s (least squares with 3σ rejection, as in the existing
+traceback code, regularised towards the region's mean velocity). Each star's velocity relative to
+the subgroup is its tangential velocity minus the projection of the mean velocity on its line of
+sight's tangent plane; this removes the apparent (perspective) expansion of a group that moves
+towards or away from us.
+
+**Expansion rate.** On the tangent plane at the subgroup's centre (axes along Galactic longitude
+and latitude), positions are angular offsets times the subgroup's median distance, so distance
+errors do not enter the positions. On each axis, the relative velocity is fitted as a straight line
+in position (least squares, iterative 3σ rejection on residuals with a MAD-based scale, 5
+iterations), giving κ_l and κ_b in km s⁻¹ pc⁻¹. The expansion rate is κ = (κ_l + κ_b)/2 and the
+expansion age τ = 1/(1.0227 κ) Myr.
+
+**Uncertainty and significance.** 1000 bootstrap resamples of the stars, each with proper motions,
+parallaxes and radial velocities drawn within their errors and the mean velocity refitted. A
+subgroup has an expansion age only if the 2.5th percentile of κ is above 0 (expansion at 95%
+confidence). Otherwise it is left out of the expansion scale, as subgroups without an isochrone
+age were left out of the isochrone scales. Reported per subgroup: κ_l, κ_b, κ with 68% and 95%
+intervals, τ, and the numbers of stars and radial velocities.
+
+**Validation, fixed here.**
+- E1 (decides whether the clock is used). Sco-Cen, subgroups with an expansion age: Spearman
+  correlation with the ages of Ratzenböck et al. (2023b) used in the tests. The expansion ages
+  count as an age scale if ρ ≥ 0.5 with p < 0.05; the median ratio τ/age is reported.
+- E2 (reported). Orion: Spearman with Kounkel et al.'s ages and with our PARSEC BP−RP and joint
+  ages. Taurus: the same with the ages used in the Taurus test.
+
+**Tests on the expansion scale.** Criteria 1–4 of the first pass, with the expansion ages replacing
+the subgroup ages in every region (`run_scale`): Orion's coefficient re-estimated on expansion
+ages, Sco-Cen S1 and S2, and the signs. If E1 fails, the results are reported but do not count for
+D1. If fewer than 6 Orion subgroups have expansion ages, the Orion test (criterion 3) is reported as
+not informative.
+
+**Readings, fixed here.** E1 passes and the criteria hold: an age that uses no isochrones
+reproduces the result, in Orion as well. E1 passes and Orion fails: Orion's age relation depends on
+isochrone ages there. E1 fails: expansion does not trace age in these subgroups and this pass adds
+nothing to D1.
+
+**Lithium, not pursued as a clock.** Gaia-ESO EW(Li) covers only two Orion subgroups with at least
+10 members (25 Ori, 43 stars; λ Ori, 19), and the lithium measurements of Orion stars from
+different surveys agree poorly star by star (correlation of the Teff-corrected indicators between
+surveys −0.68 to 0.28; `data/results_phase_lithium.json`). Lithium cannot rank 15 subgroups.
+
+Code: `scripts/subgroup_expansion.py` → `data/results_subgroup_expansion.json`; tests with
+`python scripts/disc_age_scales.py expansion`, added to `data/results_disc_age_scales.json`.
