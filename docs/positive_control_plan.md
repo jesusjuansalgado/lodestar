@@ -102,3 +102,47 @@ method could recover an effect that the binned fractions do not show. A control 
 samples would be a new plan. Two further points, also after the test: per-star ages behave as
 expected (fewer disks among older stars, 0.62 per dex), and in Cygnus OB2, as in Sco-Cen, disks are
 commoner where Λ\* is high.
+
+## Second control: the published sample (plan, committed before it is run)
+
+The first control used the X-ray catalogue alone, in which the disk fraction is flat with FUV.
+Guarcello et al. (2016) found the decline with a sample built from two selections, and this control
+uses that sample. It also checks whether combining the two selections could produce a decline
+by itself.
+
+**Sample.**
+- Disk-bearing: the 1843 infrared-selected disk-bearing stars of Guarcello et al. (2013,
+  J/ApJ/773/135), together with the X-ray members that carry a disk tag (first control).
+- Without disks: the X-ray members without a disk tag and without a counterpart within 1″ in the
+  2013 catalogue, leaving out the massive stars of Wright et al. (2015) (counterpart within 1″) and
+  members of 3 M☉ or more.
+- J magnitude (UKIDSS; the 2023 catalogue's J for X-ray members, else the 2013 J) as the
+  stratifier available for both selections; strata J < 13, 13–14, 14–15, 15–16 (16–17 added for
+  the J ≤ 17 sample).
+- **Primary sample J ≤ 16**, one of the cuts of Guarcello et al. (2016), who report a decline from
+  35% to 19% with it. Secondary: J ≤ 17 and J ≤ 15. The contaminant purge of the 2016 paper is not
+  repeated.
+
+**Tests**, as in the first control: P1 (odds of a disk per dex of G0, block-bootstrap interval;
+detected if below 1), P2 (leave-one-block-out gain; detected if it and its lower limit are above
+0), and the dry run (200 shuffles within strata). FUV flux, blocks and the logistic model as before.
+
+**Selection check, fixed here.**
+- S1: among the infrared-selected disk-bearing stars with J ≤ 16, the fraction that the X-ray
+  catalogue detects, as a function of G0 (odds of an X-ray detection per dex of G0, block interval;
+  and by quintile). If the X-ray survey reaches deeper towards the centre, X-ray-selected diskless
+  stars are also found more completely there, and the combined disk fraction falls towards high
+  G0 even without any effect of the FUV. An interval above 1 is read as such a gradient.
+- S2: P1 on the stars that both selections share in kind (X-ray members only, J ≤ 16; the first
+  control's census with the J strata).
+
+**Readings, fixed here.**
+- P1 and P2 detect: the study's statistics recover the published decline from the published data.
+  The positive control holds in the sense of sensitivity.
+- If S1 also shows an X-ray detection gradient with G0 while S2 shows no decline, the published
+  decline may come partly or wholly from combining selections of different spatial depth. That is
+  reported as a caveat on the published effect, and the control is then weaker evidence of
+  sensitivity.
+- P1 or P2 fails: the published decline is not recovered even with the published sample.
+
+Code: `python scripts/positive_control.py published` → `data/results_positive_control_published.json`.
