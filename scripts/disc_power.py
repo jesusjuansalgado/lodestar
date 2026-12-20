@@ -29,6 +29,8 @@ perm    The subgroups' ages are permuted among the subgroups and the leave-one-s
 
     python scripts/disc_power.py inject   -> data/results_disc_power.json
     python scripts/disc_power.py perm     -> data/results_disc_age_perm.json
+    python scripts/disc_power.py scocen   -> data/results_disc_power_scocen.json (docs/scocen_injection_plan.md:
+                                             the Sco-Cen density-beyond-age test, planned before it was run)
 """
 import copy
 import itertools
@@ -267,5 +269,47 @@ def perm():
     log("wrote data/results_disc_age_perm.json")
 
 
+SC_GRID = (0.59, 0.7, 0.8, 0.9, 1.0)
+N_SC = 100
+
+
+def scocen():
+    """Sco-Cen injection (docs/scocen_injection_plan.md): labels from the full fit of model A plus ln R x Lambda*
+    (standardised); S3 (LOSO, B vs A, 2 s.e. and subgroup bootstrap above 0) and S4 (1-degree blocks, 10-fold,
+    3 repeats, B vs A, 2 s.e.)."""
+    import scocen_discs as scd
+    rng = np.random.default_rng(4242)
+    ds = um.DataSet(scd.load(), "Sco-Cen")
+    X, pX = ds.design("A")
+    f = um.fit(ds.y, X, pX, ds.Z)
+    eta = np.hstack([X, ds.Z]) @ f["th"]
+    out = dict(n=int(ds.n), n_disc=int(ds.y.sum()), n_groups=len(ds.groups), sigma_A=f["sigma"], grid={})
+    log(f"== Sco-Cen injection: {ds.n} stars, {int(ds.y.sum())} disks, {len(ds.groups)} subgroups")
+    with Pool(4) as pool:
+        for g in SC_GRID:
+            d3 = d4 = 0
+            g3, g4 = [], []
+            for i in range(N_SC):
+                d2 = copy.copy(ds)
+                d2.y = (rng.random(ds.n) < expit(eta + np.log(g) * ds.z["lam"])).astype(float)
+                L = um.loso(d2, ("A", "B"), pool)
+                c3 = um.compare(L, "A", "B", d2, rng)
+                d3 += c3["delta"] > 2 * c3["se"] and c3["boot_ci"][0] > 0
+                g3.append(c3["delta"])
+                Ls = um.spatial(d2, ("A", "B"), 3, 7000 + 100 * i, pool)
+                c4 = um.compare(Ls, "A", "B")
+                d4 += c4["delta"] > 2 * c4["se"]
+                g4.append(c4["delta"])
+            out["grid"][f"{g:.2f}"] = dict(injected_odds_per_sd=g, S3=dict(**binom(d3, N_SC), median_gain=float(np.median(g3))),
+                                           S4=dict(**binom(d4, N_SC), median_gain=float(np.median(g4))))
+            log(f"   odds per sd {g:.2f}: S3 {d3}/{N_SC} (median {np.median(g3):+.1f}), S4 {d4}/{N_SC} (median {np.median(g4):+.1f})")
+    gr = [out["grid"][k]["injected_odds_per_sd"] for k in out["grid"]]
+    out["S3_power90"] = power90(gr, [out["grid"][k]["S3"]["power"] for k in out["grid"]])
+    out["S4_power90"] = power90(gr, [out["grid"][k]["S4"]["power"] for k in out["grid"]])
+    log(f"   90% detection: S3 at odds per sd {out['S3_power90']}, S4 at {out['S4_power90']}")
+    (DATA / "results_disc_power_scocen.json").write_text(json.dumps(out, indent=1))
+    log("wrote data/results_disc_power_scocen.json")
+
+
 if __name__ == "__main__":
-    {"inject": inject, "perm": perm}[sys.argv[1]]()
+    {"inject": inject, "perm": perm, "scocen": scocen}[sys.argv[1]]()

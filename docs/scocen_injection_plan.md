@@ -30,3 +30,24 @@ paper states the smallest R that each test detects with 90% power and that Sco-C
 exclude an Orion-size effect.
 
 Code: `python scripts/disc_power.py scocen` → `data/results_disc_power_scocen.json`.
+
+## Results (2026-12-20)
+
+Sample: 3547 stars, 253 with a W1−W2 excess, 29 subgroups. 100 draws per strength.
+
+| injected odds per sd of Λ\* | S3 (left-out subgroups) | S4 (held-out sky blocks) |
+|---|---|---|
+| 0.59 (Orion's size) | 98% (median gain +33.4) | 100% (+26.6) |
+| 0.70 | 75% (+14.9) | 68% (+10.4) |
+| 0.80 | 19% (+6.4) | 18% (+4.4) |
+| 0.90 | 5% (+0.6) | 0% (−0.2) |
+| 1.00 (no effect) | 0% (−0.9) | 0% (−0.8) |
+
+Binomial standard errors are at most 0.05. Detection reaches 90% at an odds of 0.63 per sd for both
+tests (interpolated).
+
+**Outcome, as specified.** Both tests detect an effect of Orion's size (0.59 per sd) in at least 98%
+of the draws. The Sco-Cen null therefore excludes a density effect on disk occurrence beyond age as
+strong as Orion's: any such effect is weaker than an odds of about 0.63 per standard deviation of
+Λ\* (90% detection). Weaker effects, 0.7–0.9 per sd, are not excluded. Neither test gives a false
+detection without an injected effect.
