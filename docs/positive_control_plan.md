@@ -91,12 +91,14 @@ commoner at high FUV and high Λ\*. The dry run behaves as intended.
 
 **Diagnostic (after the test).** In this catalogue the disk fraction does not fall with FUV even
 in simple bins: 0.07, 0.10, 0.09, 0.12 and 0.10 of the members of 0.5–3 M☉ across the quintiles of
-G0. Only 9% of the members carry a disk tag, against about 40% in the infrared-selected samples of
-Guarcello et al. (2013, 2016). The Legacy catalogue lists X-ray sources, and X-ray surveys detect
-disk-bearing stars less completely than diskless ones; the published FUV effect was measured with
-the infrared-selected disk catalogue of Guarcello et al. (2013) added to the X-ray members. The
-failure therefore says more about this census than about the statistics: no method could recover
-an effect that the binned fractions do not show. A control built on the published analysis's own
+G0. Only 9% of the X-ray members carry a disk tag. Guarcello et al. (2016, Sect. II–III; full
+text checked) built their sample differently: the 1843 disk-bearing members selected in the
+infrared by Guarcello et al. (2013), plus the 4479 X-ray candidate members without a disk as the
+class III stars. With that sample they find a smooth decline of the disk fraction from about 40%
+where the UV flux is low to about 18% near the O stars. The X-ray catalogue alone contains only
+441 of the disk-bearing stars, and X-ray surveys detect disk-bearing stars less completely than
+diskless ones. The failure therefore says more about this census than about the statistics: no
+method could recover an effect that the binned fractions do not show. A control built on the published analysis's own
 samples would be a new plan. Two further points, also after the test: per-star ages behave as
 expected (fewer disks among older stars, 0.62 per dex), and in Cygnus OB2, as in Sco-Cen, disks are
 commoner where Λ\* is high.
