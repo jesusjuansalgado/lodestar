@@ -202,8 +202,8 @@ def phot(reg, ids=None):
 
 def members(reg):
     """dr4_source_id, group labels, parallax, parallax_error, ruwe, excess (bool) for a region's members."""
-    if reg == "perseus":
-        t = Table.read(data("perseus_inputs.ecsv"))
+    if reg in ("perseus", "vela", "cfn"):                # scripts/region_discs.py inputs
+        t = Table.read(data(f"{reg}_inputs.ecsv"))
         t = t[np.asarray(t["dr4_source_id"], np.int64) > 0]
         out = Table({"dr4_source_id": np.asarray(t["dr4_source_id"], np.int64),
                      "group": np.asarray(t["group"]).astype(str),
@@ -211,7 +211,7 @@ def members(reg):
                      "parallax_error": np.ma.filled(np.ma.asarray(t["parallax_error"]).astype(float), np.nan),
                      "ruwe": np.ma.filled(np.ma.asarray(t["ruwe"]).astype(float), np.nan),
                      "excess": (np.asarray(t["wise12"], int) == 1) | (np.asarray(t["wise13"], int) == 1)})
-        return {"perseus": out}
+        return {reg: out}
     if reg == "taurus":
         t = Table.read(data("taurus_inputs.ecsv"))
         t = t[np.asarray(t["in_group"], bool)]

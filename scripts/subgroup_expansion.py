@@ -84,8 +84,8 @@ def rv_table(reg, ids):
 
 def astrometry(reg):
     """Members with group, DR4 astrometry and radial velocity, after the quality cuts."""
-    if reg == "perseus":
-        t = Table.read(data("perseus_inputs.ecsv"))
+    if reg in ("perseus", "vela", "cfn"):                # scripts/region_discs.py inputs
+        t = Table.read(data(f"{reg}_inputs.ecsv"))
         t = t[np.asarray(t["dr4_source_id"], np.int64) > 0]
         t = t["dr4_source_id", "group", "ra", "dec", "parallax", "parallax_error", "pmra", "pmra_error", "pmdec",
               "pmdec_error", "ruwe"]

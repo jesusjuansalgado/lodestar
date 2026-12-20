@@ -51,3 +51,35 @@ test.
     python scripts/subgroup_ages.py fit vela cfn; python scripts/subgroup_ages.py second vela cfn
     python scripts/subgroup_expansion.py vela cfn
     python scripts/region_discs.py gate   vela|cfn   -> data/results_{region}_gate.json
+
+## Step 1 results (2026-12-20)
+
+**Inputs.**
+
+| | Vela OB2 | Cepheus Far North |
+|---|---|---|
+| members, groups | 4012 in 16 clusters | 549 in 7 subgroups |
+| in DR4; passing the Λ\* cuts | 3932; 3331 (k_bg 1650) | 513; 381 (k_bg 200) |
+| W1−W2 flags among classifiable members (total) | 24 of 1596 | 3 of 304 |
+| W1−W3 flags (total) | 3 of 70 | 4 of 91 |
+
+**Gate.**
+
+| check | Vela OB2 | passes | Cepheus Far North | passes |
+|---|---|---|---|---|
+| G1 PARSEC BP−RP vs G−RP | 0.92 (15) | yes | 0.11 (7) | no |
+| G1 BHAC15 BP−RP vs G−RP | 0.75 (16) | no | 0.35 (7) | no |
+| G2 groups with a PARSEC age; range | 15; 0.62 dex | yes | 7; 0.43 dex | yes |
+| G3 expansion vs PARSEC BP−RP | 0.67 (8 groups) | yes | 2 groups: not applied | — |
+
+PARSEC BP−RP ages: Vela OB2 9.5–40 Myr (OC 0470, OC 0479 and Pozzo 1 youngest, about 10 Myr);
+Cepheus Far North 14–38 Myr.
+
+**Outcome, as specified: both regions fail the gate.** Vela OB2 fails on BHAC15 alone (0.75 against
+0.80) and passes the other checks, including the expansion ages. Cepheus Far North fails on both model
+sets. Neither region goes to step 2, and their disk labels stay unexamined beyond the totals above.
+
+**The disk totals settle the question independently of the gate.** Vela OB2 has 24 stars with a
+W1−W2 excess among 1596 classifiable members, Cepheus Far North 3 among 304 (Sco-Cen: 451; Orion:
+218). At these ages few disks remain, and a test of held-out subgroups would have little power
+even if the ages passed.
