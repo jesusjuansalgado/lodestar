@@ -186,3 +186,43 @@ to 74%. Where the X-ray census is shallow, diskless stars are missed while infra
 are not, and the combined disk fraction rises. A dependence of X-ray detection on the disks
 themselves, or contaminants among the infrared-selected sources in the outskirts, would act in the
 same direction. The data do not separate these from a real FUV effect.
+
+## Third control: a known FUV effect injected into Orion (plan, committed before it is run)
+
+Cygnus OB2 gives no clean real-data control. This control keeps every real ingredient except the
+effect: Orion's members, their disk labels, positions, subgroups and ages, and their measured
+present-day FUV fluxes (Anania et al. 2026, J/A+A/713/A57, matched by Gaia DR3 id). Disks are then
+removed with a known dependence on the FUV flux, and the study's held-out tests are asked to find it.
+
+**Data sets.** The study's unified-model sets (`data/unified_inputs.ecsv`), restricted to stars with
+an Anania et al. FUV flux: Orion-L (the four named groups; spatial validation) and Orion-K (Kounkel
+subgroups with ages; leave-one-subgroup-out). The sizes were counted before this plan: 700 stars
+with 44 disks in Orion-L, 512 with 33 in Orion-K; log G0 0.6, 1.0 and 2.1 at the 5th, 50th and 95th
+percentiles.
+
+**Injection.** For a strength R (odds of a disk per dex of G0), each disk-bearing star keeps its disk
+with probability p′/p, where p is the observed disk fraction of its subgroup × colour stratum (capped
+at 0.99) and p′ = logistic(logit p + ln R × (log G0 − min log G0)). Disks are only removed. Strengths:
+R = 0.57 (what the study's statistics measure in the published Cygnus OB2 sample, J ≤ 16), 0.3 and
+0.15; 20 random injections each. The observed data (no injection) are the reference.
+
+**Detectors** (the unified model: colour bins, subgroup age, random subgroup intercepts):
+- D1 (Orion-L, spatial: 1° sky blocks, 10 folds, 5 repeats): log G0 added to model A; detected if
+  the held-out gain exceeds 2 standard errors.
+- D2 (Orion-L, spatial): Λ\* added to model A (model B, the study's density test); detected as D1.
+  This asks whether an FUV effect would show up in the study's density statistic.
+- D3 (Orion-K, leave one subgroup out): log G0 added to model A; detected if the gain exceeds 2
+  standard errors and the subgroup-bootstrap interval is above 0.
+- D4 (Orion-L, full fit): odds per dex of G0 with its 95% Laplace interval; median over injections
+  and the fraction with the interval below 1.
+
+**Reported.** Detection rates of D1–D4 for each R and for the observed data; the median recovered
+odds against the injected R.
+
+**Readings, fixed here.** If D1 detects R = 0.57 in at least 80% of the injections, the Orion data
+and the study's held-out tests would see an FUV effect of the size measured in Cygnus OB2. If not,
+the smallest R detected in 80% of the injections is the size of FUV effect that Orion can test, and
+the paper states that limit. D2 tells whether the study's density test, not the FUV flux, would have
+registered such an effect.
+
+Code: `python scripts/positive_control.py inject` → `data/results_positive_control_inject.json`.
