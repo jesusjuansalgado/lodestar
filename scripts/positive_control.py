@@ -21,7 +21,10 @@ Tests
   reported: Lambda* alone, Lambda* with log G0, log age alone, Spearman correlations; dry run of P1 and P2 on 200
   shuffles of the disk labels within strata (300 resamples each)
 
-    python scripts/positive_control.py   -> data/results_positive_control.json
+    python scripts/positive_control.py             -> data/results_positive_control.json
+    python scripts/positive_control.py published   second control, on the sample of Guarcello et al. (2016):
+                                                   the 2013 infrared-selected disks plus the X-ray members
+                                                   -> data/results_positive_control_published.json
 """
 import json
 import warnings
@@ -234,5 +237,117 @@ def main():
     log("wrote data/results_positive_control.json")
 
 
+def massive_fuv(w, ra0, dec0):
+    ok = np.isfinite(fl(w, "logL")) & np.isfinite(fl(w, "logT"))
+    cm = SkyCoord(np.asarray(w["RAJ2000"]).astype(str), np.asarray(w["DEJ2000"]).astype(str), unit=(u.hourangle, u.deg))
+    Pm = positions(cm.ra.deg[ok], cm.dec.deg[ok], ra0, dec0)
+    lfuv = np.array([10 ** l * LSUN * fuv_fraction(10 ** T) for l, T in zip(fl(w, "logL")[ok], fl(w, "logT")[ok])])
+    return Pm, lfuv, cm
+
+
+def blocks(ra, dec):
+    gal = SkyCoord(ra * u.deg, dec * u.deg).galactic
+    return np.char.add(np.floor(gal.l.deg / BLOCK_DEG).astype(int).astype(str),
+                       np.char.add(":", np.floor(gal.b.deg / BLOCK_DEG).astype(int).astype(str)))
+
+
+J_EDGES = (-99.0, 13.0, 14.0, 15.0, 16.0, 17.0)
+
+
+def published():
+    """Second control (plan section "Second control: the published sample")."""
+    rng = np.random.default_rng(SEED + 10)
+    x = td.viz("J/ApJS/269/9/tablea1", "ID,RAJ2000,DEJ2000,Class,Mass,logAge,Disk,Jmag,3.6mag,4.5mag",
+               "guarcello2023_cygob2_full")
+    x = x[np.asarray(x["Class"]).astype(str) == "member"]
+    g13 = td.viz("J/ApJ/773/135/catalog", "ID,RAJ2000,DEJ2000,JmagU,HmagU,KmagU,[3.6],[4.5],nS,alpha,Class",
+                 "guarcello2013_cygob2_disks")
+    _, w = load()
+    xra, xdec = fl(x, "RAJ2000"), fl(x, "DEJ2000")
+    ra0, dec0 = float(np.median(xra)), float(np.median(xdec))
+    Pm, lfuv, cm = massive_fuv(w, ra0, dec0)
+    cx, cg = SkyCoord(xra * u.deg, xdec * u.deg), SkyCoord(fl(g13, "RAJ2000") * u.deg, fl(g13, "DEJ2000") * u.deg)
+    # X-ray member <-> 2013 disk counterparts within 1 arcsec
+    i_g, d_g, _ = cx.match_to_catalog_sky(cg)
+    x_has_g13 = d_g.arcsec < 1.0
+    i_x, d_x, _ = cg.match_to_catalog_sky(cx)
+    g13_in_x = d_x.arcsec < 1.0
+    _, d_m, _ = cx.match_to_catalog_sky(cm)
+    massive = d_m.arcsec < 1.0
+    tag = np.ma.filled(np.ma.asarray(x["Disk"]).astype(str), "").astype(str) != ""
+    mass = fl(x, "Mass")
+    # rows: all 2013 disks, plus X-ray members not matched to a 2013 disk
+    xr = ~x_has_g13
+    keep_x = xr & ~(massive | (mass >= 3.0))
+    Jx = fl(x, "Jmag")
+    Jg = fl(g13, "JmagU")
+    Jg = np.where(g13_in_x & np.isfinite(Jx[i_x]), Jx[i_x], Jg)
+    ra = np.concatenate([fl(g13, "RAJ2000"), xra[keep_x]])
+    dec = np.concatenate([fl(g13, "DEJ2000"), xdec[keep_x]])
+    J = np.concatenate([Jg, Jx[keep_x]])
+    y = np.concatenate([np.ones(len(g13)), tag[keep_x].astype(float)])
+    src = np.concatenate([np.where(g13_in_x, "IR+X", "IR"), np.full(keep_x.sum(), "X")])
+    G0 = g0(positions(ra, dec, ra0, dec0), Pm, lfuv)
+    lg = np.log10(G0)
+    blk = blocks(ra, dec)
+    lab = np.digitize(J, J_EDGES).astype(str)
+    out = dict(config=dict(J_EDGES=J_EDGES, match_arcsec=1.0, SEED=SEED + 10),
+               counts=dict(g13_disks=len(g13), g13_in_xray=int(g13_in_x.sum()), xray_members=len(x),
+                           xray_tagged=int(tag.sum()), xray_not_in_g13=int(xr.sum()),
+                           xray_removed_massive_or_ge3=int(np.sum(xr & (massive | (mass >= 3.0)))),
+                           xray_diskless_used=int(np.sum(keep_x & ~tag)), xray_tagged_not_in_g13=int(np.sum(keep_x & tag))))
+    log(f"published sample: {out['counts']}")
+    for name, jmax in (("J<=16", 16.0), ("J<=17", 17.0), ("J<=15", 15.0)):
+        s = np.isfinite(J) & (J <= jmax)
+        q = np.percentile(lg[s], [0, 20, 40, 60, 80, 100])
+        frac = [float(y[s & (lg >= q[i]) & (lg <= q[i + 1])].mean()) for i in range(5)]
+        r = dict(n=int(s.sum()), n_disk=int(y[s].sum()), frac_by_g0_quintile=frac,
+                 P1=odds(y[s], [lg[s]], lab[s], blk[s], rng, N_BOOT),
+                 P2=lobo(y[s], lg[s], lab[s], blk[s], rng, N_BOOT))
+        r["detected"] = dict(P1=r["P1"]["ci_block"][1] < 1, P2=r["P2"]["gain"] > 0 and r["P2"]["ci"][0] > 0)
+        out[name] = r
+        log(f"  {name}: n {r['n']} ({r['n_disk']} disks); disk fraction by G0 quintile {np.round(frac, 3).tolist()}; "
+            f"P1 {r['P1']['odds']:.3f} block [{r['P1']['ci_block'][0]:.3f}, {r['P1']['ci_block'][1]:.3f}]; "
+            f"P2 {r['P2']['gain']:+.1f} [{r['P2']['ci'][0]:+.1f}, {r['P2']['ci'][1]:+.1f}]; detected {r['detected']}")
+    # S1: X-ray detection of the 2013 disks (J <= 16) against G0
+    sg = np.isfinite(Jg) & (Jg <= 16.0)
+    lgg = lg[:len(g13)]
+    det = g13_in_x.astype(float)
+    labg = np.digitize(Jg, J_EDGES).astype(str)
+    q = np.percentile(lgg[sg], [0, 20, 40, 60, 80, 100])
+    out["S1"] = dict(odds=odds(det[sg], [lgg[sg]], labg[sg], blk[:len(g13)][sg], rng, N_BOOT),
+                     frac_by_g0_quintile=[float(det[sg & (lgg >= q[i]) & (lgg <= q[i + 1])].mean()) for i in range(5)])
+    # S2: X-ray members only (tagged or not), J <= 16, J strata
+    xs = keep_x | (x_has_g13 & ~massive & ~(mass >= 3.0))
+    yx = tag.astype(float)
+    lgx = np.log10(g0(positions(xra, xdec, ra0, dec0), Pm, lfuv))
+    s2 = xs & np.isfinite(Jx) & (Jx <= 16.0)
+    labx = np.digitize(Jx, J_EDGES).astype(str)
+    out["S2"] = odds(yx[s2], [lgx[s2]], labx[s2], blocks(xra, xdec)[s2], rng, N_BOOT)
+    log(f"  S1 X-ray detection of 2013 disks per dex of G0: {out['S1']['odds']['odds']:.3f} block "
+        f"[{out['S1']['odds']['ci_block'][0]:.3f}, {out['S1']['odds']['ci_block'][1]:.3f}]; by quintile "
+        f"{np.round(out['S1']['frac_by_g0_quintile'], 3).tolist()}")
+    log(f"  S2 X-ray members only, J <= 16: odds per dex {out['S2']['odds']:.3f} block "
+        f"[{out['S2']['ci_block'][0]:.3f}, {out['S2']['ci_block'][1]:.3f}] ({out['S2']['n']} stars, {out['S2']['n_disk']} disks)")
+    # dry run on the primary sample
+    s = np.isfinite(J) & (J <= 16.0)
+    hits = {"P1": 0, "P2": 0}
+    rs = np.random.default_rng(SEED + 11)
+    for _ in range(N_SHUF):
+        ysh = y[s].copy()
+        for L in np.unique(lab[s]):
+            m = np.flatnonzero(lab[s] == L)
+            ysh[m] = rs.permutation(ysh[m])
+        r1 = odds(ysh, [lg[s]], lab[s], blk[s], rs, N_BOOT_DRY)
+        r2 = lobo(ysh, lg[s], lab[s], blk[s], rs, N_BOOT_DRY)
+        hits["P1"] += r1["ci_block"][1] < 1
+        hits["P2"] += r2["gain"] > 0 and r2["ci"][0] > 0
+    out["dry_run"] = {k: v / N_SHUF for k, v in hits.items()}
+    log(f"  dry run: P1 {out['dry_run']['P1']:.3f}, P2 {out['dry_run']['P2']:.3f}")
+    (DATA / "results_positive_control_published.json").write_text(json.dumps(out, indent=1))
+    log("wrote data/results_positive_control_published.json")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    published() if sys.argv[1:] == ["published"] else main()

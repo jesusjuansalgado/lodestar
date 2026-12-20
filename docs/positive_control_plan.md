@@ -146,3 +146,43 @@ detected if below 1), P2 (leave-one-block-out gain; detected if it and its lower
 - P1 or P2 fails: the published decline is not recovered even with the published sample.
 
 Code: `python scripts/positive_control.py published` → `data/results_positive_control_published.json`.
+
+## Second control: results (2026-12-20)
+
+`python scripts/positive_control.py published` → `data/results_positive_control_published.json`.
+
+**Implementation notes.** The classes and J magnitudes of the 2013 catalogue were listed before
+the plan was written (no link to FUV was looked at). Of the 1843 infrared-selected disk-bearing
+stars, 442 have an X-ray member within 1″. X-ray members not in the 2013 catalogue: 4340, of which
+156 are massive stars or of 3 M☉ or more; 4182 without a disk tag are used, and 2 tagged ones are
+added to the disks.
+
+| sample | stars (disks) | disk fraction by G0 quintile, low to high | P1 per dex of G0 [block 95%] | P2 held-out gain [95%] | detected |
+|---|---|---|---|---|---|
+| J ≤ 16 (primary) | 2597 (528) | 0.28, 0.23, 0.22, 0.16, 0.14 | 0.57 [0.35, 0.76] | +15.0 [−2.6, +32.7] | P1 yes, P2 no |
+| J ≤ 17 | 4474 (1026) | 0.31, 0.24, 0.24, 0.19, 0.16 | 0.55 [0.34, 0.71] | +31.0 [−1.4, +61.8] | P1 yes, P2 no |
+| J ≤ 15 | 1117 (225) | 0.28, 0.21, 0.18, 0.16, 0.18 | 0.72 [0.32, 0.99] | −3.4 [−22.0, +7.6] | P1 yes, P2 no |
+
+Dry run on the primary sample: false detections 3.5% (P1) and 0.5% (P2).
+
+**Selection check.**
+- S1: the X-ray catalogue detects 23%, 53%, 51%, 46% and 76% of the infrared-selected disk-bearing
+  stars with J ≤ 16, from the lowest to the highest quintile of G0: odds of a detection 4.2 per dex
+  of G0 [2.7, 8.0].
+- S2: X-ray members only, J ≤ 16 (2310 stars, 239 disks): 0.94 per dex [0.72, 1.32]. No decline.
+
+**Outcome, as specified.** The published decline is present in the published sample (27% to 14%
+across the quintiles for J ≤ 16) and P1 detects it in all three samples. P2 does not: the gain from
+log G0 in held-out sky blocks is positive but its interval reaches below 0 in every sample. By the
+reading fixed in the plan, the decline is not recovered. S1 shows a strong gradient in the depth of
+the X-ray census with G0, and S2 shows no decline within the X-ray selection. By the plan's
+reading, the published decline may come partly or wholly from combining two selections of
+different spatial depth, and Cygnus OB2 is weak evidence of the method's sensitivity.
+
+**Diagnostic (after the test).** Part of the gradient is the survey footprint: 28% of the
+infrared-selected disks in the lowest G0 quintile lie outside the area of the X-ray sources (their
+convex hull), against 0–2% in the others. Inside it, the X-ray detection rate still rises from 23%
+to 74%. Where the X-ray census is shallow, diskless stars are missed while infrared-selected disks
+are not, and the combined disk fraction rises. A dependence of X-ray detection on the disks
+themselves, or contaminants among the infrared-selected sources in the outskirts, would act in the
+same direction. The data do not separate these from a real FUV effect.
