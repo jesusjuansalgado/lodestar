@@ -61,3 +61,42 @@ at 1.4 kpc (the WISE beam spans about 8000 au there). Only projected positions a
   of the study's nulls is reduced accordingly; reported as such.
 
 Code: `python scripts/positive_control.py` → `data/results_positive_control.json`.
+
+## Results (2026-12-20)
+
+`python scripts/positive_control.py` → `data/results_positive_control.json`.
+
+**Implementation notes.** Three of the 167 massive stars lack a luminosity or temperature
+(164 used). The coordinates of the massive stars are sexagesimal in the catalogue and were parsed
+as such. A floor of 0.01 pc on the projected separation keeps G0 finite for members that coincide
+with a massive star (not in the plan; it affects only the highest values of G0).
+
+**Sample.** 4787 members; 440 carry a disk tag. Sample (decided, 0.5–3 M☉): 2330 stars, 243 with
+disks, in 22 sky blocks. log G0 (Habing): 3.2, 3.8 and 4.9 at the 5th, 50th and 95th percentiles.
+
+| test | result | detected |
+|---|---|---|
+| P1 odds of a disk per dex of G0 | 1.25; model [0.98, 1.61]; blocks [0.97, 1.62] | no |
+| P2 held-out gain of log G0 | +1.7 [−1.2, +4.7] over 22 blocks | no |
+| P3 per dex of G0, with log age | 1.25; blocks [1.01, 1.57] (age: 0.62 per dex) | no |
+| Λ\* alone, per sd | 1.18; blocks [1.08, 1.29] | — |
+| Λ\* with log G0 | Λ\* 1.16 [1.01, 1.34]; G0 1.05 per dex | — |
+| log age alone, per dex | 0.62; blocks [0.44, 1.01] | — |
+| Spearman log G0 vs Λ\*; vs log age | +0.69; +0.03 | — |
+| dry run, false detections in 200 shuffles | P1 0.045; P2 0.000 | — |
+
+**Outcome, as specified: the positive control fails.** With these data the study's statistics do
+not recover the published fall of the disk fraction with FUV flux. If anything, disks are slightly
+commoner at high FUV and high Λ\*. The dry run behaves as intended.
+
+**Diagnostic (after the test).** In this catalogue the disk fraction does not fall with FUV even
+in simple bins: 0.07, 0.10, 0.09, 0.12 and 0.10 of the members of 0.5–3 M☉ across the quintiles of
+G0. Only 9% of the members carry a disk tag, against about 40% in the infrared-selected samples of
+Guarcello et al. (2013, 2016). The Legacy catalogue lists X-ray sources, and X-ray surveys detect
+disk-bearing stars less completely than diskless ones; the published FUV effect was measured with
+the infrared-selected disk catalogue of Guarcello et al. (2013) added to the X-ray members. The
+failure therefore says more about this census than about the statistics: no method could recover
+an effect that the binned fractions do not show. A control built on the published analysis's own
+samples would be a new plan. Two further points, also after the test: per-star ages behave as
+expected (fewer disks among older stars, 0.62 per dex), and in Cygnus OB2, as in Sco-Cen, disks are
+commoner where Λ\* is high.
