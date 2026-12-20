@@ -80,3 +80,52 @@ ranked by age with these data, and the next region (NGC 2264 or Vela OB2) is tak
   `data/results_perseus_inputs.json`
 - Perseus is added as a region to `subgroup_ages.py` (`fit`, `second`) and `subgroup_expansion.py`,
   and the gate is written by `python scripts/perseus_discs.py gate` → `data/results_perseus_gate.json`.
+
+## Step 1 results (2026-12-20)
+
+**Implementation notes.** The membership table of Olivares et al. was downloaded to name the
+groups and their sizes before this plan was committed; no disk label was involved. The DR3→DR4
+match used the ESA archive's `gaiadr4.dr3_neighbourhood` instead of the ARI mirror, which did not
+answer: 1051 of 1052 members matched.
+
+**Inputs** (`data/results_perseus_inputs.json`). 1024 members with DR4 parallaxes; 687 pass the
+cuts for Λ\* (k_bg = 350; sensitivity 200 and 550). Median distances 292–320 pc, except Heleus
+(381 pc). WISE: 584 members classifiable with W1−W2, 63 flagged; 90 classifiable with W1−W3, 24
+flagged (totals only).
+
+**Ages.** PARSEC ages from BP−RP and G−RP for the eight groups:
+
+| group | stars | BP−RP: age (Myr), A_V | G−RP: age, A_V | A_V of Olivares et al. (16th, 50th, 84th percentiles) |
+|---|---|---|---|---|
+| IC 348 core | 252 | 2.0, 0.9 | 2.3, 0.3 | 1.2, 2.4, 4.2 |
+| IC 348 halo | 131 | 3.9, 1.3 | 1.4, 0.0 | 1.7, 2.6, 4.1 |
+| NGC 1333 | 61 | 3.7, 0.6 | 4.9, 0.5 | 1.0, 2.1, 4.9 |
+| Heleus | 107 | 4.7, 0.0 | 4.1, 0.0 | 0.9, 1.5, 2.4 |
+| Alcaeus | 113 | 11.7, 1.2 | 12.3, 0.2 | 0.9, 1.2, 1.6 |
+| Gorgophone core | 38 | 8.1, 0.9 | 2.0, 0.0 | 0.6, 1.4, 4.1 |
+| Gorgophone halo | 83 | 10.5, 2.5 | 1.5, 0.2 | 0.4, 1.5, 4.0 |
+| Autochthe | 18 | 3.8, 2.4 | 15.1, 2.0 | 1.5, 1.8, 3.2 |
+
+Expansion: only Heleus expands at 95% (11 Myr). NGC 1333, IC 348 core and both Gorgophone groups
+show no expansion.
+
+**Gate** (`data/results_perseus_gate.json`).
+
+| check | result | passes |
+|---|---|---|
+| G1 Spearman BP−RP vs G−RP ages, PARSEC | −0.12 (8 groups) | no |
+| G1 same, BHAC15 | −0.28 | no |
+| G2 groups with a PARSEC BP−RP age; range | 8; 0.77 dex | yes |
+| G3 expansion vs isochrone ages | 1 group with both: not applied | — |
+
+**Outcome, as specified: the gate fails.** The two colours do not rank Perseus's groups alike,
+so Perseus is a region whose subgroups cannot be ranked by age with these data. No disk test is
+designed for it, and its disk labels stay unexamined.
+
+**Diagnostic (after the gate).** The extinction is large and patchy: within a group, Olivares et
+al.'s A_V spans 0.4–4.9 mag between the 16th and 84th percentiles, against the 0.3–0.6 mag foreground
+in Sco-Cen. Our fit uses one A_V per group. The fitted A_V differs between the two colours (G−RP
+often prefers A_V ≈ 0), and age trades off against it. G−RP has half of BP−RP's leverage on
+extinction (A_G − A_RP ≈ 0.22 A_V against A_BP − A_RP ≈ 0.42 A_V). Ranking Perseus by age would need
+per-star extinctions independent of isochrones (e.g. a 3D dust map); that would be a new plan, not
+a change to this one.

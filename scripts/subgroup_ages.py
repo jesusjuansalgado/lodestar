@@ -21,6 +21,7 @@ Isochrone ages of the subgroups of Orion, Sco-Cen and Taurus on several model sc
     python scripts/subgroup_ages.py phot       DR4 photometry of all members (cached, data/phot_dr4_{region}.ecsv)
     python scripts/subgroup_ages.py fit        all subgroups, sets and diagrams -> data/results_subgroup_ages.json
     python scripts/subgroup_ages.py validate   V1-V4 of the plan, appended to the results file
+    python scripts/subgroup_ages.py fit perseus      one region only, added to the existing results file
     python scripts/subgroup_ages.py second     second pass: joint colour fit (all regions) and HR-diagram ages
                                                (Orion, Kounkel et al. 2018 APOGEE Teff and Fbol), added to the file
 """
@@ -201,6 +202,16 @@ def phot(reg, ids=None):
 
 def members(reg):
     """dr4_source_id, group labels, parallax, parallax_error, ruwe, excess (bool) for a region's members."""
+    if reg == "perseus":
+        t = Table.read(data("perseus_inputs.ecsv"))
+        t = t[np.asarray(t["dr4_source_id"], np.int64) > 0]
+        out = Table({"dr4_source_id": np.asarray(t["dr4_source_id"], np.int64),
+                     "group": np.asarray(t["group"]).astype(str),
+                     "parallax": np.ma.filled(np.ma.asarray(t["parallax"]).astype(float), np.nan),
+                     "parallax_error": np.ma.filled(np.ma.asarray(t["parallax_error"]).astype(float), np.nan),
+                     "ruwe": np.ma.filled(np.ma.asarray(t["ruwe"]).astype(float), np.nan),
+                     "excess": (np.asarray(t["wise12"], int) == 1) | (np.asarray(t["wise13"], int) == 1)})
+        return {"perseus": out}
     if reg == "taurus":
         t = Table.read(data("taurus_inputs.ecsv"))
         t = t[np.asarray(t["in_group"], bool)]
@@ -338,9 +349,13 @@ def _init():
     GRIDS = grids()
 
 
-def fit():
+REGIONS = ("scocen", "orion", "taurus")
+
+
+def fit(regions=REGIONS):
+    """All regions (writes a new results file), or the named ones (added to the existing file)."""
     jobs, sizes = [], {}
-    for reg in ("scocen", "orion", "taurus"):
+    for reg in regions:
         for name, t in stars(reg).items():
             g = np.asarray(t["group"]).astype(str)
             for x in np.unique(g):
@@ -359,7 +374,12 @@ def fit():
             res.setdefault(key, {"n_stars": sizes[key]}).setdefault(set_, {})[d] = r
             if n % 100 == 0:
                 log(f"   {n}/{len(jobs)}")
-    Path(DATA, "results_subgroup_ages.json").write_text(json.dumps({"ages": res}, indent=1))
+    if tuple(regions) == REGIONS:
+        R = {"ages": res}
+    else:
+        R = json.loads(Path(DATA, "results_subgroup_ages.json").read_text())
+        R["ages"].update(res)
+    Path(DATA, "results_subgroup_ages.json").write_text(json.dumps(R, indent=1))
     log("wrote data/results_subgroup_ages.json")
 
 
@@ -554,11 +574,11 @@ def _fit_hr(args):
     return key, set_, r
 
 
-def second_pass():
+def second_pass(regions=REGIONS):
     R = json.loads(Path(DATA, "results_subgroup_ages.json").read_text())
     A = R["ages"]
     jobs = []
-    for reg in ("scocen", "orion", "taurus"):
+    for reg in regions:
         for name, t in stars(reg).items():
             g = np.asarray(t["group"]).astype(str)
             for x in np.unique(g):
@@ -569,7 +589,7 @@ def second_pass():
                     jobs.append(("joint", (f"{name}|{x}", set_, np.asarray(t["mg"])[s],
                                            {d: np.asarray(t[d])[s] for d in DIAGRAMS},
                                            {d: np.asarray(t[f"e_{d}"])[s] for d in DIAGRAMS})))
-    h = hr_stars()
+    h = hr_stars() if "orion" in regions else Table({"group": np.array([], str), "logt": [], "logl": []})
     g = np.asarray(h["group"]).astype(str)
     for x in np.unique(g):
         s = g == x
@@ -638,8 +658,8 @@ if __name__ == "__main__":
             s = stars(reg)
             log(reg, {k: len(v) for k, v in s.items()})
     elif mode == "fit":
-        fit()
+        fit(tuple(sys.argv[2:]) or REGIONS)
     elif mode == "validate":
         validate()
     elif mode == "second":
-        second_pass()
+        second_pass(tuple(sys.argv[2:]) or REGIONS)

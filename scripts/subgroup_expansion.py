@@ -22,7 +22,8 @@ used; at least 20 stars):
 Validation: E1 (Sco-Cen, against the Ratzenboeck et al. 2023b ages used in the tests; the clock counts if
 Spearman rho >= 0.5 with p < 0.05) and E2 (Orion and Taurus, reported).
 
-    python scripts/subgroup_expansion.py   -> data/results_subgroup_expansion.json
+    python scripts/subgroup_expansion.py           -> data/results_subgroup_expansion.json
+    python scripts/subgroup_expansion.py perseus   another region, added to the same file
 """
 import os
 
@@ -83,7 +84,12 @@ def rv_table(reg, ids):
 
 def astrometry(reg):
     """Members with group, DR4 astrometry and radial velocity, after the quality cuts."""
-    if reg == "taurus":
+    if reg == "perseus":
+        t = Table.read(data("perseus_inputs.ecsv"))
+        t = t[np.asarray(t["dr4_source_id"], np.int64) > 0]
+        t = t["dr4_source_id", "group", "ra", "dec", "parallax", "parallax_error", "pmra", "pmra_error", "pmdec",
+              "pmdec_error", "ruwe"]
+    elif reg == "taurus":
         t = Table.read(data("taurus_inputs.ecsv"))
         t = t[np.asarray(t["in_group"], bool)]
         t["group"] = np.asarray(t["gmm"]).astype(str)
@@ -226,10 +232,13 @@ def validation(S):
     return dict(E1=E1, E2=E2, n_expanding={k: len(v) for k, v in tau.items()})
 
 
-def main():
+REGIONS = ("orion", "scocen", "taurus")
+
+
+def main(regions=REGIONS):
     jobs = []
-    seed = SEED
-    for reg in ("orion", "scocen", "taurus"):
+    seed = SEED + (1000 if tuple(regions) != REGIONS else 0)
+    for reg in regions:
         t = astrometry(reg)
         a = arrays(t)
         n, vt, d, rv, rv_ok = kinematics(a)
@@ -252,6 +261,12 @@ def main():
         log(f"  {key:28s} n {r['n']:4d} (RV {r['n_rv']:3d})  kappa_l {r['kappa_l']:+.4f} kappa_b {r['kappa_b']:+.4f}  "
             f"kappa {r['kappa']:+.4f} [{r['kappa_pct'][0]:+.4f}, {r['kappa_pct'][4]:+.4f}]"
             + (f"  tau {r['tau_myr']:.1f} Myr" if r["expanding"] else ""))
+    if tuple(regions) != REGIONS:                  # another region: added to the existing file, validation unchanged
+        out = json.loads((DATA / "results_subgroup_expansion.json").read_text())
+        out["subgroups"].update(res)
+        (DATA / "results_subgroup_expansion.json").write_text(json.dumps(out, indent=1))
+        log("added to data/results_subgroup_expansion.json")
+        return
     V = validation(res)
     out = dict(config=dict(N_MIN=N_MIN, N_BOOT=N_BOOT, RV_ERR_MAX=RV_ERR_MAX, SEED=SEED), subgroups=res,
                validation=V)
@@ -264,4 +279,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(tuple(sys.argv[1:]) or REGIONS)

@@ -1,0 +1,68 @@
+{
+ "n_members": 1052,
+ "n_dr4": 1024,
+ "n_good": 687,
+ "kbg": 350,
+ "kbg_sens": [
+  200,
+  550
+ ],
+ "n_per_group": {
+  "IC348_core": {
+   "members": 329,
+   "good": 189
+  },
+  "IC348_halo": {
+   "members": 172,
+   "good": 122
+  },
+  "NGC1333": {
+   "members": 84,
+   "good": 56
+  },
+  "Heleus": {
+   "members": 124,
+   "good": 85
+  },
+  "Alcaeus": {
+   "members": 127,
+   "good": 96
+  },
+  "Gorgophone_core": {
+   "members": 46,
+   "good": 43
+  },
+  "Gorgophone_halo": {
+   "members": 145,
+   "good": 75
+  },
+  "Autochthe": {
+   "members": 25,
+   "good": 21
+  }
+ },
+ "distance_pc_median": {
+  "IC348_core": 319.65577210662804,
+  "IC348_halo": 318.30361089787306,
+  "NGC1333": 294.78501621804674,
+  "Heleus": 381.0880329082223,
+  "Alcaeus": 291.70842056219607,
+  "Gorgophone_core": 298.1261962477545,
+  "Gorgophone_halo": 296.0819020503187,
+  "Autochthe": 297.7787199080052
+ },
+ "wise12_counts": {
+  "classifiable": 584,
+  "flagged": 63
+ },
+ "wise13_counts": {
+  "classifiable": 90,
+  "flagged": 24
+ },
+ "n3d_pct_5_50_95_99": [
+  0.0012616465099618455,
+  0.1024768170342135,
+  5.026863193297395,
+  8.356857793086442
+ ]
+}
