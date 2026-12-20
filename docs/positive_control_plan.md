@@ -226,3 +226,35 @@ the paper states that limit. D2 tells whether the study's density test, not the 
 registered such an effect.
 
 Code: `python scripts/positive_control.py inject` → `data/results_positive_control_inject.json`.
+
+## Third control: results (2026-12-20)
+
+`python scripts/positive_control.py inject` → `data/results_positive_control_inject.json`.
+
+**Samples.** Orion-L: 700 stars with an FUV flux, 44 disks (3 of the four named groups have FUV
+fluxes); Orion-K: 512 stars, 33 disks, 12 subgroups. log G0: 0.64, 1.0 and 2.06 at the 5th, 50th
+and 95th percentiles.
+
+**Observed data (no injection).** Odds per dex of G0 1.11 [0.45, 2.70]; D1 −1.3 ± 0.5; D2 (Λ\*)
++3.0 ± 2.3; D3 −6.5 ± 2.8. Nothing is detected.
+
+| injected odds per dex of G0 | disks left in Orion-L (median) | recovered odds per dex (median) | D1 | D2 | D3 | D4 |
+|---|---|---|---|---|---|---|
+| 0.57 | 28 | 0.74 | 0% | 5% | 0% | 5% |
+| 0.30 | 18 | 0.42 | 0% | 20% | 0% | 5% |
+| 0.15 | 14 | 0.28 | 5% | 15% | 0% | 10% |
+
+Detection rates over 20 injections each.
+
+**Outcome, as specified.** D1 does not detect R = 0.57, and no strength tried reaches 80%. The
+Orion data cannot test an FUV effect on disk occurrence of the size measured in Cygnus OB2, nor one
+four times stronger. The paper must state this limit: Orion's null for the FUV flux is
+uninformative.
+
+**Diagnostic (after the test).** Three reasons, all visible in the numbers. (1) Few disks: 44 with
+an FUV flux, and fewer than 30 once an effect of this size removes some. (2) A narrow FUV range:
+most stars lie between G0 ≈ 4 and 100, against 10³–10⁵ in Cygnus OB2. (3) Most of the FUV
+variation is between subgroups (64% in Orion-L, 81% in Orion-K), where the model's subgroup
+intercepts absorb it. The recovered odds are attenuated towards 1 for the same reason. The test of
+an environmental effect within subgroups only uses the within-subgroup spread of log G0, a
+standard deviation of 0.2–0.3 dex.

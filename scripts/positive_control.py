@@ -25,6 +25,8 @@ Tests
     python scripts/positive_control.py published   second control, on the sample of Guarcello et al. (2016):
                                                    the 2013 infrared-selected disks plus the X-ray members
                                                    -> data/results_positive_control_published.json
+    python scripts/positive_control.py inject      third control: a known FUV effect injected into Orion's real
+                                                   stars -> data/results_positive_control_inject.json
 """
 import json
 import warnings
@@ -348,6 +350,111 @@ def published():
     log("wrote data/results_positive_control_published.json")
 
 
+INJ_R = (0.57, 0.3, 0.15)
+N_INJ = 20
+N_REP_INJ = 5
+
+
+def orion_sets():
+    """Orion-L and Orion-K of the unified model, restricted to stars with an Anania et al. (2026) FUV flux;
+    log10 G0 is carried in the fuv_dose column (the unified model standardises it)."""
+    import disc_fuv as dfu
+    from astropy.table import Table, join, unique
+    from lodestar.paths import data
+    U = Table.read(data("unified_inputs.ecsv"))
+    m = Table.read(data("orion_dr4_match.ecsv"))["dr3_source_id", "dr4_source_id"]
+    m = m[~np.ma.getmaskarray(np.ma.asarray(m["dr3_source_id"]))]
+    m = unique(Table({"dr3_source_id": np.asarray(m["dr3_source_id"], np.int64),
+                      "dr4_source_id": np.asarray(m["dr4_source_id"], np.int64)}), keys="dr4_source_id")
+    f = dfu.fuv_table()
+    ff = unique(Table({"dr3_source_id": np.asarray(f["GaiaDR3"], np.int64), "ffuv": fl(f, "FFUV")}), keys="dr3_source_id")
+    out = {}
+    for name in ("Orion-L", "Orion-K"):
+        t = U[np.asarray(U["set"]).astype(str) == name]
+        t = join(join(t, m, keys="dr4_source_id"), ff, keys="dr3_source_id")
+        g = fl(t, "ffuv")
+        t = t[np.isfinite(g) & (g > 0)]
+        t["fuv_dose"] = np.log10(fl(t, "ffuv"))
+        out[name] = t
+    return out
+
+
+def thin(t, R, rng):
+    """Remove disks so that the odds of a disk fall by R per dex of G0 above the sample minimum."""
+    y = np.asarray(t["disc"], int).copy()
+    x = np.asarray(t["fuv_dose"], float)
+    key = np.char.add(np.asarray(t["group"]).astype(str), np.asarray(t["cbin"]).astype(str))
+    p = np.zeros(len(t))
+    for k in np.unique(key):
+        i = key == k
+        p[i] = y[i].mean()
+    p = np.clip(p, 1e-6, 0.99)
+    lp = np.log(p / (1 - p)) + np.log(R) * (x - x.min())
+    keep = rng.random(len(t)) < (1 / (1 + np.exp(-lp))) / p
+    y[(y == 1) & ~keep] = 0
+    return y
+
+
+def _model_g():
+    """Model G = model A + log10 G0 (carried in fuv_dose); set before the worker pool is started."""
+    import disc_unified_model as um
+    um.TERMS["G"] = ("fuv_dose",)
+    return um
+
+
+def detect(TL, TK, pool, seed, rng):
+    um = _model_g()
+    dl, dk = um.DataSet(TL, "Orion-L"), um.DataSet(TK, "Orion-K")
+    sp = um.spatial(dl, ("A", "G", "B"), N_REP_INJ, seed, pool)
+    c1, c2 = um.compare(sp, "A", "G"), um.compare(sp, "A", "B")
+    L = um.loso(dk, ("A", "G"), pool)
+    c3 = um.compare(L, "A", "G", dk, rng)
+    ff = um.full_fit(dl, "G")
+    sd = float(dl.sd["fuv_dose"])
+    b, e = ff["beta_per_sd"]["fuv_dose"], ff["beta_se"]["fuv_dose"]
+    odds = [float(np.exp(b / sd)), float(np.exp((b - 1.96 * e) / sd)), float(np.exp((b + 1.96 * e) / sd))]
+    return dict(n_disk_L=int(dl.y.sum()), n_disk_K=int(dk.y.sum()),
+                D1=dict(delta=c1["delta"], se=c1["se"], hit=bool(c1["delta"] > 2 * c1["se"])),
+                D2=dict(delta=c2["delta"], se=c2["se"], hit=bool(c2["delta"] > 2 * c2["se"])),
+                D3=dict(delta=c3["delta"], se=c3["se"], boot_ci=c3["boot_ci"],
+                        hit=bool(c3["delta"] > 2 * c3["se"] and c3["boot_ci"][0] > 0)),
+                D4=dict(odds_per_dex=odds, hit=bool(odds[2] < 1)))
+
+
+def inject():
+    from multiprocessing import Pool
+    rng = np.random.default_rng(SEED + 20)
+    S = orion_sets()
+    TL, TK = S["Orion-L"], S["Orion-K"]
+    out = dict(config=dict(R=INJ_R, N_INJ=N_INJ, N_REP=N_REP_INJ, SEED=SEED + 20),
+               samples={k: dict(n=len(v), disks=int(np.sum(v["disc"])),
+                                log_g0_pct_5_50_95=[float(x) for x in np.percentile(np.asarray(v["fuv_dose"]), [5, 50, 95])])
+                        for k, v in S.items()})
+    log(f"samples: {out['samples']}")
+    _model_g()
+    with Pool(4) as pool:
+        out["observed"] = detect(TL, TK, pool, 1, rng)
+        log(f"  observed: {out['observed']}")
+        for R in INJ_R:
+            runs = []
+            for i in range(N_INJ):
+                a, b = TL.copy(), TK.copy()
+                a["disc"], b["disc"] = thin(a, R, rng), thin(b, R, rng)
+                runs.append(detect(a, b, pool, 100 + i, rng))
+            summ = {d: float(np.mean([r[d]["hit"] for r in runs])) for d in ("D1", "D2", "D3", "D4")}
+            out[f"R={R}"] = dict(runs=runs, detection_rate=summ,
+                                 median_odds_per_dex=float(np.median([r["D4"]["odds_per_dex"][0] for r in runs])),
+                                 median_disks_L=float(np.median([r["n_disk_L"] for r in runs])),
+                                 median_gain_D1=float(np.median([r["D1"]["delta"] for r in runs])),
+                                 median_gain_D2=float(np.median([r["D2"]["delta"] for r in runs])))
+            log(f"  R = {R}: detection {summ}; median recovered odds/dex {out[f'R={R}']['median_odds_per_dex']:.2f}; "
+                f"median disks left (Orion-L) {out[f'R={R}']['median_disks_L']:.0f}; median gains D1 "
+                f"{out[f'R={R}']['median_gain_D1']:+.2f}, D2 {out[f'R={R}']['median_gain_D2']:+.2f}")
+    (DATA / "results_positive_control_inject.json").write_text(json.dumps(out, indent=1))
+    log("wrote data/results_positive_control_inject.json")
+
+
 if __name__ == "__main__":
     import sys
-    published() if sys.argv[1:] == ["published"] else main()
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    {"published": published, "inject": inject}.get(mode, main)()
