@@ -180,7 +180,8 @@ def main():
 
     def cell_ci(d, ci):
         return f"${d:+.1f}$ [${ci[0]:+.1f}$, ${ci[1]:+.1f}$]"
-    lines = [r"\begin{table*}", r"\caption{The tests on every age scale.}", r"\label{tab:scales}", r"\centering",
+    lines = [r"\begin{table*}", r"\caption{The tests on every age scale.}", r"\label{tab:scales}", r"\centering", r"\small",
+             r"\setlength{\tabcolsep}{4pt}",
              r"\begin{tabular}{lrlrlllc}", r"\hline\hline",
              r"Age scale & \multicolumn{2}{c}{Orion} & \multicolumn{5}{c}{Sco-Cen} \\",
              r" & $N_{\rm sg}$ & ages predict ($p$) & $N_{\rm sg}$ & ages predict ($p$) & Orion relation & density beyond age & better \\",
@@ -197,7 +198,9 @@ def main():
               r"with the 95\% interval from resampling the subgroups; ``better'': Sco-Cen subgroups better predicted. "
               r"``Density beyond age'': $\Lambda^*$ added to the age. On the HR scales only Orion's ages differ; "
               r"Sco-Cen uses the joint ages of the same model set. $N_{\rm sg}$: subgroups with an age on the scale. "
-              r"The spotted SPOTS scales leave 3--9 subgroups per region and are not listed.}",
+              r"The spotted SPOTS scales leave 3--9 subgroups per region and are not listed. The literature row repeats the "
+              r"tests of Sects.~\ref{sec:scocen} and \ref{sec:orionscales} with this sequential permutation test and a new "
+              r"bootstrap, so its intervals differ slightly from those quoted there.}",
               r"\end{table*}"]
     (DATA / "tab_disc_scales.tex").write_text("\n".join(lines) + "\n")
 
@@ -219,7 +222,7 @@ def main():
         claim(not G["gate_passes"], f"{reg} fails the requirement")
     m["GtThreshold"] = "0.8"
     lines = [r"\begin{table*}", r"\caption{Regions considered for the test, and whether their subgroups can be ranked by age.}",
-             r"\label{tab:regions}", r"\centering", r"\begin{tabular}{lrrcccrc}", r"\hline\hline",
+             r"\label{tab:regions}", r"\centering", r"\small", r"\begin{tabular}{lrrcccrc}", r"\hline\hline",
              r"Region & Members & Subgroups & \multicolumn{2}{c}{BP$-$RP vs G$-$RP ages} & Expansion vs & W1$-$W2 & Requirement \\",
              r" & & & PARSEC & BHAC15 & isochrone ages & excesses & met \\", r"\hline"]
     sa = agree["Sco-Cen"]
