@@ -1,0 +1,315 @@
+"""
+Numbers for the A&A version of the disk paper that come from the work after the first submission: the age scales,
+expansion ages, the disk classes of the census, the regions considered and their age requirement, the positive
+controls and the Sco-Cen injection. Writes data/numbers_disc_aa.tex (macros) and data/tab_disc_scales.tex,
+data/tab_disc_regions.tex (tables), after checking the claims the text makes. The macros of
+scripts/disc_paper_numbers.py are not repeated; a name used there is refused here.
+
+    python scripts/disc_aa_numbers.py
+
+If a manuscript checkout exists (LODESTAR_PAPER, or ../lodestar-paper next to this repository), the three files are
+also copied to its disc-aa/ directory (numbers_ext.tex, tab_scales.tex, tab_regions.tex).
+"""
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import spearmanr
+
+from lodestar.paths import DATA, ROOT
+
+SETS = ("P", "B", "S0")
+SET_NAME = {"P": "PARSEC", "B": "BHAC15", "S0": "SPOTS"}
+DIAG_NAME = {"bp_rp": r"BP$-$RP", "g_rp": r"G$-$RP", "joint": "joint", "hr": "HR"}
+
+
+def load(name):
+    return json.loads((DATA / name).read_text())
+
+
+def f1(x): return f"{x:.1f}"
+def f2(x): return f"{x:.2f}"
+def s1(x): return f"{x:+.1f}"
+def pc0(x): return f"{100 * x:.0f}"
+
+
+def p_str(p):
+    return f"{p:.4f}".rstrip("0") if p < 0.01 else f"{p:.3f}" if p < 0.1 else f"{p:.2f}"
+
+
+def rho(a, b):
+    k = sorted(set(a) & set(b))
+    if len(k) < 3:
+        return None, len(k)
+    return float(spearmanr([a[x] for x in k], [b[x] for x in k]).statistic), len(k)
+
+
+def ages(A, prefix, s, d):
+    return {k.split("|", 1)[1]: v[s][d]["age_myr"] for k, v in A.items() if k.startswith(prefix + "|") and v.get(s, {}).get(d)}
+
+
+def main():
+    m, claims = {}, []
+
+    def claim(ok, text):
+        claims.append((bool(ok), text))
+
+    # ------------------------------------------------------------------ disk classes of the census
+    C = load("results_disc_classes.json")["disc12"]["classes"]
+    W = load("results_wise_discs.json")
+    m["DcMatched"] = str(load("results_disc_classes.json")["matched"])
+    m["DcFlagged"] = str(load("results_disc_classes.json")["disc12"]["flagged_with_class"])
+    m["DcFullShare"] = pc0(C["full"]["share_of_flagged"])
+    m["DcFullRecall"] = pc0(C["full"]["recall"])
+    ev = (C["evolved"]["flagged"] + C["transitional"]["flagged"]) / (C["evolved"]["classifiable"] + C["transitional"]["classifiable"])
+    m["DcEvTrRecall"] = pc0(ev)
+    m["DcDebrisRecall"] = pc0(C["debris/evolved transitional"]["recall"])
+    m["DcIII"] = str(C["class III"]["flagged"])
+    m["DcIIIn"] = str(C["class III"]["classifiable"])
+    m["DcOriWThree"] = str(W["orion"]["classifiable13"])
+    claim(C["full"]["share_of_flagged"] > 0.8, "most W1-W2 flags are full disks")
+
+    # ------------------------------------------------------------------ ages: validation and agreement between methods
+    A = load("results_subgroup_ages.json")["ages"]
+    V = load("results_subgroup_ages.json").get("validation", {})
+    import disc_unified_model as um
+    import scocen_discs as scd
+    rz = {g: v for g, v in scd.group_ages(scd.AGE_COL).items()}
+    rzP = {g: v for g, v in scd.group_ages("AgeP-BpRp").items()}
+    r, n = rho(ages(A, "scocen", "P", "bp_rp"), rzP)
+    m["AvScP"], m["AvScN"] = f2(r), str(n)
+    m["AvScB"] = f2(rho(ages(A, "scocen", "B", "bp_rp"), rz)[0])
+    kou = {g: 10 ** v for g, v in um.kounkel_ages().items()}
+    r, n = rho(ages(A, "orion_kounkel", "P", "bp_rp"), kou)
+    m["AvOriP"], m["AvOriN"] = f2(r), str(n)
+    agree = {}
+    for reg, pre in (("Sco-Cen", "scocen"), ("Orion", "orion_kounkel"), ("Perseus", "perseus"), ("Vela OB2", "vela"),
+                     ("Cepheus Far North", "cfn")):
+        agree[reg] = {s: rho(ages(A, pre, s, "bp_rp"), ages(A, pre, s, "g_rp")) for s in SETS}
+    for reg, tag in (("Sco-Cen", "Sc"), ("Orion", "Ori"), ("Perseus", "Per"), ("Vela OB2", "Vel"), ("Cepheus Far North", "Cfn")):
+        for s in ("P", "B", "S0"):
+            v = agree[reg][s][0]
+            m[f"Am{tag}{s.replace('0', 'z')}"] = f2(v) if v is not None else "--"
+    jo = {s: ages(A, "orion_kounkel", s, "joint") for s in SETS}
+    hr = {s: ages(A, "orion_kounkel", s, "hr") for s in SETS}
+    for s in SETS:
+        t = s.replace("0", "z")
+        m[f"HrJoint{t}"] = f2(rho(hr[s], jo[s])[0])
+        m[f"HrKou{t}"] = f2(rho(hr[s], kou)[0])
+        m[f"HrN{t}"] = str(len(hr[s]))
+        m[f"JoKou{t}"] = f2(rho(jo[s], kou)[0])
+    lo = min(min(rho(hr[s], jo[s])[0], rho(hr[s], kou)[0], rho(jo[s], kou)[0]) for s in ("B", "S0"))
+    hi = max(max(rho(hr[s], jo[s])[0], rho(hr[s], kou)[0], rho(jo[s], kou)[0]) for s in ("B", "S0"))
+    m["OriAgreeLo"], m["OriAgreeHi"] = f2(min(lo, agree["Orion"]["P"][0], agree["Orion"]["B"][0])), f2(max(hi, agree["Orion"]["S0"][0]))
+    claim(max(agree["Orion"][s][0] for s in SETS) < min(agree["Sco-Cen"][s][0] for s in SETS),
+          "Orion's colours agree less than Sco-Cen's on every model set")
+
+    # ------------------------------------------------------------------ expansion ages
+    E = load("results_subgroup_expansion.json")
+    EV = E["validation"]
+    cnt = {}
+    for k, v in E["subgroups"].items():
+        reg = k.split("|", 1)[0]
+        c = cnt.setdefault(reg, [0, 0])
+        c[1] += 1
+        c[0] += bool(v and v["expanding"])
+    for reg, tag in (("orion_kounkel", "Ori"), ("scocen", "Sc"), ("taurus", "Ta")):
+        m[f"Ea{tag}Exp"], m[f"Ea{tag}N"] = str(cnt[reg][0]), str(cnt[reg][1])
+    m["EaScRho"], m["EaScRhoN"] = f2(EV["E1"]["rho"]), str(EV["E1"]["n"])
+    m["EaScRhoP"] = r"2\times10^{-5}" if EV["E1"]["p"] < 5e-5 else f"{EV['E1']['p']:.1g}"
+    m["EaScRatio"] = f1(EV["E1"]["median_ratio"])
+    m["EaOriKou"] = f2(EV["E2"]["orion_vs_kounkel"]["rho"])
+    m["EaOriP"] = f2(EV["E2"]["orion_vs_P_bp_rp"]["rho"])
+    claim(EV["E1"]["usable"], "expansion ages pass E1")
+
+    # ------------------------------------------------------------------ the tests on every age scale
+    R = load("results_disc_age_scales.json")
+    scales = [("literature", "literature", R["literature"])]
+    for s in SETS:
+        for d in ("bp_rp", "g_rp"):
+            scales.append((f"{SET_NAME[s]} {DIAG_NAME[d]}", f"{s} {d}", R[f"{s} {d}"]))
+        scales.append((f"{SET_NAME[s]} joint", f"{s} joint", R["second_pass"][f"{s} joint"]))
+    for s in SETS:
+        scales.append((f"{SET_NAME[s]} HR (Orion)", f"{s} hr", R["second_pass"][f"{s} hr"]))
+    scales.append(("expansion", "expansion", R["expansion"]))
+    rows = []
+    sc1, sc2, sc3 = [], [], []
+    for label, key, v in scales:
+        o, c = v["orion"], v["scocen"]
+        hr_row = key.endswith(" hr")
+        rows.append((label, o["n_groups"], o["S1"]["delta"], o["S1"]["perm"]["p"], None if hr_row else c["n_groups"],
+                     None if hr_row else c["S1"]["delta"], None if hr_row else c["S1"]["perm"]["p"],
+                     c["S2"]["delta"], c["S2"]["boot_ci"], c["S2"]["groups_better"], c["S2"]["n_groups"],
+                     None if hr_row else c["S3"]["delta"], None if hr_row else c["S3"]["boot_ci"]))
+        if not hr_row:
+            sc1.append(c["S1"]["delta"])
+            sc3.append((c["S3"]["delta"], c["S3"]["boot_ci"]))
+        sc2.append((c["S2"]["delta"], c["S2"]["boot_ci"]))
+    m["AsN"] = str(len(scales))
+    m["AsScOneMin"], m["AsScOneMax"] = f1(min(sc1)), f1(max(sc1))
+    m["AsScTwoMin"], m["AsScTwoMax"] = f1(min(d for d, _ in sc2)), f1(max(d for d, _ in sc2))
+    m["AsScThreeMin"], m["AsScThreeMax"] = s1(min(d for d, _ in sc3)), s1(max(d for d, _ in sc3))
+    claim(all(ci[0] > 0 for _, ci in sc2), "Orion's relation improves Sco-Cen on every scale")
+    claim(all(ci[0] < 0 < ci[1] for _, ci in sc3), "every S3 interval contains 0")
+    ex = R["expansion"]
+    m["ExOriN"] = str(ex["orion"]["n_groups"])
+    m["ExOriOne"], m["ExOriP"] = s1(ex["orion"]["S1"]["delta"]), p_str(ex["orion"]["S1"]["perm"]["p"])
+    m["ExOriPermN"], m["ExOriPermGe"] = str(ex["orion"]["S1"]["perm"]["n_perm"]), str(ex["orion"]["S1"]["perm"]["n_ge"])
+    m["ExScN"] = str(ex["scocen"]["n_groups"])
+    m["ExScOne"] = s1(ex["scocen"]["S1"]["delta"])
+    m["ExScTwo"], m["ExScTwoLo"], m["ExScTwoHi"] = s1(ex["scocen"]["S2"]["delta"]), s1(ex["scocen"]["S2"]["boot_ci"][0]), s1(ex["scocen"]["S2"]["boot_ci"][1])
+    m["ExScTwoBetter"] = str(ex["scocen"]["S2"]["groups_better"])
+    m["ExScThree"], m["ExScThreeLo"], m["ExScThreeHi"] = s1(ex["scocen"]["S3"]["delta"]), s1(ex["scocen"]["S3"]["boot_ci"][0]), s1(ex["scocen"]["S3"]["boot_ci"][1])
+    m["ExOriSlope"] = f"{ex['signs']['Orion']['slope_logage_per_sd']:+.4f}"
+    m["ExOriOddsDex"] = f2(ex["orion"]["age_odds_per_dex"][0])
+    claim(ex["orion"]["S1"]["perm"]["p"] > 0.05, "Orion S1 on expansion ages misses 0.05")
+    # Orion on the scales that use G-RP and PARSEC HR
+    for key, tag in (("P g_rp", "Pg"), ("B g_rp", "Bg"), ("S0 g_rp", "Sg")):
+        m[f"Ori{tag}P"] = p_str(R[key]["orion"]["S1"]["perm"]["p"])
+    m["OriPhrOne"], m["OriPhrP"] = s1(R["second_pass"]["P hr"]["orion"]["S1"]["delta"]), p_str(R["second_pass"]["P hr"]["orion"]["S1"]["perm"]["p"])
+    m["OriBhrP"], m["OriShrP"] = p_str(R["second_pass"]["B hr"]["orion"]["S1"]["perm"]["p"]), p_str(R["second_pass"]["S0 hr"]["orion"]["S1"]["perm"]["p"])
+    m["HrStars"] = "228"
+    claim(all(R[k]["orion"]["S1"]["perm"]["p"] > 0.05 for k in ("P g_rp", "B g_rp", "S0 g_rp")), "Orion fails on every G-RP scale")
+
+    # table of the scales
+    def cell_p(d, p):
+        return f"${d:+.1f}$ ({p_str(p)})"
+
+    def cell_ci(d, ci):
+        return f"${d:+.1f}$ [${ci[0]:+.1f}$, ${ci[1]:+.1f}$]"
+    lines = [r"\begin{table*}", r"\caption{The tests on every age scale.}", r"\label{tab:scales}", r"\centering",
+             r"\begin{tabular}{lrlrlllc}", r"\hline\hline",
+             r"Age scale & \multicolumn{2}{c}{Orion} & \multicolumn{5}{c}{Sco-Cen} \\",
+             r" & $N_{\rm sg}$ & ages predict ($p$) & $N_{\rm sg}$ & ages predict ($p$) & Orion relation & density beyond age & better \\",
+             r"\hline"]
+    for (label, no, o1, op, ns, s1_, sp, s2, s2ci, b, nb, s3, s3ci) in rows:
+        lines.append(f"{label} & {no} & {cell_p(o1, op)} & {ns if ns is not None else ''} & "
+                     f"{cell_p(s1_, sp) if s1_ is not None else 'as joint'} & {cell_ci(s2, s2ci)} & "
+                     f"{cell_ci(s3, s3ci) if s3 is not None else 'as joint'} & {b}/{nb} \\\\")
+    lines += [r"\hline", r"\end{tabular}",
+              r"\tablefoot{Each entry is the difference in log-likelihood $\Delta\ln\mathcal{L}$ for subgroups left "
+              r"out of the fit (Sect.~\ref{sec:methods}). ``Ages predict'': the subgroup age against no age, with the "
+              r"permutation $p$-value of the ages among the subgroups (sequential test, at least 0.0025). "
+              r"``Orion relation'': Orion's age coefficient on the same scale applied to Sco-Cen without refitting, "
+              r"with the 95\% interval from resampling the subgroups; ``better'': Sco-Cen subgroups better predicted. "
+              r"``Density beyond age'': $\Lambda^*$ added to the age. On the HR scales only Orion's ages differ; "
+              r"Sco-Cen uses the joint ages of the same model set. $N_{\rm sg}$: subgroups with an age on the scale. "
+              r"The spotted SPOTS scales leave 3--9 subgroups per region and are not listed.}",
+              r"\end{table*}"]
+    (DATA / "tab_disc_scales.tex").write_text("\n".join(lines) + "\n")
+
+    # ------------------------------------------------------------------ regions and their age requirement
+    reg_rows = []
+    for reg, tag, gate, inp in (("Perseus", "Per", "results_perseus_gate.json", "results_perseus_inputs.json"),
+                                ("Vela OB2", "Vel", "results_vela_gate.json", "results_vela_inputs.json"),
+                                ("Cepheus Far North", "Cfn", "results_cfn_gate.json", "results_cfn_inputs.json")):
+        G, I = load(gate), load(inp)
+        m[f"Gt{tag}Members"], m[f"Gt{tag}Groups"] = str(I["n_members"]), str(len(I["n_per_group"]))
+        m[f"Gt{tag}Disks"], m[f"Gt{tag}Class"] = str(I["wise12_counts"]["flagged"]), str(I["wise12_counts"]["classifiable"])
+        m[f"Gt{tag}P"], m[f"Gt{tag}B"] = f2(G["G1"]["P"]["rho"]), f2(G["G1"]["B"]["rho"])
+        m[f"Gt{tag}Range"] = f2(G["G2"]["range_dex"])
+        m[f"Gt{tag}Exp"] = f2(G["G3"]["rho"]) if G["G3"]["rho"] is not None else "--"
+        m[f"Gt{tag}ExpN"] = str(G["G3"]["n"])
+        reg_rows.append((reg, I["n_members"], len(I["n_per_group"]), G["G1"]["P"]["rho"], G["G1"]["B"]["rho"],
+                         G["G3"]["rho"], G["G3"]["n"], I["wise12_counts"]["flagged"], I["wise12_counts"]["classifiable"],
+                         G["gate_passes"]))
+        claim(not G["gate_passes"], f"{reg} fails the requirement")
+    m["GtThreshold"] = "0.8"
+    lines = [r"\begin{table*}", r"\caption{Regions considered for the test, and whether their subgroups can be ranked by age.}",
+             r"\label{tab:regions}", r"\centering", r"\begin{tabular}{lrrcccrc}", r"\hline\hline",
+             r"Region & Members & Subgroups & \multicolumn{2}{c}{BP$-$RP vs G$-$RP ages} & Expansion vs & W1$-$W2 & Requirement \\",
+             r" & & & PARSEC & BHAC15 & isochrone ages & excesses & met \\", r"\hline"]
+    sa = agree["Sco-Cen"]
+    import subgroup_ages as sga
+    nsc = sga.members("scocen")["scocen"]
+    nor = sga.members("orion")["orion_kounkel"]
+    lines.append(f"Sco-Cen & {len(nsc)} & {len(set(np.asarray(nsc['group']).astype(str)))} & {sa['P'][0]:.2f} & {sa['B'][0]:.2f} & "
+                 f"{EV['E1']['rho']:.2f} ({EV['E1']['n']}) & {W['scocen']['discs12']} of {W['scocen']['classifiable12']} & yes \\\\")
+    oa = agree["Orion"]
+    lines.append(f"Orion & {len(nor)} & {len(set(np.asarray(nor['group']).astype(str)))} & {oa['P'][0]:.2f} & {oa['B'][0]:.2f} & "
+                 f"{EV['E2']['orion_vs_P_bp_rp']['rho']:.2f} ({EV['E2']['orion_vs_P_bp_rp']['n']}) & {W['orion']['discs12']} of {W['orion']['classifiable12']} & no \\\\")
+    for (reg, nm, ng, gp, gb, ge, gen, fd, fc, ok) in reg_rows:
+        ge_s = f"{ge:.2f} ({gen})" if ge is not None else f"-- ({gen})"
+        lines.append(f"{reg} & {nm} & {ng} & {gp:.2f} & {gb:.2f} & {ge_s} & {fd} of {fc} & {'yes' if ok else 'no'} \\\\")
+    lines += [r"\hline", r"\end{tabular}",
+              r"\tablefoot{Spearman correlation between the ages of the same subgroups from the two colours, and between "
+              r"expansion and PARSEC BP$-$RP ages (in brackets, the number of subgroups with both; for Sco-Cen against "
+              r"the ages of \citet{ratzenbock2023b}). The requirement, set before the ages of Perseus, Vela OB2 and "
+              r"Cepheus Far North were computed: both colour correlations at least 0.8, at least six subgroups with an "
+              r"age spanning 0.3~dex, and an expansion correlation of at least 0.5 where five subgroups have both. "
+              r"Orion is listed for comparison; it was not subject to the requirement. Members: for Orion, the members of the "
+              r"subgroups of \citet{kounkel2018}; W1$-$W2 excesses: totals among the classifiable members (for Orion, of the "
+              r"whole sample).}",
+              r"\end{table*}"]
+    (DATA / "tab_disc_regions.tex").write_text("\n".join(lines) + "\n")
+
+    # ------------------------------------------------------------------ positive controls
+    P1, P2, P3 = load("results_positive_control.json"), load("results_positive_control_published.json"), load("results_positive_control_inject.json")
+    m["CyMembers"], m["CyTagged"] = str(P1["counts"]["members"]), str(P1["counts"]["disk_tagged"])
+    m["CyMassive"] = str(P1["counts"]["massive_stars"])
+    m["CyN"], m["CyNd"] = str(P1["counts"]["sample"]), str(P1["counts"]["sample_disks"])
+    m["CyOdds"], m["CyOddsLo"], m["CyOddsHi"] = f2(P1["P1"]["odds"]), f2(P1["P1"]["ci_block"][0]), f2(P1["P1"]["ci_block"][1])
+    m["CyGain"], m["CyGainLo"], m["CyGainHi"] = s1(P1["P2"]["gain"]), s1(P1["P2"]["ci"][0]), s1(P1["P2"]["ci"][1])
+    m["CyLam"], m["CyLamLo"], m["CyLamHi"] = f2(P1["lambda_alone"]["odds"]), f2(P1["lambda_alone"]["ci_block"][0]), f2(P1["lambda_alone"]["ci_block"][1])
+    m["CyAge"] = f2(P1["age_alone"]["odds"])
+    m["CyDryOne"] = f"{100 * P1['dry_run']['P1']:.1f}"
+    p = P2["J<=16"]
+    m["CyPubN"], m["CyPubNd"] = str(p["n"]), str(p["n_disk"])
+    m["CyPubFracLo"], m["CyPubFracHi"] = pc0(p["frac_by_g0_quintile"][0]), pc0(p["frac_by_g0_quintile"][-1])
+    m["CyPubOdds"], m["CyPubOddsLo"], m["CyPubOddsHi"] = f2(p["P1"]["odds"]), f2(p["P1"]["ci_block"][0]), f2(p["P1"]["ci_block"][1])
+    m["CyPubGain"], m["CyPubGainLo"], m["CyPubGainHi"] = s1(p["P2"]["gain"]), s1(p["P2"]["ci"][0]), s1(p["P2"]["ci"][1])
+    s1q = P2["S1"]["frac_by_g0_quintile"]
+    m["CyXdetLo"], m["CyXdetHi"] = pc0(s1q[0]), pc0(s1q[-1])
+    m["CyXdetOdds"], m["CyXdetLoCI"], m["CyXdetHiCI"] = f1(P2["S1"]["odds"]["odds"]), f1(P2["S1"]["odds"]["ci_block"][0]), f1(P2["S1"]["odds"]["ci_block"][1])
+    m["CyXonly"], m["CyXonlyLo"], m["CyXonlyHi"] = f2(P2["S2"]["odds"]), f2(P2["S2"]["ci_block"][0]), f2(P2["S2"]["ci_block"][1])
+    m["CyGIRdisks"], m["CyGXinG"] = str(P2["counts"]["g13_disks"]), str(P2["counts"]["g13_in_xray"])
+    claim(P2["S2"]["ci_block"][0] < 1 < P2["S2"]["ci_block"][1], "no decline within the X-ray selection")
+    m["OiN"], m["OiNd"] = str(P3["samples"]["Orion-L"]["n"]), str(P3["samples"]["Orion-L"]["disks"])
+    for R_, tag in (("0.57", "A"), ("0.3", "B"), ("0.15", "C")):
+        d = P3[f"R={R_}"]["detection_rate"]
+        m[f"Oi{tag}One"], m[f"Oi{tag}Two"] = pc0(d["D1"]), pc0(d["D2"])
+    m["OiGLo"], m["OiGHi"] = f"{10 ** P3['samples']['Orion-L']['log_g0_pct_5_50_95'][0]:.0f}", f"{10 ** P3['samples']['Orion-L']['log_g0_pct_5_50_95'][2]:.0f}"
+    import positive_control as pcn
+    for name, tag in (("Orion-L", "L"), ("Orion-K", "K")):
+        t = pcn.orion_sets()[name]
+        x, g = np.asarray(t["fuv_dose"], float), np.asarray(t["group"]).astype(str)
+        within = sum(((x[g == u] - x[g == u].mean()) ** 2).sum() for u in np.unique(g)) / ((x - x.mean()) ** 2).sum()
+        m[f"OiBetween{tag}"] = pc0(1 - within)
+
+    # ------------------------------------------------------------------ Sco-Cen injection
+    S = load("results_disc_power_scocen.json")
+    m["SiN"], m["SiNd"], m["SiNg"] = str(S["n"]), str(S["n_disc"]), str(S["n_groups"])
+    for g, tag in (("0.59", "A"), ("0.70", "B"), ("0.80", "C"), ("1.00", "Z")):
+        m[f"Si{tag}Three"], m[f"Si{tag}Four"] = pc0(S["grid"][g]["S3"]["power"]), pc0(S["grid"][g]["S4"]["power"])
+    m["SiNinety"] = f2(S["S3_power90"])
+    claim(S["grid"]["0.59"]["S3"]["power"] >= 0.8, "Sco-Cen detects an Orion-size effect")
+
+    # ------------------------------------------------------------------ write
+    old = (Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "numbers.tex")
+    existing = set(re.findall(r"\\newcommand\{\\(\w+)\}", old.read_text())) if old.exists() else set()
+    clash = sorted(set(m) & existing)
+    if clash:
+        raise SystemExit(f"macro names already used in numbers.tex: {clash}")
+    bad = [t for ok, t in claims if not ok]
+    if bad:
+        raise SystemExit("claims that do not hold: " + "; ".join(bad))
+    for k in m:
+        if not re.fullmatch(r"[A-Za-z]+", k):
+            raise SystemExit(f"bad macro name {k}")
+    text = "% written by scripts/disc_aa_numbers.py; do not edit\n" + "".join(
+        f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(m.items()))
+    (DATA / "numbers_disc_aa.tex").write_text(text)
+    print(f"{len(m)} macros, {len(claims)} claims checked; wrote data/numbers_disc_aa.tex, tab_disc_scales.tex, tab_disc_regions.tex")
+    paper = old.parent
+    if paper.exists():
+        shutil.copy(DATA / "numbers_disc_aa.tex", paper / "numbers_ext.tex")
+        shutil.copy(DATA / "tab_disc_scales.tex", paper / "tab_scales.tex")
+        shutil.copy(DATA / "tab_disc_regions.tex", paper / "tab_regions.tex")
+        print(f"copied to {paper}")
+
+
+if __name__ == "__main__":
+    main()
