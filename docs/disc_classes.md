@@ -21,7 +21,7 @@ member from Spitzer and WISE excesses, with the scheme of Luhman & Mamajek (2012
 
 **Reading.** A W1−W2 excess selects full disks: 87% of the flagged stars are full disks in Luhman
 & Esplin's classification, 13% evolved or transitional disks, and one is a class III star. It
-recovers 84% of the full disks, about 40% of the evolved and transitional disks, and none of the
+recovers 84% of the full disks, 46% of the evolved and transitional disks (18 of 39, counting the stars classed as either), and none of the
 debris or evolved transitional disks. The W1−W3 flag reaches the weaker disks too (recall 0.62–1.00
 for evolved and transitional disks) but can be decided for few stars (42 of 213 full disks here;
 146 stars in all of Orion), because W3 detects the photosphere only for the brighter members.
