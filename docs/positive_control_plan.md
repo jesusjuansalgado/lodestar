@@ -71,7 +71,7 @@ Code: `python scripts/positive_control.py` → `data/results_positive_control.js
 as such. A floor of 0.01 pc on the projected separation keeps G0 finite for members that coincide
 with a massive star (not in the plan; it affects only the highest values of G0).
 
-**Sample.** 4787 members; 440 carry a disk tag. Sample (decided, 0.5–3 M☉): 2330 stars, 243 with
+**Sample.** 4787 members; 439 carry a disk tag. Sample (decided, 0.5–3 M☉): 2330 stars, 243 with
 disks, in 22 sky blocks. log G0 (Habing): 3.2, 3.8 and 4.9 at the 5th, 50th and 95th percentiles.
 
 | test | result | detected |

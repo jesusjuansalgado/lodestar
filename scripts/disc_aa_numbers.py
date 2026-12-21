@@ -104,6 +104,13 @@ def main():
     lo = min(min(rho(hr[s], jo[s])[0], rho(hr[s], kou)[0], rho(jo[s], kou)[0]) for s in ("B", "S0"))
     hi = max(max(rho(hr[s], jo[s])[0], rho(hr[s], kou)[0], rho(jo[s], kou)[0]) for s in ("B", "S0"))
     m["OriAgreeLo"], m["OriAgreeHi"] = f2(min(lo, agree["Orion"]["P"][0], agree["Orion"]["B"][0])), f2(max(hi, agree["Orion"]["S0"][0]))
+    from astropy.table import Table as _T
+    U = _T.read(DATA / "unified_inputs.ecsv")
+    og = sorted(set(np.asarray(U["group"][np.asarray(U["set"]).astype(str) == "Orion-K"]).astype(str)))
+    oa = np.array([10 ** um.kounkel_ages()[x] for x in og])
+    m["OriAgeMin"], m["OriAgeMax"] = f1(oa.min()), f1(oa.max())
+    m["OriAgeSpan"] = f2(np.log10(oa.max() / oa.min()))
+    claim(np.log10(oa.max() / oa.min()) < 0.65, "Orion's tested subgroups span less log age than Sco-Cen's")
     claim(max(agree["Orion"][s][0] for s in SETS) < min(agree["Sco-Cen"][s][0] for s in SETS),
           "Orion's colours agree less than Sco-Cen's on every model set")
 
