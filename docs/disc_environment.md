@@ -155,6 +155,16 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 24 | `scocen_posthoc.py` | made after the Sco-Cen tests, for a review: how far the Sco-Cen sample overlaps the Upper Sco tests; the Sco-Cen tests without the nine Upper Sco subgroups and on them alone; Orion's age coefficient at the ends of its interval and averaged over its uncertainty | the Upper Sco subgroups hold 39 % of the Sco-Cen stars and 57 % of its discs, and about half of the Upper Sco test stars are in the Sco-Cen sample; without them Orion's age relation still gains +98.0 ± 8.4 nats (better in 17 of 20 subgroups) and the ages predict (p = 0.0005); Λ\* adds nothing; the Upper Sco subgroups alone (nine, 3.2–12.5 Myr) give +24 [−9, +57]; averaged over the uncertainty of Orion's coefficient the transfer gains +103.4 ± 11.4 (+95.7 without Upper Sco), positive in every draw |
 | 25 | `disc_residual_check.py` | made afterwards: the residual association within Orion's warmer velocity components under four uncertainty assessments on one sample | odds 0.68 per unit Λ\*: model interval [0.47, 0.97], 1° block interval [0.44, 1.00]; permuting Λ\* within strata gives p = 0.03 with the odds as statistic but 0.42 with the difference in mean Λ\*, which weights strata by their stars (−0.11) rather than their discs (−0.27): marginal |
 | 26 | `disc_referee.py` | made afterwards, for a referee report: the residual association with the preferred statistic, without λ Ori and against within-component age gradients; a joint model of Orion, Sco-Cen and Taurus (shared or regional slopes in log age or in age); how much of Λ\*'s predictive power the distance from the velocity-population centre and a cold-core flag carry; census completeness and Sco-Cen age-scale spread | residual 0.68 [0.44, 0.99] (p = 0.046), 0.85 [0.54, 1.30] without λ Ori; age structure could produce 18 % [−6, 41]; one exponential decline with τ = 2.6 [2.1, 3.6] Myr fits all three regions (+107 nats; separate rates +0.8), and Taurus allows at most ~0.5 of Orion's log-age slope; distance carries 73 % of Λ\*'s held-out gain, distance + cold flag all of it |
+| 27 | `isochrones_fetch.py` | isochrone grids in the Gaia passbands: PARSEC v1.2S, BHAC15, SPOTS | `data/isochrones/` (sources and checksums in `docs/disc_ages_plan.md`) |
+| 28 | `subgroup_ages.py` | fixed in advance (`docs/disc_ages_plan.md`): our own subgroup ages from BP−RP, G−RP and both colours, and HR-diagram ages in Orion | the ages reproduce Ratzenböck et al. in Sco-Cen (ρ = 0.95 PARSEC, 0.85 BHAC15; 33 subgroups) and follow Kounkel et al. in Orion (ρ = 0.75); the two colours rank the subgroups alike in Sco-Cen (ρ 0.89–0.96) but not in Orion (0.47–0.69) |
+| 29 | `subgroup_expansion.py` | fixed in advance: expansion ages from DR4 proper motions and radial velocities, no stellar models | 25 of 36 Sco-Cen, 16 of 21 Orion and 2 of 7 Taurus subgroups expand; in Sco-Cen the expansion ages rank the subgroups as Ratzenböck et al. do (ρ = 0.75) |
+| 30 | `disc_age_scales.py` | fixed in advance: the Orion and Sco-Cen disc tests repeated on every age scale (default run, `second`, `expansion`) | Sco-Cen: the ages predict left-out subgroups and Orion's age relation carries over on all 14 scales, Λ\* adds nothing; Orion: the result depends on the scale |
+| 31 | `disc_classes.py` | what the W1−W2 flag selects, against the classes of Luhman & Esplin (2020) | 87 % of the flagged stars are full discs; it recovers 84 % of the full discs and 40 % of the evolved and transitional ones (`docs/disc_classes.md`) |
+| 32 | `region_discs.py` (`perseus_discs.py` for Perseus) | fixed in advance (`docs/perseus_plan.md`, `docs/vela_cfn_plan.md`): inputs and an age-precision requirement for Perseus, Vela OB2 and Cepheus Far North | all three fail the requirement, so no disc test is run |
+| 33 | `positive_control.py` | fixed in advance (`docs/positive_control_plan.md`): does the method recover the FUV decline of the disc fraction in Cygnus OB2, and could Orion's data show an FUV effect? | X-ray catalogue: not detected; published sample: 0.57 [0.35, 0.76] per dex, not in held-out cells; corrected for the X-ray completeness 0.59 [0.37, 0.78]; flux-limited X-ray sample 0.93; Orion: an injected Cygnus-sized FUV effect is found in at most 5 % of simulations |
+| 34 | `disc_power.py scocen` | fixed in advance (`docs/scocen_injection_plan.md`): what the Sco-Cen density-beyond-age null excludes | an Orion-sized effect (0.59 per sd) is detected in 98 % (left-out subgroups) and 100 % (held-out cells) of simulations; 90 % power at 0.63 |
+| — | `disc_aa_numbers.py` | the macros, tables and checked claims added for the A&A version | `data/numbers_disc_aa.tex`, `data/tab_disc_*.tex` |
+| — | `disc_aa_figures.py` | the figures added for the A&A version (age scales, Sco-Cen predictions, age agreement) | `figures/disc_*.pdf` |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
 | — | `disc_figures.py` | the paper's figures: the regions on the sky over DSS2 colour images (`disc_regions`; STScI/NASA, coloured by CDS, fetched with the CDS hips2fits service and cached as `data/sky_dss2_*.jpg`; free for research with the DSS acknowledgement), the sign reversal (`disc_reversal`), the summary of held-out gains (`disc_scoreboard`) and the others | `figures/disc_*.pdf` |
 
@@ -230,8 +240,23 @@ python scocen_discs.py test      # ~1.5 h (10 000 age permutations); set OPENBLA
 python scocen_posthoc.py         # checks made afterwards (~30 min, 4 000 permutations)
 python disc_residual_check.py    # residual association, four assessments (~5 min)
 python disc_referee.py all       # referee checks (~20 min)
+python isochrones_fetch.py       # isochrone grids
+python subgroup_ages.py phot; python subgroup_ages.py fit; python subgroup_ages.py validate
+python subgroup_ages.py second   # joint-colour and HR-diagram ages
+python subgroup_expansion.py     # needs DR4 radial velocities from the Gaia archive (cached, not committed)
+python disc_age_scales.py; python disc_age_scales.py second; python disc_age_scales.py expansion
+python disc_classes.py
+python perseus_discs.py fetch; python perseus_discs.py inputs; python subgroup_ages.py fit perseus; python perseus_discs.py gate
+python region_discs.py fetch vela; python region_discs.py inputs vela   # and cfn
+python subgroup_ages.py fit vela cfn; python subgroup_ages.py second vela cfn; python subgroup_expansion.py vela cfn
+python region_discs.py gate vela; python region_discs.py gate cfn
+python positive_control.py; python positive_control.py published
+python positive_control.py inject; python positive_control.py completeness
+python disc_power.py scocen      # Sco-Cen injections
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
+python disc_aa_numbers.py       # -> data/numbers_disc_aa.tex and tables, fails if a claim no longer holds
 python disc_figures.py
+python disc_aa_figures.py
 ```
 
 Reference catalogues are fetched from VizieR on first use and cached in
