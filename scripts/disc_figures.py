@@ -366,11 +366,11 @@ def checks():
     q = I["quintiles"]
     x = [r["lam_within"] for r in q]
     a1.plot(x, [r["p_det"] for r in q], "-o", color=ALL, ms=3.5, lw=1.2, label="injected, all", zorder=3)
-    a1.plot(x, [r["p_det_cold"] for r in q], "--", color=COLD, lw=1.0, label="injected, cold population")
-    a1.plot(x, [r["p_det_warm"] for r in q], ":", color=WARM, lw=1.3, label="injected, warm population")
+    a1.plot(x, [r["p_det_cold"] for r in q], "--", color=COLD, lw=1.0, label="injected, compact cluster")
+    a1.plot(x, [r["p_det_warm"] for r in q], ":", color=WARM, lw=1.3, label="injected, extended population")
     cen = C["census"]
     xm = cen["lambda_tercile_medians_within"]
-    for key, mk, lab in (("strong", "s", "Spitzer, optically thick discs"), ("any", "D", "Spitzer, all discs")):
+    for key, mk, lab in (("strong", "s", "Spitzer, optically thick disks"), ("any", "D", "Spitzer, all disks")):
         r = cen["by_lambda_tercile"][key]
         k = np.array([v[0] for v in r]); n = np.array([v[1] for v in r])
         f = k / n
@@ -380,7 +380,7 @@ def checks():
     a1.set_ylim(0, 1.08)
     a1.set_xlabel(r"$\Lambda^*$ relative to the group mean", fontsize=7.5)
     a1.set_ylabel("fraction found by WISE", fontsize=7.5)
-    a1.set_title("(a) disc detection against density", fontsize=7.5, loc="left")
+    a1.set_title("(a) disk detection against density", fontsize=7.5, loc="left")
     a1.legend(fontsize=5.6, frameon=False, loc="lower left")
     # (b) odds at fixed scales and with other constructions of the density
     rows = [(f"k = {k}", S["fixed_k"][k]["odds_ratio_per_lambda"], *S["fixed_k"][k]["or_ci95"]) for k in ("4", "8", "16", "32")]
@@ -397,11 +397,11 @@ def checks():
     a2.set_yticklabels([r[0] for r in rows], fontsize=6.5)
     a2.set_xscale("log")
     a2.set_xticks([0.4, 0.6, 1.0, 1.5]); a2.set_xticklabels(["0.4", "0.6", "1", "1.5"])
-    a2.set_xlabel(r"odds of a disc per unit $\Lambda$", fontsize=7.5)
+    a2.set_xlabel(r"odds of a disk per unit $\Lambda$", fontsize=7.5)
     a2.set_title("(b) choice of scale and of tracers", fontsize=7.5, loc="left")
     # (c) population nulls
     scen = [("neither", "neither"), ("population only", "population\nonly"), ("density only", "density\nonly"), ("both", "both\n(fitted)")]
-    tests = [("group", "groups", ALL), ("components", "components", "#7a5cc4"), ("warm", "warm only", WARM)]
+    tests = [("group", "groups", ALL), ("components", "components", "#7a5cc4"), ("warm", "extended only", WARM)]
     for i, (key, _) in enumerate(scen):
         for j, (t, lab, c) in enumerate(tests):
             r = P[key][t]
@@ -416,7 +416,7 @@ def checks():
     a3.set_xticks(range(len(scen)))
     a3.set_xticklabels([s[1] for s in scen], fontsize=6.3)
     a3.set_ylabel(r"odds per unit $\Lambda^*$ (simulated)", fontsize=7.5)
-    a3.set_xlabel("simulated discs depend on", fontsize=7.5)
+    a3.set_xlabel("simulated disks depend on", fontsize=7.5)
     a3.set_title("(c) what the population split returns", fontsize=7.5, loc="left")
     a3.plot([], [], color="0.3", lw=0.8, ls=(0, (4, 2)), label="observed")
     a3.legend(fontsize=5.6, frameon=False, loc="lower left", ncol=1, handlelength=1.2)
@@ -600,7 +600,7 @@ def reversal():
         lo, hi = np.array([v["rel_lo"] for v in b]), np.array([v["rel_hi"] for v in b])
         a1.plot(x, y, "-", color=col, lw=1.2, alpha=0.8)
         a1.errorbar(x, y, yerr=[y - lo, hi - y], fmt=mk, color=col, ms=4.6, mec="white", mew=0.6, capsize=0, lw=0.9)
-        a1.text(5.25, y[-1] * {"Taurus": 1.22}.get(name, 1.0), f"{name}\n({100 * S['quintiles'][name]['base']:.0f}% discs)",
+        a1.text(5.25, y[-1] * {"Taurus": 1.22}.get(name, 1.0), f"{name}\n({100 * S['quintiles'][name]['base']:.0f}% disks)",
                 color="0.15", fontsize=6.5, va="center")
     a1.axhline(1, color="0.6", lw=0.8, ls="--")
     a1.set_yscale("log")
@@ -611,8 +611,8 @@ def reversal():
     a1.set_xticks([1, 2, 3, 4, 5])
     a1.set_xticklabels(["lowest", "2", "3", "4", "highest"])
     a1.set_xlabel(r"$\Lambda^*$ quintile (density contrast)", fontsize=7.5)
-    a1.set_ylabel("disc fraction / region mean", fontsize=7.5)
-    a1.set_title("(a) where the discs are", fontsize=7.5, loc="left")
+    a1.set_ylabel("disk fraction / region mean", fontsize=7.5)
+    a1.set_title("(a) where the disks are", fontsize=7.5, loc="left")
     lim = (0.33, 3.0)
     a2.axhspan(lim[0], 1, xmin=0, xmax=1, color="0.96", lw=0)
     a2.plot(lim, lim, color="0.55", lw=0.9, ls=":")
@@ -633,8 +633,8 @@ def reversal():
         ax.set_xticks([0.7, 1, 1.5]); ax.set_xticklabels(["0.7", "1", "1.5"])
         ax.set_yticks([0.5, 1, 2]); ax.set_yticklabels(["0.5", "1", "2"])
         ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-    a2.text(0.72, 0.36, "fewer discs where dense", fontsize=6.0, color="0.4", va="bottom")
-    a2.text(0.72, 2.75, "more discs where dense", fontsize=6.0, color="0.4", va="top")
+    a2.text(0.72, 0.36, "fewer disks where dense", fontsize=6.0, color="0.4", va="bottom")
+    a2.text(0.72, 2.75, "more disks where dense", fontsize=6.0, color="0.4", va="top")
     a2.set_xlabel(r"odds ratio per sd of $\Lambda^*$ predicted from subgroup ages", fontsize=7.5)
     a2.set_ylabel(r"observed odds ratio per sd of $\Lambda^*$", fontsize=7.5)
     a2.set_title("(b) what the ages predict", fontsize=7.5, loc="left")
@@ -752,7 +752,7 @@ def regions():
     cb.set_ticklabels(["1.5", "2", "3", "5", "8", "12"])
     cb.ax.tick_params(labelsize=6.5)
     cb.ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
-    cb.set_label("subgroup age (Myr); grey: no subgroup age; white circles: discs", fontsize=7)
+    cb.set_label("subgroup age (Myr); grey: no subgroup age; white circles: disks", fontsize=7)
     fig.subplots_adjust(left=0.07, right=0.985, top=0.965, bottom=0.12)
     save(fig, "disc_regions")
 
@@ -766,3 +766,4 @@ if __name__ == "__main__":
     scoreboard()
     reversal()
     regions()
+    checks()
