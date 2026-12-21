@@ -136,3 +136,50 @@ Kuffmeier et al.'s other diagnostics (accretion beyond the primordial lifetime, 
 and outer disks, decoupled chemistry) need spectroscopy or resolved imaging.
 
 Code: `python scripts/infall_test.py inputs | sims | test` → `data/results_infall_test.json`.
+
+## Inputs and simulations: results (2026-12-21)
+
+`python scripts/infall_test.py inputs` and `sims` (I1 and I2 run separately: `sims i1`, `sims i2`; set
+OPENBLAS_NUM_THREADS=1 for the pooled runs). Nothing in this step used the disk labels beyond their
+total and model A's colour and G terms; the tests themselves have not been run.
+
+**Inputs.** Age errors per subgroup: (a) median σ(ln t) = 0.06 (Ratzenböck et al. bounds; our own
+BHAC15 BP−RP bounds for the 6 subgroups without them; floor 0.023, the grid step), (b) median 0.19
+(spread of 5–9 independent estimates per subgroup). Gas: the Edenhofer et al. (2024) map (Zenodo
+record 8187943, `mean_and_std_healpix.fits`; the dustmaps `fetch()` URL is outdated). G1, the mean
+dust density within 10 pc, spans 4×10⁻⁵ to 1.2×10⁻² (map units), so it is standardised in log10, as
+the unified model does for its quantities (decided before the test). G1 and G2 correlate
+(r = 0.92); G1 is higher for younger subgroups (Spearman −0.36 with log age) and nearly independent
+of the subgroups' A_V (+0.11). Dense threshold (99th percentile within 300 pc): 3.3×10⁻³.
+
+**I1, spread growing with age** (200 draws per case; s₁ is the slope of ln σ_g per dex of age):
+
+| simulated truth | age errors | s₁, median [5%, 95%] | σ_old / σ_young, median |
+|---|---|---|---|
+| replenishment, σ_lnλ = 0.27 | a / b | +0.01 [−9.0, +15.0] / +0.37 [−4.8, +8.4] | 1.24 / 1.20 |
+| replenishment, σ_lnλ = 0.74 | a / b | +1.52 [−2.3, +14.3] / +1.42 [−2.0, +7.3] | 1.47 / 1.49 |
+| replenishment, σ_lnλ = 1.98 | a / b | +2.23 [−1.0, +13.9] / +1.65 [−0.8, +4.6] | 1.85 / 1.73 |
+| no replenishment, model A | a / b | −0.40 [−3.6, +3.5] / −0.46 [−2.4, +2.3] | 0.79 / 0.86 |
+| no replenishment, one exponential | a / b | +0.43 [−16.2, +7.5] / +0.48 [−1.9, +3.0] | 0.97 / 1.08 |
+
+The 5–95% ranges for σ_lnλ = 0.74 and for no replenishment overlap by 59–100% of the shorter range
+(model A: 82% and 92%; one exponential: 59% and 100%). **By the rule fixed above, I1 cannot decide.**
+Even at σ_lnλ = 1.98 the overlap with model A under the larger age errors is about 66%.
+
+**I2, gas at fixed age** (σ_lnλ = 0.74; detection as specified):
+
+| share of var(ln λ₀) explained by G1 | detected (age errors a / b) | median Δln L |
+|---|---|---|
+| 0 | 0.5% / 0.5% | −3.1 / −2.9 |
+| 0.25 | 3% / 4.5% | +0.2 / +3.1 |
+| 0.50 | 9% / 10% | +4.2 / +7.1 |
+| 0.75 | 23% / 22% | +6.9 / +11.5 |
+
+False detections are rare, but the power is low: 9–10% at a 50% share. **By the rule fixed above,
+I2 cannot decide either.**
+
+**Reading.** With 29 subgroups and a W1−W2 census, the Sco-Cen data cannot test the replenishment
+model at the dispersion Kuffmeier et al. fitted. Their spread in log-odds (0.2–0.5) is comparable to
+the binomial noise of small subgroups and to the effect of age errors. Following the plan, no
+conclusion about replenishment will be drawn from I1 or I2; running them on the real labels would
+add no information. I3 and I4 remain limits and can still be run.

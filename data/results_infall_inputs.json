@@ -1,0 +1,10 @@
+{
+ "n_groups": 29,
+ "sig_lnt_a_median": 0.05738776234252052,
+ "sig_lnt_b_median": 0.18775969623801383,
+ "dense_threshold": 0.0032506393115470703,
+ "n_dense_grid": 52919,
+ "grid_points": 2563875,
+ "spearman_G1_log_age": -0.360591133004926,
+ "spearman_G1_av": 0.1133004926108374
+}
