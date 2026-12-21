@@ -235,8 +235,8 @@ def main():
     lines.append(f"Orion & {len(nor)} & {len(set(np.asarray(nor['group']).astype(str)))} & {oa['P'][0]:.2f} & {oa['B'][0]:.2f} & "
                  f"{EV['E2']['orion_vs_P_bp_rp']['rho']:.2f} ({EV['E2']['orion_vs_P_bp_rp']['n']}) & {W['orion']['discs12']} of {W['orion']['classifiable12']} & no \\\\")
     for (reg, nm, ng, gp, gb, ge, gen, fd, fc, ok) in reg_rows:
-        ge_s = f"{ge:.2f} ({gen})" if ge is not None else f"-- ({gen})"
-        lines.append(f"{reg} & {nm} & {ng} & {gp:.2f} & {gb:.2f} & {ge_s} & {fd} of {fc} & {'yes' if ok else 'no'} \\\\")
+        ge_s = f"${ge:.2f}$ ({gen})" if ge is not None else f"-- ({gen})"
+        lines.append(f"{reg} & {nm} & {ng} & ${gp:.2f}$ & ${gb:.2f}$ & {ge_s} & {fd} of {fc} & {'yes' if ok else 'no'} \\\\")
     lines += [r"\hline", r"\end{tabular}",
               r"\tablefoot{Spearman correlation between the ages of the same subgroups from the two colours, and between "
               r"expansion and PARSEC BP$-$RP ages (in brackets, the number of subgroups with both; for Sco-Cen against "
