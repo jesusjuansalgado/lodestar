@@ -321,6 +321,35 @@ def main():
         m[f"Lam{tag}Lo"], m[f"Lam{tag}Med"], m[f"Lam{tag}Hi"], m[f"Lam{tag}Sd"] = f1(lo), f1(med), f1(hi), f1(lam.std())
     claim(float(m["LamScSd"]) > 1.5 * float(m["LamOriSd"]), "one sd of Lambda* is about two units in Sco-Cen and one in Orion")
 
+    # ------------------------------------------------------------------ the ONC group against the scale of core-halo gradients
+    # (made after inspecting the data, for the comparison with Getman et al. 2014b, 2018)
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    from scipy.spatial import cKDTree
+    env = Table.read(data_path("disc_env_orion.ecsv"))
+    X, Y, Z = (np.asarray(env[c], float) for c in "XYZ")
+    dd = np.sqrt(X ** 2 + Y ** 2 + Z ** 2)
+    gl, gb = np.degrees(np.arctan2(Y, X)) % 360, np.degrees(np.arcsin(Z / dd))
+    grp = np.asarray(env["group"]).astype(str)
+    onc = grp == "ONC"
+    dist = float(np.median(dd[onc]))
+    theta1c = SkyCoord(ra=83.81858 * u.deg, dec=-5.38968 * u.deg)          # theta1 Ori C
+    pos = SkyCoord(l=gl * u.deg, b=gb * u.deg, frame="galactic")
+    sep = pos.separation(theta1c).deg
+    Rpc = np.radians(sep) * dist
+    knn, _ = cKDTree(np.column_stack([X, Y, Z])).query(np.column_stack([X, Y, Z])[onc], k=33)
+    ts_ = Table.read(data_path("disc_orion_test_stars.ecsv"))
+    in_onc_test = np.isin(np.asarray(env["dr4_source_id"]), np.asarray(ts_["dr4_source_id"])[np.asarray(ts_["group"]).astype(str) == "ONC"])
+    m["OrAllN"], m["OncN"], m["OncTestN"] = str(len(env)), str(int(onc.sum())), str(int(in_onc_test.sum()))
+    m["OncDist"] = f"{dist:.0f}"
+    m["OrWithinOne"] = str(int((Rpc < 1).sum()))
+    m["OncWithinThree"], m["OncTestWithinThree"] = str(int((onc & (Rpc < 3)).sum())), str(int((in_onc_test & (Rpc < 3)).sum()))
+    m["OncSepMed"], m["OncRMed"] = f1(np.median(sep[onc])), f1(np.median(Rpc[onc]))
+    m["OncDecOff"] = f1(theta1c.dec.deg - np.median(pos[onc].icrs.dec.deg))
+    m["OncKfour"], m["OncKthirtytwo"] = f1(np.median(knn[:, 4])), f1(np.median(knn[:, 32]))
+    claim((Rpc < 1).sum() == 0, "no Orion star of the Gaia sample lies within 1 pc of theta1 Ori C")
+    claim(np.median(knn[:, 4]) > 10 * 0.15, "Lambda* in the ONC group is measured on scales far above Getman's 0.15 pc core")
+
     # ------------------------------------------------------------------ write
     old = (Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "numbers.tex")
     existing = set(re.findall(r"\\newcommand\{\\(\w+)\}", old.read_text())) if old.exists() else set()
