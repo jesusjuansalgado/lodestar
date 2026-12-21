@@ -258,3 +258,45 @@ variation is between subgroups (64% in Orion-L, 81% in Orion-K), where the model
 intercepts absorb it. The recovered odds are attenuated towards 1 for the same reason. The test of
 an environmental effect within subgroups only uses the within-subgroup spread of log G0, a
 standard deviation of 0.2–0.3 dex.
+
+## Fourth step: the Cygnus OB2 decline corrected for completeness (plan, committed before it is run)
+
+The second control found that the X-ray catalogue detects 23% of the infrared-selected disk-bearing
+stars at low FUV and 76% at high FUV, and that within the X-ray selection there is no decline. This
+step asks whether the published decline survives once the spatial completeness of the two surveys
+is corrected. No official completeness maps are public, so the maps are built from the catalogues.
+
+**X-ray exposure map.** For each of the 7924 sources of the Chandra catalogue (Wright et al. 2023,
+J/ApJS/269/7), the ratio of net counts to energy flux (full band) is proportional to the effective
+exposure at its position. The map is the median of this ratio over the 30 nearest sources on the
+sky. A source is detected if it gives at least C net counts, with C the 5th percentile of the net
+counts of all sources; the local flux limit is F_lim = C / E.
+
+**Detection probability of a diskless member.** For each J bin (as in the second control), the
+reference distribution of X-ray fluxes is that of the X-ray members without a disk in the deepest
+quarter of the exposure map. The probability that a diskless member of that J bin is detected at a
+position is the fraction of the reference fluxes above F_lim there, with a floor of 0.1.
+
+**Infrared completeness.** The fraction of X-ray members with IRAC 3.6 and 4.5 µm magnitudes among
+the 50 nearest X-ray members of the same J bin. It is applied to the disk-bearing stars only in a
+secondary version, because disks are brighter in the infrared than the stars used to measure it.
+
+**Corrected test (primary).** The published sample of the second control, J ≤ 16. Each diskless
+X-ray member is weighted by the inverse of its detection probability; disk-bearing stars have weight
+1. The odds of a disk per dex of G0 come from the weighted logistic model with the J strata; the
+95% interval from 2000 resamples of 0.25° sky cells (the weights recomputed in each). The disk
+fraction in quintiles of G0, corrected in the same way.
+
+**Secondary.** (a) The infrared completeness applied to the disks as well. (b) A flux-limited
+X-ray sample, complete over the whole field: X-ray members with F_X above the flux limit of the
+shallowest 5% of the exposure map, any disk status, J ≤ 16; odds per dex of G0. (c) The
+uncorrected numbers of the second control for comparison.
+
+**Readings, fixed here.** Corrected interval below 1: the decline survives the completeness
+correction, and Cygnus OB2 becomes a usable positive control with this correction. Corrected
+interval including 1 with the point estimate moving towards 1: the published decline is
+explained, at least in part, by the spatial completeness of the X-ray census. In every case the
+correction depends on assumptions stated above (the reference flux distribution and the exposure
+proxy), and is reported as such.
+
+Code: `python scripts/positive_control.py completeness` → `data/results_positive_control_completeness.json`.
