@@ -206,7 +206,7 @@ def main():
               r"``Density beyond age'': $\Lambda^*$ added to the age. On the HR scales only Orion's ages differ; "
               r"Sco-Cen uses the joint ages of the same model set. $N_{\rm sg}$: subgroups with an age on the scale. "
               r"The spotted SPOTS scales leave 3--9 subgroups per region and are not listed. The literature row repeats the "
-              r"tests of Sects.~\ref{sec:scocen} and \ref{sec:orionscales} with this sequential permutation test and a new "
+              r"tests of Sects.~\ref{sec:regions} and \ref{sec:orionscales} with this sequential permutation test and a new "
               r"bootstrap, so its intervals differ slightly from those quoted there.}",
               r"\end{table*}"]
     (DATA / "tab_disc_scales.tex").write_text("\n".join(lines) + "\n")

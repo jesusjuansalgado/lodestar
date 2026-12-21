@@ -452,16 +452,16 @@ def populations():
     a1.set_xlabel("tangential velocity, x (km/s)", fontsize=7.5)
     a1.set_ylabel("tangential velocity, y (km/s)", fontsize=7.5)
     a1.set_title("(a) 25 Ori in velocity", fontsize=7.5, loc="left")
-    a1.text(-4.3, 4.2, f"cold: {GN['cold_discs']} discs / {GN['cold_n']}", fontsize=6.3, color="0.15", va="top")
-    a1.text(-4.3, 3.4, f"warm: {GN['hot_discs']} / {GN['hot_n']}", fontsize=6.3, color="0.15", va="top")
+    a1.text(-4.3, 4.2, f"compact cluster: {GN['cold_discs']} disks / {GN['cold_n']}", fontsize=6.3, color="0.15", va="top")
+    a1.text(-4.3, 3.4, f"extended population: {GN['hot_discs']} / {GN['hot_n']}", fontsize=6.3, color="0.15", va="top")
     a2.set_xlim(*sorted(a2.get_xlim(), reverse=True))
     a2.set_aspect("equal", adjustable="datalim")
     a2.set_xlabel(r"Galactic longitude $\ell$ (deg)", fontsize=7.5)
     a2.set_ylabel(r"Galactic latitude $b$ (deg)", fontsize=7.5)
     a2.set_title("(b) the same stars on the sky", fontsize=7.5, loc="left")
-    a2.scatter([], [], s=12, color=COLD, label=f"cold (median $\\Lambda^*$ {GN['cold_lam_med']:+.1f})")
-    a2.scatter([], [], s=12, color=WARM, label=f"warm ({GN['hot_lam_med']:+.1f})")
-    a2.scatter([], [], s=40, facecolors="none", edgecolors="0.1", label="disc (W1$-$W2 excess)")
+    a2.scatter([], [], s=12, color=COLD, label=f"kinematically cold (median $\\Lambda^*$ {GN['cold_lam_med']:+.1f})")
+    a2.scatter([], [], s=12, color=WARM, label=f"kinematically hotter ({GN['hot_lam_med']:+.1f})")
+    a2.scatter([], [], s=40, facecolors="none", edgecolors="0.1", label="disk (W1$-$W2 excess)")
     a2.legend(fontsize=6.0, frameon=False, loc="upper left")
     OR = load("results_disc_origins.json")["origin"]["25 Ori/OB1a"]
     e = Table.read(DATA / "disc_25ori_expansion.ecsv")
@@ -473,9 +473,9 @@ def populations():
     a3.plot(xx, OR["expansion_rate_per_myr"] * xx / 1.0227, color="0.2", lw=1.2)
     a3.axhline(0, color="0.6", lw=0.8, ls="--")
     a3.set_xlim(0, np.percentile(r_, 99)); a3.set_ylim(-3, 8)
-    a3.set_xlabel("distance from the cold cluster (pc)", fontsize=7.5)
+    a3.set_xlabel("distance from the compact cluster (pc)", fontsize=7.5)
     a3.set_ylabel("outward velocity (km/s)", fontsize=7.5)
-    a3.set_title("(c) the warm stars stream out", fontsize=7.5, loc="left")
+    a3.set_title("(c) the hotter stars move outwards", fontsize=7.5, loc="left")
     a3.text(0.03, 0.97, f"expansion age {OR['expansion_age_myr']:.1f} Myr", transform=a3.transAxes, fontsize=6.3, va="top", color="0.15")
     a3.tick_params(labelsize=7)
     for side in ("right", "top"):
@@ -499,7 +499,7 @@ def scoreboard():
     q = [("lam", r"$\Lambda^*$ (density contrast)"), ("n_now", "absolute density"),
          ("n_age", "density at the group's age"), ("n_peak", "highest density on the track"),
          ("E_rho", "density integrated on the track"), ("tau", "expected encounters (<100 au)"),
-         ("fuv_now", "present FUV field"), ("fuv_dose", "FUV dose to the group's age"),
+         ("fuv_now", "present FUV field"), ("fuv_dose", "FUV flux integrated to the group's age"),
          ("age", "photometric age")]
     gain = lambda c: (c["delta"], c["se"])
 
