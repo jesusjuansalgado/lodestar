@@ -311,6 +311,16 @@ def main():
     m["SiNinety"] = f2(S["S3_power90"])
     claim(S["grid"]["0.59"]["S3"]["power"] >= 0.8, "Sco-Cen detects an Orion-size effect")
 
+    # ------------------------------------------------------------------ range of the density contrast in the samples
+    from astropy.table import Table
+    import scocen_discs as scd
+    from lodestar.paths import data as data_path
+    for tag, lam in (("Ori", Table.read(data_path("disc_orion_test_stars.ecsv"))["lam4"]), ("Sc", scd.load()["lam"])):
+        lam = np.asarray(lam, float); lam = lam[np.isfinite(lam)]
+        lo, med, hi = np.percentile(lam, [5, 50, 95])
+        m[f"Lam{tag}Lo"], m[f"Lam{tag}Med"], m[f"Lam{tag}Hi"], m[f"Lam{tag}Sd"] = f1(lo), f1(med), f1(hi), f1(lam.std())
+    claim(float(m["LamScSd"]) > 1.5 * float(m["LamOriSd"]), "one sd of Lambda* is about two units in Sco-Cen and one in Orion")
+
     # ------------------------------------------------------------------ write
     old = (Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "numbers.tex")
     existing = set(re.findall(r"\\newcommand\{\\(\w+)\}", old.read_text())) if old.exists() else set()
