@@ -300,3 +300,43 @@ correction depends on assumptions stated above (the reference flux distribution 
 proxy), and is reported as such.
 
 Code: `python scripts/positive_control.py completeness` → `data/results_positive_control_completeness.json`.
+
+## Fourth step: results (2026-12-21)
+
+`python scripts/positive_control.py completeness` → `data/results_positive_control_completeness.json`.
+
+**Exposure map.** Built from all 7924 Chandra sources; detection threshold C = 3 net counts. The
+median exposure at the sample stars rises by a factor of about 3 from the lowest to the highest
+fifth of G0 (0.55, 0.87, 1.00, 1.49 and 1.74 relative to the median).
+
+| sample, J ≤ 16 | stars (disks) | odds per dex of G0 [block 95%] | disk fraction by G0 quintile |
+|---|---|---|---|
+| uncorrected (second control) | 2595 (527) | 0.57 [0.36, 0.75] | 0.28, 0.23, 0.22, 0.16, 0.14 |
+| corrected for X-ray completeness (primary) | 2595 (527) | 0.59 [0.37, 0.78] | 0.26, 0.22, 0.21, 0.16, 0.14 |
+| also corrected for infrared completeness | 2595 (527) | 0.61 [0.39, 0.79] | 0.27, 0.23, 0.22, 0.16, 0.15 |
+| flux-limited X-ray sample, complete over the field | 2146 (230) | 0.93 [0.71, 1.29] | — |
+
+The weights are small: median 1.02, 90th percentile 1.07, largest 1.85. For diskless members with
+J ≤ 16, the X-ray fluxes in the deepest quarter of the map lie almost all above the flux limit of
+the shallowest parts, so the X-ray census of diskless stars at these magnitudes is nearly complete
+everywhere.
+
+**Outcome, as specified.** The corrected interval is below 1: the decline survives the
+completeness correction. With this correction, our statistics detect the published decline as an
+odds ratio. The held-out test of the second control (not repeated here) did not detect it.
+
+**After the run (not in the plan).** (1) A fix: in the secondary version, the corrected quintile
+fractions now weight the disks as well as the diskless stars (the odds were already weighted).
+(2) Inside the X-ray footprint (the convex hull of all Chandra sources; 33 stars, 30 of them
+disk-bearing, lie outside): uncorrected 0.66 [0.46, 0.85], corrected 0.68 [0.48, 0.88]; the
+decline remains, slightly weaker.
+
+**Reading.** This revises the diagnostic of the second control. The depth gradient of the X-ray
+survey does not explain the published decline: diskless stars at J ≤ 16 are bright enough in X-rays
+to be detected across the field. What remains unexplained is the flat disk fraction within the X-ray
+selection, including a flux-limited sample complete over the field (0.93 [0.71, 1.29], which
+excludes the published size at its lower edge). The two selections therefore find different
+disk-bearing populations at low FUV: the infrared-selected disks there are rarely detected in X-rays
+(23%). They could be disk-bearing members fainter in X-rays than the diskless stars (accreting stars
+are, on average), or contaminants among the infrared-selected sources, which would be commonest where
+the member density is lowest. The data do not decide between them.

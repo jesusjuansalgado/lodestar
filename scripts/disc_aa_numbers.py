@@ -277,6 +277,19 @@ def main():
     m["CyXonly"], m["CyXonlyLo"], m["CyXonlyHi"] = f2(P2["S2"]["odds"]), f2(P2["S2"]["ci_block"][0]), f2(P2["S2"]["ci_block"][1])
     m["CyGIRdisks"], m["CyGXinG"] = str(P2["counts"]["g13_disks"]), str(P2["counts"]["g13_in_xray"])
     claim(P2["S2"]["ci_block"][0] < 1 < P2["S2"]["ci_block"][1], "no decline within the X-ray selection")
+    CC = load("results_positive_control_completeness.json")
+    m["CcOdds"], m["CcLo"], m["CcHi"] = f2(CC["primary"]["odds"]), f2(CC["primary"]["ci_block"][0]), f2(CC["primary"]["ci_block"][1])
+    m["CcIrOdds"], m["CcIrLo"], m["CcIrHi"] = f2(CC["with_ir"]["odds"]), f2(CC["with_ir"]["ci_block"][0]), f2(CC["with_ir"]["ci_block"][1])
+    fp = CC["posthoc_inside_footprint"]["corrected"]
+    m["CcFootOdds"], m["CcFootLo"], m["CcFootHi"] = f2(fp["odds"]), f2(fp["ci_block"][0]), f2(fp["ci_block"][1])
+    fl_ = CC["flux_limited"]
+    m["CcFluxOdds"], m["CcFluxLo"], m["CcFluxHi"] = f2(fl_["odds"]), f2(fl_["ci_block"][0]), f2(fl_["ci_block"][1])
+    m["CcFluxN"], m["CcFluxNd"] = str(fl_["n"]), str(fl_["n_disk"])
+    ex = CC["exposure_by_g0_quintile"]
+    m["CcExpRatio"] = f1(ex[-1] / ex[0])
+    m["CcWeightNinety"], m["CcWeightMax"] = f2(CC["primary"]["weight_pct_50_90_max"][1]), f2(CC["primary"]["weight_pct_50_90_max"][2])
+    claim(CC["primary"]["ci_block"][1] < 1, "the decline survives the completeness correction")
+    claim(fl_["ci_block"][0] < 1 < fl_["ci_block"][1], "no decline in the flux-limited X-ray sample")
     m["OiN"], m["OiNd"] = str(P3["samples"]["Orion-L"]["n"]), str(P3["samples"]["Orion-L"]["disks"])
     for R_, tag in (("0.57", "A"), ("0.3", "B"), ("0.15", "C")):
         d = P3[f"R={R_}"]["detection_rate"]

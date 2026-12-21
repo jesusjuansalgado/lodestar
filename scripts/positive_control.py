@@ -25,6 +25,9 @@ Tests
     python scripts/positive_control.py published   second control, on the sample of Guarcello et al. (2016):
                                                    the 2013 infrared-selected disks plus the X-ray members
                                                    -> data/results_positive_control_published.json
+    python scripts/positive_control.py completeness  the published sample corrected for the spatial completeness
+                                                   of the X-ray and infrared censuses
+                                                   -> data/results_positive_control_completeness.json
     python scripts/positive_control.py inject      third control: a known FUV effect injected into Orion's real
                                                    stars -> data/results_positive_control_inject.json
 """
@@ -454,7 +457,178 @@ def inject():
     log("wrote data/results_positive_control_inject.json")
 
 
+# ------------------------------------------------------------------ fourth step: completeness-corrected test
+
+def fit_w(X, y, w, n_iter=60):
+    b = np.zeros(X.shape[1])
+    for _ in range(n_iter):
+        p = 1 / (1 + np.exp(-np.clip(X @ b, -30, 30)))
+        H = X.T @ (X * (w * p * (1 - p))[:, None]) + 1e-6 * np.eye(X.shape[1])
+        step = np.linalg.solve(H, X.T @ (w * (y - p)) - 1e-6 * b)
+        b += step
+        if np.max(np.abs(step)) < 1e-8:
+            break
+    return b
+
+
+def sky_deg(ra, dec):
+    try:
+        return np.asarray(ra, float), np.asarray(dec, float)
+    except (TypeError, ValueError):
+        c = SkyCoord(np.asarray(ra).astype(str), np.asarray(dec).astype(str), unit=(u.hourangle, u.deg))
+        return c.ra.deg, c.dec.deg
+
+
+def completeness():
+    """Plan section "Fourth step: the Cygnus OB2 decline corrected for completeness"."""
+    from scipy.spatial import cKDTree
+    rng = np.random.default_rng(SEED + 30)
+    x = td.viz("J/ApJS/269/9/tablea1", "ID,[WDG2023],RAJ2000,DEJ2000,Class,Mass,Disk,Jmag,3.6mag,4.5mag,FXfull",
+               "guarcello2023_cygob2_fx")
+    x = x[np.asarray(x["Class"]).astype(str) == "member"]
+    g13 = td.viz("J/ApJ/773/135/catalog", "ID,RAJ2000,DEJ2000,JmagU,HmagU,KmagU,[3.6],[4.5],nS,alpha,Class",
+                 "guarcello2013_cygob2_disks")
+    xs = td.viz("J/ApJS/269/7/table2", "Number,RAJ2000,DEJ2000,NCntFull,FluxFull", "wright2023_cygob2_xray")
+    _, w = load()
+    xra, xdec = fl(x, "RAJ2000"), fl(x, "DEJ2000")
+    ra0, dec0 = float(np.median(xra)), float(np.median(xdec))
+    Pm, lfuv, cm = massive_fuv(w, ra0, dec0)
+    # X-ray exposure map from the source catalogue
+    sra, sdec = sky_deg(xs["RAJ2000"], xs["DEJ2000"])
+    Ps = positions(sra, sdec, ra0, dec0)
+    cnt, flux = fl(xs, "NCntFull"), fl(xs, "FluxFull")
+    okx = np.isfinite(cnt) & np.isfinite(flux) & (cnt > 0) & (flux > 0)
+    ratio = cnt[okx] / flux[okx]
+    tree = cKDTree(Ps[okx])
+    C = float(np.percentile(cnt[okx], 5))
+
+    def exposure(P):
+        return np.median(ratio[tree.query(P, 30)[1]], axis=1)
+    # sample as in the second control
+    cx, cg = SkyCoord(xra * u.deg, xdec * u.deg), SkyCoord(fl(g13, "RAJ2000") * u.deg, fl(g13, "DEJ2000") * u.deg)
+    _, d_g, _ = cx.match_to_catalog_sky(cg)
+    x_has_g13 = d_g.arcsec < 1.0
+    i_x, d_x, _ = cg.match_to_catalog_sky(cx)
+    g13_in_x = d_x.arcsec < 1.0
+    massive = cx.match_to_catalog_sky(cm)[1].arcsec < 1.0
+    tag = np.ma.filled(np.ma.asarray(x["Disk"]).astype(str), "").astype(str) != ""
+    mass, Jx, FX = fl(x, "Mass"), fl(x, "Jmag"), fl(x, "FXfull")
+    irac = np.isfinite(fl(x, "_3.6mag")) & np.isfinite(fl(x, "_4.5mag"))
+    keep_x = ~x_has_g13 & ~(massive | (mass >= 3.0))
+    Jg = fl(g13, "JmagU")
+    Jg = np.where(g13_in_x & np.isfinite(Jx[i_x]), Jx[i_x], Jg)
+    ra = np.concatenate([fl(g13, "RAJ2000"), xra[keep_x]])
+    dec = np.concatenate([fl(g13, "DEJ2000"), xdec[keep_x]])
+    J = np.concatenate([Jg, Jx[keep_x]])
+    y = np.concatenate([np.ones(len(g13)), tag[keep_x].astype(float)])
+    fx = np.concatenate([np.full(len(g13), np.nan), FX[keep_x]])
+    P = positions(ra, dec, ra0, dec0)
+    lg = np.log10(g0(P, Pm, lfuv))
+    blk = blocks(ra, dec)
+    lab = np.digitize(J, J_EDGES).astype(str)
+    E = exposure(P)
+    Flim = C / E
+    s = np.isfinite(J) & (J <= 16.0)
+    deep = E >= np.percentile(exposure(positions(xra, xdec, ra0, dec0)), 75)
+    # infrared completeness from the X-ray members (any disk status), 50 nearest in the same J bin
+    Px = positions(xra, xdec, ra0, dec0)
+    labx = np.digitize(Jx, J_EDGES).astype(str)
+    p_ir = np.ones(len(ra))
+    for L in np.unique(lab[s]):
+        mx = (labx == L) & ~massive
+        if mx.sum() < 50:
+            continue
+        tr = cKDTree(Px[mx])
+        k = np.flatnonzero(s & (lab == L))
+        p_ir[k] = np.maximum(irac[mx][tr.query(P[k], 50)[1]].mean(1), 0.1)
+
+    def weights(idx, ir_for_disks=False):
+        """Inverse detection probability for the diskless X-ray members among idx (reference fluxes from idx)."""
+        wt = np.ones(len(idx))
+        for L in np.unique(lab[idx]):
+            ref = np.sort(fx[idx][(lab[idx] == L) & (y[idx] == 0) & deep[idx] & np.isfinite(fx[idx])])
+            m_ = (lab[idx] == L) & (y[idx] == 0)
+            if len(ref) < 10:
+                continue
+            p_det = 1 - np.searchsorted(ref, Flim[idx][m_]) / len(ref)
+            wt[m_] = 1 / np.maximum(p_det, 0.1)
+        if ir_for_disks:
+            wt[y[idx] == 1] = 1 / p_ir[idx][y[idx] == 1]
+        return wt
+
+    def corrected(idx, ir_for_disks=False, n_boot=N_BOOT):
+        idx = np.asarray(idx)
+        keep = informative(lab[idx], y[idx])
+        idx = idx[keep]
+        wt = weights(idx, ir_for_disks)
+        b = fit_w(design([lg[idx]], lab[idx]), y[idx], wt)
+        q = np.percentile(lg[idx], [0, 20, 40, 60, 80, 100])
+        frac = []
+        for a_ in range(5):
+            m_ = (lg[idx] >= q[a_]) & (lg[idx] <= q[a_ + 1])
+            nd = wt[m_][y[idx][m_] == 1].sum()
+            frac.append(float(nd / (nd + wt[m_][y[idx][m_] == 0].sum())))
+        ub = np.unique(blk[idx])
+        by = {v: idx[blk[idx] == v] for v in ub}
+        bs = []
+        for _ in range(n_boot):
+            ii = np.concatenate([by[v] for v in rng.choice(ub, len(ub), replace=True)])
+            k = informative(lab[ii], y[ii])
+            if k.sum() < 20:
+                continue
+            ii = ii[k]
+            bs.append(fit_w(design([lg[ii]], lab[ii]), y[ii], weights(ii, ir_for_disks))[0])
+        return dict(n=int(len(idx)), n_disk=int(y[idx].sum()), weighted_diskless=float(wt[y[idx] == 0].sum()),
+                    odds=float(np.exp(b[0])), ci_block=[float(np.exp(np.percentile(bs, 2.5))), float(np.exp(np.percentile(bs, 97.5)))],
+                    frac_by_g0_quintile=frac, weight_pct_50_90_max=[float(np.percentile(wt[y[idx] == 0], 50)),
+                                                                    float(np.percentile(wt[y[idx] == 0], 90)),
+                                                                    float(wt[y[idx] == 0].max())])
+    out = dict(config=dict(C_counts=C, n_sources=int(okx.sum()), knn_exposure=30, knn_ir=50, p_floor=0.1, SEED=SEED + 30))
+    sidx = np.flatnonzero(s)
+    out["uncorrected"] = odds(y[s], [lg[s]], lab[s], blk[s], rng, N_BOOT)
+    q = np.percentile(lg[s], [0, 20, 40, 60, 80, 100])
+    out["uncorrected"]["frac_by_g0_quintile"] = [float(y[s][(lg[s] >= q[a_]) & (lg[s] <= q[a_ + 1])].mean()) for a_ in range(5)]
+    out["exposure_by_g0_quintile"] = [float(np.median(E[s][(lg[s] >= q[a_]) & (lg[s] <= q[a_ + 1])])) for a_ in range(5)]
+    out["primary"] = corrected(sidx)
+    out["with_ir"] = corrected(sidx, ir_for_disks=True)
+    # flux-limited X-ray sample, complete over the field
+    Ex = exposure(Px)
+    Fcut = C / np.percentile(Ex, 5)
+    fl_s = (~massive) & ~(mass >= 3.0) & np.isfinite(Jx) & (Jx <= 16.0) & (FX > Fcut)
+    yx = tag.astype(float)
+    lgx = np.log10(g0(Px, Pm, lfuv))
+    out["flux_limited"] = odds(yx[fl_s], [lgx[fl_s]], labx[fl_s], blocks(xra, xdec)[fl_s], rng, N_BOOT)
+    out["flux_limited"]["F_cut"] = float(Fcut)
+    out["corrected_interval_below_1"] = out["primary"]["ci_block"][1] < 1
+    # after the run (not in the plan): the same inside the X-ray footprint, where diskless stars can be detected
+    from scipy.spatial import Delaunay
+    inside = Delaunay(Ps).find_simplex(P) >= 0
+    si = s & inside
+    out["posthoc_inside_footprint"] = dict(n_outside=int(np.sum(s & ~inside)), n_disk_outside=int(y[s & ~inside].sum()),
+                                           uncorrected=odds(y[si], [lg[si]], lab[si], blk[si], rng, N_BOOT),
+                                           corrected=corrected(np.flatnonzero(si)))
+    q2 = np.percentile(lg[si], [0, 20, 40, 60, 80, 100])
+    out["posthoc_inside_footprint"]["uncorrected"]["frac_by_g0_quintile"] = [
+        float(y[si][(lg[si] >= q2[a_]) & (lg[si] <= q2[a_ + 1])].mean()) for a_ in range(5)]
+    log(f"exposure map from {okx.sum()} sources; C = {C:.1f} counts; median exposure by G0 quintile "
+        f"{np.round(np.array(out['exposure_by_g0_quintile']) / np.median(out['exposure_by_g0_quintile']), 2).tolist()} (relative)")
+    for k in ("uncorrected", "primary", "with_ir"):
+        r = out[k]
+        log(f"  {k:12s} n {r['n']} ({r['n_disk']} disks): odds/dex {r['odds']:.2f} [{r['ci_block'][0]:.2f}, {r['ci_block'][1]:.2f}]; "
+            f"disk fraction by G0 quintile {np.round(r['frac_by_g0_quintile'], 3).tolist()}"
+            + (f"; weights median/90%/max {np.round(r['weight_pct_50_90_max'], 2).tolist()}" if "weight_pct_50_90_max" in r else ""))
+    r = out["posthoc_inside_footprint"]
+    log(f"  post hoc, inside the X-ray footprint ({r['n_outside']} stars, {r['n_disk_outside']} disks outside): "
+        f"uncorrected {r['uncorrected']['odds']:.2f} [{r['uncorrected']['ci_block'][0]:.2f}, {r['uncorrected']['ci_block'][1]:.2f}] "
+        f"{np.round(r['uncorrected']['frac_by_g0_quintile'], 3).tolist()}; corrected {r['corrected']['odds']:.2f} "
+        f"[{r['corrected']['ci_block'][0]:.2f}, {r['corrected']['ci_block'][1]:.2f}]")
+    r = out["flux_limited"]
+    log(f"  flux-limited X-ray sample: n {r['n']} ({r['n_disk']} disks): odds/dex {r['odds']:.2f} [{r['ci_block'][0]:.2f}, {r['ci_block'][1]:.2f}]")
+    (DATA / "results_positive_control_completeness.json").write_text(json.dumps(out, indent=1))
+    log("wrote data/results_positive_control_completeness.json")
+
+
 if __name__ == "__main__":
     import sys
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"published": published, "inject": inject}.get(mode, main)()
+    {"published": published, "inject": inject, "completeness": completeness}.get(mode, main)()
