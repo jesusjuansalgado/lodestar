@@ -366,6 +366,16 @@ def main():
     claim(RL["Sco-Cen"]["abs_density"]["p95"] < 10 and RL["Upper Sco"]["abs_density"]["p95"] < 10,
           "95% of the Sco-Cen and Upper Sco stars lie below 10 Gaia members per pc^3")
 
+    # ------------------------------------------------------------------ colour range of the tested stars (5th-95th percentiles)
+    import disc_robustness as drb
+    S_ = drb.with_neighbours("orion")
+    tid = set(np.asarray(Table.read(data_path("disc_orion_test_stars.ecsv"))["dr4_source_id"]).astype(np.int64).tolist())
+    mo = np.array([int(x) in tid for x in np.asarray(S_["dr4_source_id"]).astype(np.int64)])
+    for tag, col in (("Ori", np.asarray(S_["bp_rp"], float)[mo]), ("Sc", np.asarray(scd.load()["bp_rp"], float))):
+        lo_, hi_ = np.nanpercentile(col, [5, 95])
+        m[f"Col{tag}Lo"], m[f"Col{tag}Hi"] = f1(lo_), f1(hi_)
+    claim(float(m["ColScLo"]) >= 0.8 and float(m["ColOriLo"]) >= 0.8, "the tested stars are mostly K and M types (BP-RP above 0.8)")
+
     # ------------------------------------------------------------------ write
     m["NClaimsAA"] = str(len(claims))
     old = (Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "numbers.tex")
