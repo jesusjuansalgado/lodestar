@@ -366,6 +366,25 @@ def main():
     claim(RL["Sco-Cen"]["abs_density"]["p95"] < 10 and RL["Upper Sco"]["abs_density"]["p95"] < 10,
           "95% of the Sco-Cen and Upper Sco stars lie below 10 Gaia members per pc^3")
 
+    # ------------------------------------------------------------------ limits in physical units (disc_physical_limits.py)
+    PL = load("results_disc_physical_limits.json")
+    for reg, rt in (("Sco-Cen", "Sc"), ("Upper Sco", "Us"), ("Orion-K", "Ok")):
+        for q, qt in (("n_abs", "N"), ("g0_now", "G"), ("fuv_dose", "D")):
+            if q not in PL[reg]:
+                continue
+            r = PL[reg][q]
+            o = r["odds_per_dex"]
+            m[f"Pl{rt}{qt}"], m[f"Pl{rt}{qt}lo"], m[f"Pl{rt}{qt}hi"] = f"{o[0]:.2f}", f"{o[1]:.2f}", f"{o[2]:.2f}"
+            m[f"Pl{rt}{qt}Drop"] = pc0(max(0.0, r["max_drop_per_dex"]))
+            lo, hi = 10 ** r["log_x_p5_p50_p95"][0], 10 ** r["log_x_p5_p50_p95"][2]
+            fmt = (lambda v: f"{v:.2g}" if v < 10 else f"{v:.0f}")
+            m[f"Pl{rt}{qt}Xlo"], m[f"Pl{rt}{qt}Xhi"] = fmt(lo), fmt(hi)
+    m["PlUsNn"], m["PlUsNd"] = str(PL["Upper Sco"]["n_abs"]["n"]), str(PL["Upper Sco"]["n_abs"]["n_disk"])
+    m["PlOkNn"], m["PlOkNd"] = str(PL["Orion-K"]["n_abs"]["n"]), str(PL["Orion-K"]["n_abs"]["n_disk"])
+    claim(PL["Upper Sco"]["g0_now"]["odds_per_dex"][1] > 0.57,
+          "in Upper Sco a decline as steep as Cygnus OB2's (0.57 per dex of FUV) is excluded at 95%")
+    claim(PL["Sco-Cen"]["n_abs"]["odds_per_dex"][1] > 1.0, "in Sco-Cen no decline with absolute density beyond age is allowed at 95%")
+
     # ------------------------------------------------------------------ design curves (disc_design.py)
     DS = load("results_disc_design.json")
     sp = {(r["J"], r["rho"], r["sigma_age"]): r for r in DS["spurious"]}
