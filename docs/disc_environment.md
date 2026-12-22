@@ -164,6 +164,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 33 | `positive_control.py` | fixed in advance (`docs/positive_control_plan.md`): does the method recover the FUV decline of the disc fraction in Cygnus OB2, and could Orion's data show an FUV effect? | X-ray catalogue: not detected; published sample: 0.57 [0.35, 0.76] per dex, not in held-out cells; corrected for the X-ray completeness 0.59 [0.37, 0.78]; flux-limited X-ray sample 0.93; Orion: an injected Cygnus-sized FUV effect is found in at most 5 % of simulations |
 | 34 | `disc_power.py scocen` | fixed in advance (`docs/scocen_injection_plan.md`): what the Sco-Cen density-beyond-age null excludes | an Orion-sized effect (0.59 per sd) is detected in 98 % (left-out subgroups) and 100 % (held-out cells) of simulations; 90 % power at 0.63 |
 | 35 | `disc_removal_limit.py` | made after the tests: how many disks a density-dependent removal process could have removed without being detected | Sco-Cen: 53 % of the inner disks at the 90 % detection limit; Upper Sco: 30 % of all disks; Gaia-member densities below ~1 pc⁻³ for 95 % of the stars |
+| 36 | `disc_catalogue.py` | the value-added catalogue: every star and subgroup with the quantities used in the tests | 16 016 stars and 72 subgroups (`docs/disc_catalogue.md`) |
 | — | `disc_aa_numbers.py` | the macros, tables and checked claims added for the A&A version | `data/numbers_disc_aa.tex`, `data/tab_disc_*.tex` |
 | — | `disc_aa_figures.py` | the figures added for the A&A version (age scales, Sco-Cen predictions, age agreement) | `figures/disc_*.pdf` |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
@@ -256,6 +257,7 @@ python positive_control.py inject; python positive_control.py completeness
 python disc_power.py scocen      # Sco-Cen injections
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
 python disc_removal_limit.py
+python disc_catalogue.py
 python disc_aa_numbers.py       # -> data/numbers_disc_aa.tex and tables, fails if a claim no longer holds
 python disc_figures.py
 python disc_aa_figures.py
