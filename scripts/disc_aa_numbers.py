@@ -366,6 +366,34 @@ def main():
     claim(RL["Sco-Cen"]["abs_density"]["p95"] < 10 and RL["Upper Sco"]["abs_density"]["p95"] < 10,
           "95% of the Sco-Cen and Upper Sco stars lie below 10 Gaia members per pc^3")
 
+    # ------------------------------------------------------------------ design curves (disc_design.py)
+    DS = load("results_disc_design.json")
+    sp = {(r["J"], r["rho"], r["sigma_age"]): r for r in DS["spurious"]}
+    m["DsNull"] = pc0(sp[(30, 0.5, 0.0)]["rate"])
+    m["DsScLo"], m["DsScHi"] = pc0(sp[(30, 0.5, 0.05)]["rate"]), pc0(sp[(30, 0.5, 0.1)]["rate"])
+    m["DsOriLo"], m["DsOriHi"] = pc0(sp[(30, 0.5, 0.15)]["rate"]), pc0(sp[(30, 0.5, 0.2)]["rate"])
+    m["DsOrTwo"] = f"{sp[(30, 0.5, 0.2)]['or_median']:.2f}"
+    m["DsOrTwoInv"] = f"{1 / sp[(30, 0.5, 0.2)]['or_median']:.2f}"
+    m["DsHundredTwo"] = pc0(sp[(100, 0.5, 0.2)]["rate"])
+    m["DsTenTwo"] = pc0(sp[(10, 0.5, 0.2)]["rate"])
+    reg = DS["config"]["regions"]
+    m["DsScSigLo"], m["DsScSigHi"] = f"{reg['scocen']['sigma_age'][0]:.2f}", f"{reg['scocen']['sigma_age'][1]:.2f}"
+    m["DsOriSigLo"], m["DsOriSigHi"] = f"{reg['orion']['sigma_age'][0]:.2f}", f"{reg['orion']['sigma_age'][1]:.2f}"
+    m["DsSAge"] = f"{DS['config']['s_age_dex']:.2f}"
+
+    def or90(n):
+        rows = sorted([r for r in DS["power_within"] if r["ntot"] == n], key=lambda r: r["odds"])
+        for lo, hi in zip(rows[:-1], rows[1:]):
+            if lo["rate"] >= 0.9 > hi["rate"]:
+                return lo["odds"] + (hi["odds"] - lo["odds"]) * (lo["rate"] - 0.9) / (lo["rate"] - hi["rate"])
+        return float("nan")
+    for n, tag in ((1000, "A"), (3500, "B"), (10000, "C")):
+        m[f"DsMin{tag}"] = f"{or90(n):.2f}"
+        m[f"DsDisks{tag}"] = str(int(round(n * DS["config"]["frac"])))
+    claim(sp[(30, 0.5, 0.0)]["rate"] < 0.1, "without age errors the across-subgroup test keeps its false-detection rate near 5%")
+    claim(sp[(30, 0.5, 0.2)]["rate"] > 0.5 > sp[(30, 0.5, 0.05)]["rate"],
+          "age errors of 0.2 dex produce false environmental detections in most studies, 0.05 dex in few")
+
     # ------------------------------------------------------------------ colour range of the tested stars (5th-95th percentiles)
     import disc_robustness as drb
     S_ = drb.with_neighbours("orion")

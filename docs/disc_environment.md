@@ -165,6 +165,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 34 | `disc_power.py scocen` | fixed in advance (`docs/scocen_injection_plan.md`): what the Sco-Cen density-beyond-age null excludes | an Orion-sized effect (0.59 per sd) is detected in 98 % (left-out subgroups) and 100 % (held-out cells) of simulations; 90 % power at 0.63 |
 | 35 | `disc_removal_limit.py` | made after the tests: how many disks a density-dependent removal process could have removed without being detected | Sco-Cen: 53 % of the inner disks at the 90 % detection limit; Upper Sco: 30 % of all disks; Gaia-member densities below ~1 pc⁻³ for 95 % of the stars |
 | 36 | `disc_catalogue.py` | the value-added catalogue: every star and subgroup with the quantities used in the tests | 16 016 stars and 72 subgroups (`docs/disc_catalogue.md`) |
+| 37 | `disc_design.py` | made after the tests, no disk labels: design curves from synthetic associations | across subgroups, age errors of 0.15–0.2 dex (Orion-like) give a false environmental detection in 53–82 % of studies, 0.05–0.1 dex (Sco-Cen-like) in 10–28 %; within subgroups, 90 % power at odds ratios of 0.60, 0.75 and 0.82 per sd for 70, 245 and 700 disks |
 | — | `disc_aa_numbers.py` | the macros, tables and checked claims added for the A&A version | `data/numbers_disc_aa.tex`, `data/tab_disc_*.tex` |
 | — | `disc_aa_figures.py` | the figures added for the A&A version (age scales, Sco-Cen predictions, age agreement) | `figures/disc_*.pdf` |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
@@ -258,6 +259,7 @@ python disc_power.py scocen      # Sco-Cen injections
 python disc_paper_numbers.py    # -> data/numbers_disc.tex, fails if a claim no longer holds
 python disc_removal_limit.py
 python disc_catalogue.py
+python disc_design.py
 python disc_aa_numbers.py       # -> data/numbers_disc_aa.tex and tables, fails if a claim no longer holds
 python disc_figures.py
 python disc_aa_figures.py

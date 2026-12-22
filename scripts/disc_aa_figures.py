@@ -193,10 +193,56 @@ def agree():
     save(fig, "disc_agree")
 
 
+def design():
+    """Design curves (scripts/disc_design.py): spurious environmental signals from subgroup-age errors, and the
+    power of a comparison among stars of the same subgroup."""
+    R = load("results_disc_design.json")
+    BLUES = {0.3: "#6aabf1", 0.5: "#257de0", 0.7: "#0f4a96"}                     # ordinal, validated
+    ORANGES = {1000: "#f8a172", 3500: "#f47230", 10000: "#b44a12"}              # ordinal, validated
+    fig, axs = plt.subplots(1, 2, figsize=(7.1, 2.6), gridspec_kw=dict(wspace=0.32))
+    ax = axs[0]
+    reg = R["config"]["regions"]
+    for name, x, lab in (("scocen", reg["scocen"]["sigma_age"], "Sco-Cen"), ("orion", reg["orion"]["sigma_age"], "Orion")):
+        ax.axvspan(x[0], x[1], color=GRID, alpha=0.6, lw=0)
+        ax.text(np.mean(x), 1.02, lab, ha="center", va="bottom", fontsize=7, color=INK2, transform=ax.get_xaxis_transform())
+    for rho, c in BLUES.items():
+        rows = sorted([r for r in R["spurious"] if r["J"] == 30 and r["rho"] == rho], key=lambda r: r["sigma_age"])
+        x = [r["sigma_age"] for r in rows]
+        y = [r["rate"] for r in rows]
+        ax.plot(x, y, "-o", color=c, lw=2, ms=4, mec="white", mew=0.6)
+        ax.text(x[-1] + 0.006, y[-1], rf"$|\rho| = {rho}$", va="center", fontsize=7, color=INK)
+    ax.axhline(0.05, color=INK2, lw=0.7, ls=(0, (3, 2)))
+    ax.set_xlim(-0.01, 0.36)
+    ax.set_ylim(0, 1.0)
+    ax.set_xlabel("error of the subgroup ages (dex)")
+    ax.set_ylabel("fraction of studies with a false detection")
+    ax.set_title("(a) density beyond age, across subgroups", loc="left", pad=14)
+    ax = axs[1]
+    for n, c in ORANGES.items():
+        rows = sorted([r for r in R["power_within"] if r["ntot"] == n], key=lambda r: r["odds"])
+        x = [r["odds"] for r in rows]
+        y = [r["rate"] for r in rows]
+        nd = int(round(n * R["config"]["frac"]))
+        ax.plot(x, y, "-o", color=c, lw=2, ms=4, mec="white", mew=0.6)
+        ax.text(x[-1] + 0.01, y[-1], f"{nd} disks", va="center", fontsize=7, color=INK)
+    ax.axhline(0.9, color=INK2, lw=0.7, ls=(0, (3, 2)))
+    ax.set_xlim(0.47, 1.0)
+    ax.set_ylim(0, 1.02)
+    ax.set_xlabel("odds ratio of a disk per standard deviation of density")
+    ax.set_ylabel("fraction of studies that detect it")
+    ax.set_title("(b) density among stars of the same subgroup", loc="left", pad=14)
+    for ax in axs:
+        ax.grid(color=GRID, lw=0.5)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    save(fig, "disc_design")
+
+
 def main():
     scales()
     scocen_pred()
     agree()
+    design()
     paper = Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "figures"
     if paper.exists():
         for n in NAMES:
