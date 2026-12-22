@@ -6,6 +6,8 @@ A test of external photoevaporation with the FRIED v2 mass-loss rates (plan: doc
     python scripts/fried_test.py inputs     stellar masses, time-averaged FUV and ages (no disk labels)
                                             -> data/fried_inputs.ecsv
     python scripts/fried_test.py test       P1, P2 and the secondary checks -> data/results_fried_test.json
+    python scripts/fried_test.py diagnostics   made after the outcome: observed disk fraction and predicted survival
+                                               by stellar mass, and P1 with a floor of 0.01 on S (added to the json)
 
 Grid: data/fried_v2/ (Haworth et al. 2023, MNRAS 526, 4315; online supplementary data, CC BY 4.0).
 """
@@ -295,5 +297,40 @@ def test():
     log("wrote data/results_fried_test.json")
 
 
+def diagnostics():
+    import disc_unified_model as um
+    Z = np.load(data("fried_survival.npz"))
+    I = Table.read(data("fried_inputs.ecsv"))
+    U = Table.read(data(um.INPUTS))
+    R = json.loads((DATA / "results_fried_test.json").read_text())
+    k1 = list(FS).index(1)
+    for name in ("Upper Sco", "Orion-K"):
+        t = U[np.asarray(U["set"]).astype(str) == name]
+        ii = I[I["set"] == name]
+        mp = {int(s): n for n, s in enumerate(np.asarray(ii["dr4_source_id"]).astype(np.int64))}
+        k = np.array([mp.get(int(s), -1) for s in np.asarray(t["dr4_source_id"]).astype(np.int64)])
+        t, ii = t[k >= 0], ii[k[k >= 0]]
+        y = np.asarray(t["disc"], int)
+        ms, g0, age = (np.asarray(ii[c], float) for c in ("mstar", "g0_eff", "age_myr"))
+        S1 = S_star(Z["fiducial"][:, :, k1], ms, g0, age)
+        bins = []
+        for lo, hi in ((0.0, 0.2), (0.2, 0.4), (0.4, 0.8), (0.8, 2.0)):
+            m = (ms > lo) & (ms <= hi)
+            bins.append(dict(range=[lo, hi], n=int(m.sum()), disk_fraction=float(y[m].mean()) if m.any() else None,
+                             survival_f1=float(S1[m].mean()) if m.any() else None,
+                             frac_S_below_005=float((S1[m] < 0.05).mean()) if m.any() else None))
+        ds = um.DataSet(t, name)
+        off = np.log(np.clip(S1, 1e-2, 1))
+        L0, L1 = np.zeros(ds.n), np.zeros(ds.n)
+        for j in range(len(ds.groups)):
+            tr, te = ds.gid != j, ds.gid == j
+            L0[te] = um.heldout(ds, "A", tr, te, None)
+            L1[te] = um.heldout(ds, "A", tr, te, off)
+        d = L1 - L0
+        R[name]["diagnostics"] = dict(by_mass=bins, P1_floor_001=dict(delta=float(d.sum()), se=float(np.sqrt(len(d) * d.var()))))
+        log(name, json.dumps(R[name]["diagnostics"]))
+    (DATA / "results_fried_test.json").write_text(json.dumps(R, indent=1))
+
+
 if __name__ == "__main__":
-    {"survival": survival, "inputs": inputs, "test": test}[sys.argv[1]]()
+    {"survival": survival, "inputs": inputs, "test": test, "diagnostics": diagnostics}[sys.argv[1]]()
