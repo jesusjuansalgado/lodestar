@@ -1,0 +1,154 @@
+{
+ "Sco-Cen": {
+  "R90": 0.6261475954964029,
+  "test": "S3, left-out subgroups",
+  "n": 3547,
+  "n_disc": 253,
+  "sd_lambda": 2.334565016970202,
+  "rows": {
+   "0.63": {
+    "p5": {
+     "removed": 0.5310306425425909,
+     "removed_densest_tenth": 0.644193326027739,
+     "disks_without": 539.7569450960585,
+     "disks_with": 253.1294677248726
+    },
+    "min": {
+     "removed": 0.7173869431184889,
+     "removed_densest_tenth": 0.7393512620327556,
+     "disks_without": 895.6750637002598,
+     "disks_with": 253.1294677248726
+    },
+    "per_unit_lambda": 0.8182903380566461
+   },
+   "0.70": {
+    "p5": {
+     "removed": 0.44659678060718944,
+     "removed_densest_tenth": 0.5676886735703729,
+     "disks_without": 457.40512316246395,
+     "disks_with": 253.1294677248726
+    },
+    "min": {
+     "removed": 0.637821628644563,
+     "removed_densest_tenth": 0.678866762403626,
+     "disks_without": 698.9082942130046,
+     "disks_with": 253.1294677248726
+    },
+    "per_unit_lambda": 0.8583184941152673
+   },
+   "0.80": {
+    "p5": {
+     "removed": 0.31505959829745245,
+     "removed_densest_tenth": 0.4296248667089655,
+     "disks_without": 369.5642235378026,
+     "disks_with": 253.1294677248726
+    },
+    "min": {
+     "removed": 0.4894338776070962,
+     "removed_densest_tenth": 0.5486269012191426,
+     "disks_without": 495.7819499235752,
+     "disks_with": 253.1294677248726
+    },
+    "per_unit_lambda": 0.9088433826492415
+   },
+   "0.90": {
+    "p5": {
+     "removed": 0.16525420212631814,
+     "removed_densest_tenth": 0.24356574241633033,
+     "disks_without": 303.24138003408973,
+     "disks_with": 253.1294677248726
+    },
+    "min": {
+     "removed": 0.28119401759425944,
+     "removed_densest_tenth": 0.3355262979486515,
+     "disks_without": 352.1527003402011,
+     "disks_with": 253.1294677248726
+    },
+    "per_unit_lambda": 0.9558725565852245
+   }
+  },
+  "abs_density": {
+   "n": 3547,
+   "p5": 0.002625428831136068,
+   "median": 0.033839937254790065,
+   "p95": 0.9751779331488795,
+   "max": 30.01247901548522
+  }
+ },
+ "Upper Sco": {
+  "R90": 0.7344678590649989,
+  "test": "U1, primary density test",
+  "n": 1112,
+  "n_disc": 272,
+  "sd_lambda": 1.6112760929262777,
+  "rows": {
+   "0.73": {
+    "p5": {
+     "removed": 0.2994618852538832,
+     "removed_densest_tenth": 0.4266917217215962,
+     "disks_without": 388.32307833386915,
+     "disks_with": 272.0351172084173
+    },
+    "min": {
+     "removed": 0.5394994560966715,
+     "removed_densest_tenth": 0.5645767579045675,
+     "disks_without": 590.7378846994909,
+     "disks_with": 272.0351172084173
+    },
+    "per_unit_lambda": 0.8256941707051031
+   },
+   "0.70": {
+    "p5": {
+     "removed": 0.3331255720295031,
+     "removed_densest_tenth": 0.46239576058976184,
+     "disks_without": 407.92554909670696,
+     "disks_with": 272.0351172084173
+    },
+    "min": {
+     "removed": 0.5758590588387165,
+     "removed_densest_tenth": 0.5921858319407387,
+     "disks_without": 641.3790577811101,
+     "disks_with": 272.0351172084173
+    },
+    "per_unit_lambda": 0.801426687720797
+   },
+   "0.80": {
+    "p5": {
+     "removed": 0.23175861548047294,
+     "removed_densest_tenth": 0.34767827207817503,
+     "disks_without": 354.101097246347,
+     "disks_with": 272.0351172084173
+    },
+    "min": {
+     "removed": 0.45330782764114774,
+     "removed_densest_tenth": 0.49207635660921156,
+     "disks_without": 497.601997911636,
+     "disks_with": 272.0351172084173
+    },
+    "per_unit_lambda": 0.8706730790858079
+   },
+   "0.90": {
+    "p5": {
+     "removed": 0.12004219135426042,
+     "removed_densest_tenth": 0.19560274270612943,
+     "disks_without": 309.14563691079803,
+     "disks_with": 272.0351172084173
+    },
+    "min": {
+     "removed": 0.26810518029899255,
+     "removed_densest_tenth": 0.31055557470318573,
+     "disks_without": 371.6860809583933,
+     "disks_with": 272.0351172084173
+    },
+    "per_unit_lambda": 0.9367025597065837
+   }
+  },
+  "abs_density": {
+   "n": 1112,
+   "p5": 0.017173593540871727,
+   "median": 0.1620122981922746,
+   "p95": 1.2305081267616302,
+   "max": 5.704747084710852
+  }
+ }
+}

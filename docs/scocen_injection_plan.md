@@ -51,3 +51,14 @@ of the draws. The Sco-Cen null therefore excludes a density effect on disk occur
 strong as Orion's: any such effect is weaker than an odds of about 0.63 per standard deviation of
 Λ\* (90% detection). Weaker effects, 0.7–0.9 per sd, are not excluded. Neither test gives a false
 detection without an injected effect.
+
+## What the limit allows, in disks (made after the tests, 2026-12-22)
+
+`python scripts/disc_removal_limit.py` → `data/results_disc_removal_limit.json`. A process that removes
+disks increasingly with Λ\* (odds of keeping a disk multiplied by R^(z − z_ref), z the standardised Λ\*,
+z_ref its 5th percentile), at the 90% detection limit R = 0.63 per sd, could have removed 53% of the
+inner disks of the 3547 Sco-Cen stars (64% in the densest tenth; 72% with z_ref the minimum). For
+Upper Sco (Luhman & Esplin census, all disks, U1 limit 0.73 per sd): 30% (43%; 54%). Λ\* spans
+several standard deviations, so a modest odds ratio per sd accumulates. Gaia-member densities within
+the 8th-neighbour distance (a lower bound): Sco-Cen 5th–95th percentile 0.00–0.98 pc⁻³, median
+0.034; Upper Sco 0.02–1.2 pc⁻³, median 0.16.

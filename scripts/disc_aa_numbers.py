@@ -350,6 +350,22 @@ def main():
     claim((Rpc < 1).sum() == 0, "no Orion star of the Gaia sample lies within 1 pc of theta1 Ori C")
     claim(np.median(knn[:, 4]) > 10 * 0.15, "Lambda* in the ONC group is measured on scales far above Getman's 0.15 pc core")
 
+    # ------------------------------------------------------------------ disks a density-dependent process could remove undetected
+    # (disc_removal_limit.py, made after the tests)
+    RL = load("results_disc_removal_limit.json")
+    two = lambda x: f"{x:.2g}" if x < 1 else f"{x:.1f}"
+    for reg, tag in (("Sco-Cen", "Sc"), ("Upper Sco", "Us")):
+        o = RL[reg]
+        r = o["rows"][f"{o['R90']:.2f}"]
+        m[f"Rl{tag}Rem"] = pc0(r["p5"]["removed"])
+        m[f"Rl{tag}RemTop"] = pc0(r["p5"]["removed_densest_tenth"])
+        m[f"Rl{tag}RemMin"] = pc0(r["min"]["removed"])
+        m[f"Abs{tag}Med"], m[f"Abs{tag}Hi"] = two(o["abs_density"]["median"]), two(o["abs_density"]["p95"])
+    claim(0.4 < RL["Sco-Cen"]["rows"][f"{RL['Sco-Cen']['R90']:.2f}"]["p5"]["removed"] < 0.65,
+          "at the Sco-Cen limit a density-dependent process could remove about half of the inner disks")
+    claim(RL["Sco-Cen"]["abs_density"]["p95"] < 10 and RL["Upper Sco"]["abs_density"]["p95"] < 10,
+          "95% of the Sco-Cen and Upper Sco stars lie below 10 Gaia members per pc^3")
+
     # ------------------------------------------------------------------ write
     old = (Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "numbers.tex")
     existing = set(re.findall(r"\\newcommand\{\\(\w+)\}", old.read_text())) if old.exists() else set()
