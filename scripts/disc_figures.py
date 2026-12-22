@@ -345,7 +345,7 @@ def traceback():
     a2.set_yticks([])
     a2.set_xlabel(r"stellar density, upper bound (pc$^{-3}$)", fontsize=7.5)
     a2.tick_params(labelsize=7)
-    a2.set_title("(b) Isolated stars: 5-25-50-75-95% and maximum (x)", fontsize=7.5, loc="left")
+    a2.set_title("(b) Unblended stars: 5-25-50-75-95% and maximum (x)", fontsize=7.5, loc="left")
     for side in ("left", "right", "top"):
         a2.spines[side].set_visible(False)
     fig.tight_layout(w_pad=2.0)

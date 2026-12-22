@@ -367,6 +367,7 @@ def main():
           "95% of the Sco-Cen and Upper Sco stars lie below 10 Gaia members per pc^3")
 
     # ------------------------------------------------------------------ write
+    m["NClaimsAA"] = str(len(claims))
     old = (Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "numbers.tex")
     existing = set(re.findall(r"\\newcommand\{\\(\w+)\}", old.read_text())) if old.exists() else set()
     clash = sorted(set(m) & existing)
