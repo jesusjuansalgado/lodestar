@@ -385,6 +385,36 @@ def main():
           "in Upper Sco a decline as steep as Cygnus OB2's (0.57 per dex of FUV) is excluded at 95%")
     claim(PL["Sco-Cen"]["n_abs"]["odds_per_dex"][1] > 1.0, "in Sco-Cen no decline with absolute density beyond age is allowed at 95%")
 
+    # ------------------------------------------------------------------ FRIED v2 test (fried_test.py)
+    FR = load("results_fried_test.json")
+    us, ok = FR["Upper Sco"], FR["Orion-K"]
+    pm = lambda v: f"{v:+.1f}".replace("+-", "-") if abs(v) < 10 else f"{v:+.0f}"
+    m["FrUsN"], m["FrUsNd"] = str(us["n"]), str(us["n_disk"])
+    m["FrUsLoss"] = pc0(us["loss_f1"])
+    m["FrUsPone"], m["FrUsPoneSe"] = pm(us["P1"]["delta"]), f"{us['P1']['se']:.0f}"
+    m["FrUsPoneFl"], m["FrUsPoneFlSe"] = pm(us["diagnostics"]["P1_floor_001"]["delta"]), f"{us['diagnostics']['P1_floor_001']['se']:.0f}"
+    m["FrUsGlo"], m["FrUsGhi"] = f"{us['g0_eff_5_50_95'][0]:.1f}", f"{us['g0_eff_5_50_95'][2]:.0f}"
+    lowb = us["diagnostics"]["by_mass"][0]
+    m["FrUsLowN"], m["FrUsLowFrac"], m["FrUsLowSurv"] = str(lowb["n"]), pc0(lowb["disk_fraction"]), pc0(lowb["survival_f1"])
+    m["FrUsHighFrac"] = pc0(us["diagnostics"]["by_mass"][-1]["disk_fraction"])
+    m["FrUsExclMin"] = f"{min(float(f) for f in us['P2']['excluded']):g}"
+    m["FrUsLossTenth"] = pc0(us["P2"]["loss_by_f"]["0.1"])
+    a4 = us["secondary"]["alpha 1e-4"]
+    m["FrUsAlphaLoss"] = f"{100 * a4['loss_f1']:.1f}"
+    m["FrUsAlphaP"], m["FrUsAlphaPSe"] = f"{a4['P1']['delta']:+.1f}".replace("+-", "-"), f"{a4['P1']['se']:.1f}"
+    m["FrUsPahLoss"] = pc0(us["secondary"]["fPAH0.1 growth"]["loss_f1"])
+    m["FrUsIsmLoss"] = pc0(us["secondary"]["fPAH1 ISM dust"]["loss_f1"])
+    m["FrOkN"], m["FrOkNd"] = str(ok["n"]), str(ok["n_disk"])
+    m["FrOkLoss"] = pc0(ok["loss_f1"])
+    m["FrOkPone"], m["FrOkPoneSe"] = f"{ok['P1']['delta']:+.1f}".replace("+-", "-"), f"{ok['P1']['se']:.1f}"
+    m["FrOkGlo"], m["FrOkGhi"] = f"{ok['g0_eff_5_50_95'][0]:.1f}", f"{ok['g0_eff_5_50_95'][2]:.0f}"
+    m["FrOkExclMin"] = f"{min(float(f) for f in ok['P2']['excluded']):g}"
+    claim(us["P1"]["delta"] < -2 * us["P1"]["se"] and us["diagnostics"]["P1_floor_001"]["delta"] < -2 * us["diagnostics"]["P1_floor_001"]["se"],
+          "in Upper Sco the FRIED v2 prediction at face value (alpha 1e-3) makes the predictions for left-out subgroups worse")
+    claim("0.1" in us["P2"]["excluded"] and us["P2"]["f_best"] == "0", "in Upper Sco even FRIED rates scaled by 0.1 are excluded")
+    claim(a4["loss_f1"] < 0.02, "with alpha 1e-4 the predicted loss in Upper Sco is below 2%")
+    claim(abs(ok["P1"]["delta"]) < 2 * ok["P1"]["se"] and "1" not in ok["P2"]["excluded"], "in Orion the FRIED rates at face value are allowed")
+
     # ------------------------------------------------------------------ design curves (disc_design.py)
     DS = load("results_disc_design.json")
     sp = {(r["J"], r["rho"], r["sigma_age"]): r for r in DS["spurious"]}
