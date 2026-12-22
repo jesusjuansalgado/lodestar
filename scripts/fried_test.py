@@ -189,11 +189,18 @@ def inputs():
         X, Y, Z = (np.asarray(e[c], float) for c in "XYZ")
         MG = np.asarray(e["G"], float) - 5 * np.log10(np.sqrt(X ** 2 + Y ** 2 + Z ** 2) / 10)
         col = np.asarray(e["bp_rp"], float)
+        if name == "Orion-K":                                   # disc_env_orion has no colours: take them from the
+            import disc_robustness                              # classified stars, as the Orion tests do
+            W = disc_robustness.with_neighbours("orion")
+            cm = dict(zip(np.asarray(W["dr4_source_id"]).astype(np.int64).tolist(), np.asarray(W["bp_rp"], float)))
+            col = np.array([cm.get(int(s), np.nan) for s in np.asarray(e["dr4_source_id"]).astype(np.int64)])
         M = np.full(len(e), np.nan)
         for a in np.unique(age):
             I = dim.isochrone_at(iso, a)
             ci, gi = I[:, 3] - I[:, 4], I[:, 2]
             for n in np.flatnonzero(age == a):
+                if not (np.isfinite(col[n]) and np.isfinite(MG[n])):
+                    continue
                 dc_, dm_ = col[n] - ci, MG[n] - gi
                 ee = np.clip((dc_ + 1.9 * dm_) / (1 + 1.9 ** 2), 0, None)
                 M[n] = I[int(np.argmin((dc_ - ee) ** 2 + (dm_ - 1.9 * ee) ** 2)), 0]
@@ -233,7 +240,7 @@ def test():
         mp = {int(s): n for n, s in enumerate(np.asarray(ii["dr4_source_id"]).astype(np.int64))}
         k = np.array([mp.get(int(s), -1) for s in np.asarray(t["dr4_source_id"]).astype(np.int64)])
         ok = (k >= 0)
-        ok[ok] &= np.isfinite(np.asarray(ii["g0_eff"], float)[k[ok]])
+        ok[ok] &= np.isfinite(np.asarray(ii["g0_eff"], float)[k[ok]]) & np.isfinite(np.asarray(ii["mstar"], float)[k[ok]])
         t, ii = t[ok], ii[k[ok]]
         ds = um.DataSet(t, name)
         X, pX = ds.design("A")
