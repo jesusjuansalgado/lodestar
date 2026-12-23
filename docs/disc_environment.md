@@ -171,6 +171,9 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 40 | `fried_test.py grid` | made after the FRIED test: which viscous α and initial radii the Upper Sco data allow at the FRIED v2 rates | only α = 10⁻⁴ with R_c of 5–20 or 10–100 au (predicted losses 0.1 % and 0.6 %); every α ≥ 3 × 10⁻⁴ predicts at least 31 % loss and is rejected |
 | 41 | `onc_core_test.py` (`inputs`, `power`, `test`) | fixed in advance (`docs/onc_core_plan.md`): in the cores of the ONC and NGC 2024 (Getman et al. 2014b), does the distance from the centre predict a disk beyond each star's X-ray age? | ONC (391 stars, 86 K-band excesses): more disks towards the centre than the ages predict, 0.13 [0.07, 0.24] per dex of distance; the X-ray ages predict disks poorly; NGC 2024: nothing |
 | 42 | `accretion_test.py` (`inputs`, `test`) | fixed in advance (`docs/accretion_test_plan.md`): the Sco-Cen and Orion tests with accretion (Gaia XP Hα, Delfini et al. 2025) in place of W1−W2 | the flag traces disks (odds ratio 11 against W1−W2); Sco-Cen: ages predict left-out subgroups (+19.1 ± 5.9, p = 0.004), Λ\* adds nothing (−1.3 ± 1.2); Orion: Kounkel's ages predict accretion (+9.2 ± 3.8); density trends weaker than with W1−W2 |
+| 43 | `onc_core_test.py dario` | addendum to the ONC-core plan, committed before it was run: the same test with the HR-diagram ages of Da Rio et al. (2012) | the X-ray and HR ages do not correlate (ρ = −0.06); with HR ages the distance adds nothing (+0.4 ± 2.1; 0.37 [0.13, 1.23] per dex); neither age scale gives more disks at younger ages |
+| 44 | `disc_standard_density.py` | made after the tests: the region-wide odds with the projected density within the 10th nearest member and the absolute density in place of Λ\* | Sco-Cen 1.78 and 1.82 (both significant); Orion 0.84 [0.60, 1.16] and 0.80 [0.58, 1.04], same direction, consistent with 1; Upper Sco and Taurus consistent with 1 |
+| 45 | `disc_multiplicity.py` | made after the tests: Holm and Benjamini–Hochberg corrections over the 27 primary tests specified in advance | 13 with p < 0.05, 7 after Holm, 11 after Benjamini–Hochberg; the Orion and accretion age tests pass Benjamini–Hochberg (and Holm with the normal approximation) but not Holm with their permutation p |
 | — | `disc_aa_numbers.py` | the macros, tables and checked claims added for the A&A version | `data/numbers_disc_aa.tex`, `data/tab_disc_*.tex` |
 | — | `disc_aa_figures.py` | the figures added for the A&A version (age scales, Sco-Cen predictions, age agreement) | `figures/disc_*.pdf` |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
@@ -269,6 +272,8 @@ python disc_physical_limits.py
 python fried_test.py survival && python fried_test.py inputs && python fried_test.py test && python fried_test.py diagnostics && python fried_test.py grid
 python onc_core_test.py inputs && python onc_core_test.py power && python onc_core_test.py test
 python accretion_test.py inputs && python accretion_test.py test
+python onc_core_test.py dario
+python disc_standard_density.py && python disc_multiplicity.py
 python disc_aa_numbers.py       # -> data/numbers_disc_aa.tex and tables, fails if a claim no longer holds
 python disc_figures.py
 python disc_aa_figures.py

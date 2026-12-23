@@ -1,0 +1,253 @@
+{
+ "n_tests": 27,
+ "alpha": 0.05,
+ "tests": [
+  {
+   "test": "FRIED v2: Upper Sco",
+   "p_from": "gain",
+   "p": 4.922033978349998e-28,
+   "holm": true,
+   "bh": true,
+   "p_normal": 4.922033978349998e-28,
+   "holm_normal": true
+  },
+  {
+   "test": "Sco-Cen S2: Orion's age relation",
+   "p_from": "gain",
+   "p": 4.8866551902603715e-20,
+   "holm": true,
+   "bh": true,
+   "p_normal": 4.8866551902603715e-20,
+   "holm_normal": true
+  },
+  {
+   "test": "Sco-Cen S5: Orion's Lambda* dependence",
+   "p_from": "gain",
+   "p": 3.1548844440720876e-11,
+   "holm": true,
+   "bh": true,
+   "p_normal": 3.1548844440720876e-11,
+   "holm_normal": true
+  },
+  {
+   "test": "Joint model: Lambda* beyond age, Upper Sco",
+   "p_from": "gain",
+   "p": 4.808462392801957e-06,
+   "holm": true,
+   "bh": true,
+   "p_normal": 4.808462392801957e-06,
+   "holm_normal": true
+  },
+  {
+   "test": "Sco-Cen S1: ages for left-out subgroups",
+   "p_from": "permutation",
+   "p": 9.999000099990002e-05,
+   "holm": true,
+   "bh": true,
+   "p_normal": 1.0150303920300785e-14,
+   "holm_normal": true
+  },
+  {
+   "test": "Sco-Cen S6: correlation (sign predicted)",
+   "p_from": "permutation",
+   "p": 9.999000099990002e-05,
+   "holm": true,
+   "bh": true,
+   "p_normal": 2.305970684146009e-13,
+   "holm_normal": true
+  },
+  {
+   "test": "ONC core P1: distance beyond age",
+   "p_from": "gain",
+   "p": 0.002304521822392411,
+   "holm": true,
+   "bh": true,
+   "p_normal": 0.002304521822392411,
+   "holm_normal": true
+  },
+  {
+   "test": "Orion: subgroup ages for left-out subgroups",
+   "p_from": "permutation",
+   "p": 0.0028997100289971,
+   "holm": false,
+   "bh": true,
+   "p_normal": 1.985320548974003e-05,
+   "holm_normal": true
+  },
+  {
+   "test": "Accretion A1: ages for left-out subgroups",
+   "p_from": "permutation",
+   "p": 0.003996003996003996,
+   "holm": false,
+   "bh": true,
+   "p_normal": 0.001276152063388891,
+   "holm_normal": true
+  },
+  {
+   "test": "Cygnus OB2 control 2: odds per dex of FUV",
+   "p_from": "odds",
+   "p": 0.004305108035353175,
+   "holm": false,
+   "bh": true,
+   "p_normal": 0.004305108035353175,
+   "holm_normal": false
+  },
+  {
+   "test": "Cygnus OB2: completeness-corrected odds",
+   "p_from": "odds",
+   "p": 0.005646391808271567,
+   "holm": false,
+   "bh": true,
+   "p_normal": 0.005646391808271567,
+   "holm_normal": false
+  },
+  {
+   "test": "Taurus T3: Orion's age relation",
+   "p_from": "gain",
+   "p": 0.028555584809358006,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.028555584809358006,
+   "holm_normal": false
+  },
+  {
+   "test": "Joint model: P1",
+   "p_from": "gain",
+   "p": 0.029655404122916475,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.029655404122916475,
+   "holm_normal": false
+  },
+  {
+   "test": "Cygnus OB2 control 1: odds per dex of FUV",
+   "p_from": "odds",
+   "p": 0.08167514587363991,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.08167514587363991,
+   "holm_normal": false
+  },
+  {
+   "test": "Orion: Lambda* gain among Kounkel members",
+   "p_from": "gain",
+   "p": 0.08735064733127679,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.08735064733127679,
+   "holm_normal": false
+  },
+  {
+   "test": "Cygnus OB2 control 2: gain in left-out cells",
+   "p_from": "gain",
+   "p": 0.09563457090099636,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.09563457090099636,
+   "holm_normal": false
+  },
+  {
+   "test": "Taurus T1: correlation (sign predicted)",
+   "p_from": "permutation",
+   "p": 0.17898210178982102,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.2806952625879633,
+   "holm_normal": false
+  },
+  {
+   "test": "Sco-Cen S3: Lambda* beyond age",
+   "p_from": "gain",
+   "p": 0.18538173669721014,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.18538173669721014,
+   "holm_normal": false
+  },
+  {
+   "test": "Joint model: Lambda* beyond age, Orion",
+   "p_from": "gain",
+   "p": 0.22809910399470812,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.22809910399470812,
+   "holm_normal": false
+  },
+  {
+   "test": "Cygnus OB2 control 1: gain in left-out cells",
+   "p_from": "gain",
+   "p": 0.2651710221398793,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.2651710221398793,
+   "holm_normal": false
+  },
+  {
+   "test": "Accretion A2: Lambda* beyond age",
+   "p_from": "gain",
+   "p": 0.2926289510780359,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.2926289510780359,
+   "holm_normal": false
+  },
+  {
+   "test": "ONC core P2: age beyond distance",
+   "p_from": "gain",
+   "p": 0.29937672876498955,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.29937672876498955,
+   "holm_normal": false
+  },
+  {
+   "test": "Upper Sco: integrated FUV flux",
+   "p_from": "odds",
+   "p": 0.4060437271417162,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.4060437271417162,
+   "holm_normal": false
+  },
+  {
+   "test": "Orion: odds per sd of Lambda* among Kounkel members",
+   "p_from": "odds",
+   "p": 0.478742310493691,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.478742310493691,
+   "holm_normal": false
+  },
+  {
+   "test": "Taurus T2: Taurus ages",
+   "p_from": "permutation",
+   "p": 0.5653434656534346,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.10881238509822387,
+   "holm_normal": false
+  },
+  {
+   "test": "Upper Sco: density integrated along the tracks",
+   "p_from": "odds",
+   "p": 0.6541000567677723,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.6541000567677723,
+   "holm_normal": false
+  },
+  {
+   "test": "FRIED v2: Orion",
+   "p_from": "gain",
+   "p": 0.9231420578285179,
+   "holm": false,
+   "bh": false,
+   "p_normal": 0.9231420578285179,
+   "holm_normal": false
+  }
+ ],
+ "n_holm_normal": 9,
+ "n_nominal": 13,
+ "n_holm": 7,
+ "n_bh": 11
+}

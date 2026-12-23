@@ -445,6 +445,44 @@ def main():
     claim(oc["odds_per_dex"][2] < 1 and oc["P1"]["delta"] > 2 * oc["P1"]["se"],
           "in the ONC core there are more K-band-excess disks towards the centre than the X-ray ages predict")
 
+    # ------------------------------------------------------------------ ONC core with HR-diagram ages (onc_core_test.py dario)
+    OD = load("results_onc_core_dario.json")
+    od = OD["B98"]
+    m["OdRho"], m["OdN"], m["OdNd"] = f"{OD['rho_ageJX_B98']:+.2f}".replace("+-", "-"), str(od["n"]), str(od["n_disk"])
+    m["OdPone"], m["OdPoneSe"] = f"{od['P1']['delta']:+.1f}", f"{od['P1']['se']:.1f}"
+    m["OdOR"], m["OdORlo"], m["OdORhi"] = (f"{v:.2f}" for v in od["odds_per_dex"])
+    m["OdAgeOR"], m["OdAgeORlo"], m["OdAgeORhi"] = (f"{v:.1f}" for v in od["age_odds_per_dex"])
+    m["OdJxPone"], m["OdJxPoneSe"] = f"{OD['AgeJX, same stars']['P1']['delta']:+.1f}", f"{OD['AgeJX, same stars']['P1']['se']:.1f}"
+    claim(abs(OD["rho_ageJX_B98"]) < 0.2 and od["odds_per_dex"][1] < 1 < od["odds_per_dex"][2] and od["age_odds_per_dex"][0] > 1
+          and OD["DM98"]["age_odds_per_dex"][0] > 1,
+          "in the ONC core the X-ray and HR-diagram ages do not agree, neither predicts more disks at younger ages, and with "
+          "the HR ages the distance from the centre adds nothing detectable")
+
+    # ------------------------------------------------------------------ standard density measures (disc_standard_density.py)
+    SD = load("results_disc_standard_density.json")
+    for reg, tag in (("Orion", "Ori"), ("Upper Sco", "Us"), ("Taurus", "Ta"), ("Sco-Cen", "Sc")):
+        for q, qt in (("sigma10", "Sig"), ("n_abs", "Abs")):
+            v = SD[reg][q]
+            m[f"Sd{tag}{qt}"], m[f"Sd{tag}{qt}Lo"], m[f"Sd{tag}{qt}Hi"] = f2(v["odds"]), f2(v["ci"][0]), f2(v["ci"][1])
+    claim(all(SD["Sco-Cen"][q]["ci"][0] > 1 for q in ("sigma10", "n_abs"))
+          and all(SD["Orion"][q]["odds"] < 1 for q in ("sigma10", "n_abs"))
+          and not any(SD["Orion"][q]["ci"][1] < 1 for q in ("sigma10", "n_abs")),
+          "with the standard density measures the Sco-Cen trend stays positive and significant, and Orion's stays below 1 "
+          "but its interval includes 1")
+
+    # ------------------------------------------------------------------ multiple testing (disc_multiplicity.py)
+    MT = load("results_disc_multiplicity.json")
+    tt = {t["test"]: t for t in MT["tests"]}
+    m["MtN"], m["MtNom"], m["MtHolm"], m["MtBh"] = (str(MT[k]) for k in ("n_tests", "n_nominal", "n_holm", "n_bh"))
+    m["MtHolmNormal"] = str(MT["n_holm_normal"])
+    claim(all(tt[k]["holm"] for k in ("Sco-Cen S1: ages for left-out subgroups", "Sco-Cen S6: correlation (sign predicted)",
+                                      "Sco-Cen S5: Orion's Lambda* dependence", "FRIED v2: Upper Sco"))
+          and not tt["Orion: subgroup ages for left-out subgroups"]["holm"] and tt["Orion: subgroup ages for left-out subgroups"]["bh"]
+          and not tt["Accretion A1: ages for left-out subgroups"]["holm"] and tt["Accretion A1: ages for left-out subgroups"]["bh"]
+          and tt["Orion: subgroup ages for left-out subgroups"]["holm_normal"] and tt["Accretion A1: ages for left-out subgroups"]["holm_normal"],
+          "after a Holm correction the Sco-Cen age and sign tests, the failure of Orion's Lambda* dependence in Sco-Cen and the "
+          "FRIED rejection remain; the Orion and accretion age tests remain with Benjamini-Hochberg and with the normal approximation")
+
     # ------------------------------------------------------------------ accretion as a second tracer (accretion_test.py)
     AC = load("results_accretion_test.json")
     v1, v2 = AC["V1"], AC["V2"]
