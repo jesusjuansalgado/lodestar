@@ -23,6 +23,7 @@ from lodestar.paths import DATA, data  # noqa: E402
 sys.path.insert(0, str(DATA.parent / "scripts"))
 VIZ = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 N_BOOT = 2000
+N_PERM_AGE = 1000
 
 
 def log(*a):
@@ -85,7 +86,8 @@ def test():
     import scocen_discs as scd
     import taurus_discs as td
     rng = np.random.default_rng(83)
-    lab = labels()
+    scd.N_PERM_AGE = N_PERM_AGE                     # 1000 permutations instead of 10 000: enough for p < 0.05, and the
+    lab = labels()                                  # full run would take hours (set before any result was seen)
     out = {}
     # ------------------------------------------------------------------ Sco-Cen
     t = with_acc(scd.load(), lab)
