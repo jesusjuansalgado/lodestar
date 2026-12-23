@@ -169,6 +169,8 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 38 | `disc_physical_limits.py` | made after the tests: the limits per dex of absolute density and FUV flux, from the model of the tests with the quantity in place of Λ\* | Upper Sco (all disks): a tenfold higher density lowers the odds of a disk by at most 29 %, a tenfold higher present FUV flux by at most 19 % (95 %), so Cygnus OB2's 0.57 per dex is excluded over 5–29 G₀; Sco-Cen: more disks at higher absolute density beyond age (1.45 [1.19, 1.78] per dex); Orion: wide intervals |
 | 39 | `fried_test.py` (`survival`, `inputs`, `test`, `diagnostics`) | fixed in advance (`docs/fried_test_plan.md`): disk survival under external photoevaporation at the FRIED v2 rates (grid in `data/fried_v2/`), viscous disks with α = 10⁻³, each star's mass and FUV history | Upper Sco: 41 % of disks predicted lost at 3–11 G₀, almost all below 0.2 M☉, where the observed disk fraction is highest (33 %); ΔlnL = −539 ± 49 for left-out subgroups, every scaling from 0.1 to 100 excluded; with α = 10⁻⁴ the loss is 0.6 %. Orion: rates allowed, three or more times higher excluded |
 | 40 | `fried_test.py grid` | made after the FRIED test: which viscous α and initial radii the Upper Sco data allow at the FRIED v2 rates | only α = 10⁻⁴ with R_c of 5–20 or 10–100 au (predicted losses 0.1 % and 0.6 %); every α ≥ 3 × 10⁻⁴ predicts at least 31 % loss and is rejected |
+| 41 | `onc_core_test.py` (`inputs`, `power`, `test`) | fixed in advance (`docs/onc_core_plan.md`): in the cores of the ONC and NGC 2024 (Getman et al. 2014b), does the distance from the centre predict a disk beyond each star's X-ray age? | ONC (391 stars, 86 K-band excesses): more disks towards the centre than the ages predict, 0.13 [0.07, 0.24] per dex of distance; the X-ray ages predict disks poorly; NGC 2024: nothing |
+| 42 | `accretion_test.py` (`inputs`, `test`) | fixed in advance (`docs/accretion_test_plan.md`): the Sco-Cen and Orion tests with accretion (Gaia XP Hα, Delfini et al. 2025) in place of W1−W2 | the flag traces disks (odds ratio 11 against W1−W2); Sco-Cen: ages predict left-out subgroups (+19.1 ± 5.9, p = 0.004), Λ\* adds nothing (−1.3 ± 1.2); Orion: Kounkel's ages predict accretion (+9.2 ± 3.8); density trends weaker than with W1−W2 |
 | — | `disc_aa_numbers.py` | the macros, tables and checked claims added for the A&A version | `data/numbers_disc_aa.tex`, `data/tab_disc_*.tex` |
 | — | `disc_aa_figures.py` | the figures added for the A&A version (age scales, Sco-Cen predictions, age agreement) | `figures/disc_*.pdf` |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
@@ -265,6 +267,8 @@ python disc_catalogue.py
 python disc_design.py
 python disc_physical_limits.py
 python fried_test.py survival && python fried_test.py inputs && python fried_test.py test && python fried_test.py diagnostics && python fried_test.py grid
+python onc_core_test.py inputs && python onc_core_test.py power && python onc_core_test.py test
+python accretion_test.py inputs && python accretion_test.py test
 python disc_aa_numbers.py       # -> data/numbers_disc_aa.tex and tables, fails if a claim no longer holds
 python disc_figures.py
 python disc_aa_figures.py

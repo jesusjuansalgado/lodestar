@@ -426,6 +426,53 @@ def main():
           and not any(c["allowed"] for c in FG if c["alpha"] >= 3e-4),
           "Upper Sco allows the FRIED v2 rates only with alpha = 1e-4 and initial radii up to about 100 au")
 
+    # ------------------------------------------------------------------ ONC core (onc_core_test.py)
+    OC = load("results_onc_core.json")
+    oc, ng = OC["ONC"], OC["secondary"]["NGC 2024"]
+    PW = load("results_onc_core_power.json")["rates"]
+    m["OcN"], m["OcNd"] = str(oc["n"]), str(oc["n_disk"])
+    m["OcOR"], m["OcORlo"], m["OcORhi"] = (f"{v:.2f}" for v in oc["odds_per_dex"])
+    m["OcPone"], m["OcPoneSe"] = f"{oc['P1']['delta']:+.1f}", f"{oc['P1']['se']:.1f}"
+    m["OcPtwo"], m["OcPtwoSe"] = f"{oc['P2']['delta']:+.1f}", f"{oc['P2']['se']:.1f}"
+    m["OcAgeOR"], m["OcAgeORlo"], m["OcAgeORhi"] = (f"{v:.1f}" for v in oc["age_odds_per_dex"])
+    m["OcRho"] = f"{oc['rho_age_R']:+.2f}"
+    m["OcPowFive"] = pc0(PW["5.0"])
+    m["OcPowThree"] = pc0(PW["3.0"])
+    m["NgN"], m["NgNd"] = str(ng["n"]), str(ng["n_disk"])
+    m["NgOR"], m["NgORlo"], m["NgORhi"] = (f"{v:.2f}" for v in ng["odds_per_dex"])
+    m["NgPone"], m["NgPoneSe"] = f"{ng['P1']['delta']:+.1f}".replace("+-", "-"), f"{ng['P1']['se']:.1f}"
+    m["OcSigOR"] = f"{OC['secondary']['ONC, surface density']['odds_per_dex'][0]:.1f}"
+    claim(oc["odds_per_dex"][2] < 1 and oc["P1"]["delta"] > 2 * oc["P1"]["se"],
+          "in the ONC core there are more K-band-excess disks towards the centre than the X-ray ages predict")
+
+    # ------------------------------------------------------------------ accretion as a second tracer (accretion_test.py)
+    AC = load("results_accretion_test.json")
+    v1, v2 = AC["V1"], AC["V2"]
+    m["AcN"], m["AcNa"] = str(v1["n"]), str(v1["n_acc"])
+    m["AcWith"], m["AcWithout"], m["AcVOR"] = pc0(v1["acc_frac_with_w12"]), pc0(v1["acc_frac_without_w12"]), f"{v1['odds_ratio']:.0f}"
+    m["AcUsWith"], m["AcUsWithout"] = pc0(v2["accretor_frac_with_disk"]), pc0(v2["accretor_frac_without_disk"])
+    a1, a2 = AC["A1"], AC["A2"]
+    m["AcOne"], m["AcOneSe"] = f"{a1['delta']:+.1f}", f"{a1['se']:.1f}"
+    m["AcOneLo"], m["AcOneHi"] = f"{a1['boot_ci'][0]:+.1f}", f"{a1['boot_ci'][1]:+.1f}"
+    m["AcOneBetter"], m["AcOneP"] = str(a1["groups_better"]), f"{a1['perm']['p']:.3f}"
+    m["AcOnePermN"] = str(a1["perm"]["n_perm"])
+    m["AcThree"], m["AcThreeSe"] = f"{a2['delta']:+.1f}".replace("+-", "-"), f"{a2['se']:.1f}"
+    m["AcThreeOR"], m["AcThreeORlo"], m["AcThreeORhi"] = (f"{v:.2f}" for v in a2["odds_per_sd"])
+    m["AcOriTwo"], m["AcOriTwoSe"] = f"{AC['A2_orion_w12_relation']['delta']:+.1f}".replace("+-", "-"), f"{AC['A2_orion_w12_relation']['se']:.1f}"
+    s3 = AC["A3"]
+    m["AcSix"], m["AcSixLo"], m["AcSixHi"] = f"{s3['accretion']['odds']:.2f}", f"{s3['accretion']['ci_block'][0]:.2f}", f"{s3['accretion']['ci_block'][1]:.2f}"
+    m["AcSixW"] = f"{s3['w12_same_stars']['odds']:.2f}"
+    ws = AC["within_subgroups"]
+    m["AcWithin"], m["AcWithinLo"], m["AcWithinHi"] = f"{ws['accretion']['odds']:.2f}", f"{ws['accretion']['ci_block'][0]:.2f}", f"{ws['accretion']['ci_block'][1]:.2f}"
+    o = AC["Orion"]
+    m["AcOriN"], m["AcOriNa"] = str(o["n"]), str(o["n_acc"])
+    m["AcOri"], m["AcOriLo"], m["AcOriHi"] = (f"{x:.2f}" for x in [o["within_groups"]["accretion"]["odds"]] + o["within_groups"]["accretion"]["ci_block"])
+    m["AcOriW"] = f"{o['within_groups']['w12_same_stars']['odds']:.2f}"
+    k = o["kounkel_ages"]
+    m["AcKou"], m["AcKouSe"] = f"{k['delta']:+.1f}", f"{k['se']:.1f}"
+    claim(v1["passed"], "the accretion flag traces disks (odds ratio of at least 5 against the W1-W2 flag)")
+    claim(a1["held"] and not a2["held"], "with accretion, Sco-Cen's subgroup ages predict left-out subgroups and Lambda* adds nothing beyond age")
+
     # ------------------------------------------------------------------ design curves (disc_design.py)
     DS = load("results_disc_design.json")
     sp = {(r["J"], r["rho"], r["sigma_age"]): r for r in DS["spurious"]}
