@@ -168,6 +168,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 37 | `disc_design.py` | made after the tests, no disk labels: design curves from synthetic associations | across subgroups, age errors of 0.15–0.2 dex (Orion-like) give a false environmental detection in 53–82 % of studies, 0.05–0.1 dex (Sco-Cen-like) in 10–28 %; within subgroups, 90 % power at odds ratios of 0.60, 0.75 and 0.82 per sd for 70, 245 and 700 disks |
 | 38 | `disc_physical_limits.py` | made after the tests: the limits per dex of absolute density and FUV flux, from the model of the tests with the quantity in place of Λ\* | Upper Sco (all disks): a tenfold higher density lowers the odds of a disk by at most 29 %, a tenfold higher present FUV flux by at most 19 % (95 %), so Cygnus OB2's 0.57 per dex is excluded over 5–29 G₀; Sco-Cen: more disks at higher absolute density beyond age (1.45 [1.19, 1.78] per dex); Orion: wide intervals |
 | 39 | `fried_test.py` (`survival`, `inputs`, `test`, `diagnostics`) | fixed in advance (`docs/fried_test_plan.md`): disk survival under external photoevaporation at the FRIED v2 rates (grid in `data/fried_v2/`), viscous disks with α = 10⁻³, each star's mass and FUV history | Upper Sco: 41 % of disks predicted lost at 3–11 G₀, almost all below 0.2 M☉, where the observed disk fraction is highest (33 %); ΔlnL = −539 ± 49 for left-out subgroups, every scaling from 0.1 to 100 excluded; with α = 10⁻⁴ the loss is 0.6 %. Orion: rates allowed, three or more times higher excluded |
+| 40 | `fried_test.py grid` | made after the FRIED test: which viscous α and initial radii the Upper Sco data allow at the FRIED v2 rates | only α = 10⁻⁴ with R_c of 5–20 or 10–100 au (predicted losses 0.1 % and 0.6 %); every α ≥ 3 × 10⁻⁴ predicts at least 31 % loss and is rejected |
 | — | `disc_aa_numbers.py` | the macros, tables and checked claims added for the A&A version | `data/numbers_disc_aa.tex`, `data/tab_disc_*.tex` |
 | — | `disc_aa_figures.py` | the figures added for the A&A version (age scales, Sco-Cen predictions, age agreement) | `figures/disc_*.pdf` |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
@@ -263,7 +264,7 @@ python disc_removal_limit.py
 python disc_catalogue.py
 python disc_design.py
 python disc_physical_limits.py
-python fried_test.py survival && python fried_test.py inputs && python fried_test.py test && python fried_test.py diagnostics
+python fried_test.py survival && python fried_test.py inputs && python fried_test.py test && python fried_test.py diagnostics && python fried_test.py grid
 python disc_aa_numbers.py       # -> data/numbers_disc_aa.tex and tables, fails if a claim no longer holds
 python disc_figures.py
 python disc_aa_figures.py

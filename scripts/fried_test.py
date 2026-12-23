@@ -6,6 +6,8 @@ A test of external photoevaporation with the FRIED v2 mass-loss rates (plan: doc
     python scripts/fried_test.py inputs     stellar masses, time-averaged FUV and ages (no disk labels)
                                             -> data/fried_inputs.ecsv
     python scripts/fried_test.py test       P1, P2 and the secondary checks -> data/results_fried_test.json
+    python scripts/fried_test.py grid      made after the outcome: which (alpha, initial radius) combinations the Upper Sco
+                                           data allow at the FRIED v2 rates (f = 1) -> data/results_fried_grid.json
     python scripts/fried_test.py diagnostics   made after the outcome: observed disk fraction and predicted survival
                                                by stellar mass, and P1 with a floor of 0.01 on S (added to the json)
 
@@ -297,6 +299,59 @@ def test():
     log("wrote data/results_fried_test.json")
 
 
+GRID_ALPHA = (1e-4, 3e-4, 1e-3, 3e-3)
+GRID_RC = {"5-20 au": (5.0, 20.0), "10-100 au": (10.0, 100.0), "30-200 au": (30.0, 200.0)}
+
+
+def _run_cfg(args):
+    mstar, g0, alpha, rc_lo, rc_hi = args
+    grid = load_grid(mstar, FIDUCIAL["fpah"], FIDUCIAL["dust"])
+    rcs = 10 ** np.linspace(np.log10(rc_lo), np.log10(rc_hi), 4)
+    return np.array([[model(mstar, g0, 1.0, md, rc, grid, alpha) for rc in rcs] for md in MD0]).ravel()
+
+
+def grid_mode():
+    import disc_unified_model as um
+    I = Table.read(data("fried_inputs.ecsv"))
+    U = Table.read(data(um.INPUTS))
+    t = U[np.asarray(U["set"]).astype(str) == "Upper Sco"]
+    ii = I[I["set"] == "Upper Sco"]
+    mp = {int(s): n for n, s in enumerate(np.asarray(ii["dr4_source_id"]).astype(np.int64))}
+    k = np.array([mp[int(s)] for s in np.asarray(t["dr4_source_id"]).astype(np.int64)])
+    ii = ii[k]
+    ds = um.DataSet(t, "Upper Sco")
+    X, pX = ds.design("A")
+    ms, g0, age = (np.asarray(ii[c], float) for c in ("mstar", "g0_eff", "age_myr"))
+    lml0 = um.fit(ds.y, X, pX, ds.Z, np.zeros(ds.n))["lml"]
+    out = dict(lml_no_pe=lml0, configs=[])
+    with Pool(4) as pool:
+        for alpha in GRID_ALPHA:
+            for name, (lo, hi) in GRID_RC.items():
+                jobs = [(m, g, alpha, lo, hi) for m in MSTARS for g in G0S]
+                res = pool.map(_run_cfg, jobs, chunksize=1)
+                tab = np.ones((len(MSTARS), len(G0S), len(TGRID)))
+                for (m, g, _, _, _), td in zip(jobs, res):
+                    tab[MSTARS.index(m), G0S.index(g)] = [(td > tt * 1e6).mean() for tt in TGRID]
+                S = S_star(tab, ms, g0, age)
+                off = np.log(np.clip(S, S_MIN, 1))
+                lml = um.fit(ds.y, X, pX, ds.Z, off)["lml"]
+                L0, L1 = np.zeros(ds.n), np.zeros(ds.n)
+                for j in range(len(ds.groups)):
+                    tr, te = ds.gid != j, ds.gid == j
+                    L0[te] = um.heldout(ds, "A", tr, te, None)
+                    L1[te] = um.heldout(ds, "A", tr, te, off)
+                d = L1 - L0
+                low = ms <= 0.2
+                r = dict(alpha=alpha, rc=name, loss=float(1 - S.mean()), loss_low_mass=float(1 - S[low].mean()),
+                         delta_lml=float(lml - lml0), P1=dict(delta=float(d.sum()), se=float(np.sqrt(len(d) * d.var()))),
+                         allowed=bool(2 * (lml0 - lml) <= 3.84))
+                out["configs"].append(r)
+                log(f"alpha={alpha:.0e} R_c {name:9s}: loss {r['loss']:.3f} (below 0.2 Msun {r['loss_low_mass']:.3f}); "
+                    f"d lml {r['delta_lml']:+.1f}; P1 {r['P1']['delta']:+.1f} +- {r['P1']['se']:.1f}; allowed {r['allowed']}")
+    (DATA / "results_fried_grid.json").write_text(json.dumps(out, indent=1))
+    log("wrote data/results_fried_grid.json")
+
+
 def diagnostics():
     import disc_unified_model as um
     Z = np.load(data("fried_survival.npz"))
@@ -333,4 +388,4 @@ def diagnostics():
 
 
 if __name__ == "__main__":
-    {"survival": survival, "inputs": inputs, "test": test, "diagnostics": diagnostics}[sys.argv[1]]()
+    {"survival": survival, "inputs": inputs, "test": test, "diagnostics": diagnostics, "grid": grid_mode}[sys.argv[1]]()

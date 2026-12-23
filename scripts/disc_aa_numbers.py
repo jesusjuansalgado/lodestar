@@ -415,6 +415,17 @@ def main():
     claim(a4["loss_f1"] < 0.02, "with alpha 1e-4 the predicted loss in Upper Sco is below 2%")
     claim(abs(ok["P1"]["delta"]) < 2 * ok["P1"]["se"] and "1" not in ok["P2"]["excluded"], "in Orion the FRIED rates at face value are allowed")
 
+    # ------------------------------------------------------------------ FRIED v2: (alpha, R_c) grid (fried_test.py grid, post hoc)
+    FG = load("results_fried_grid.json")["configs"]
+    cg = {(c["alpha"], c["rc"]): c for c in FG}
+    m["FgOneLossC"], m["FgOneLossM"] = f"{100 * cg[(1e-4, '5-20 au')]['loss']:.1f}", f"{100 * cg[(1e-4, '10-100 au')]['loss']:.1f}"
+    m["FgThreeLoss"] = pc0(np.mean([cg[(3e-4, r)]["loss"] for r in ("5-20 au", "10-100 au", "30-200 au")]))
+    m["FgThreeLowLoss"] = pc0(np.mean([cg[(3e-4, r)]["loss_low_mass"] for r in ("5-20 au", "10-100 au", "30-200 au")]))
+    m["FgOneWideDl"] = f"{cg[(1e-4, '30-200 au')]['delta_lml']:.1f}".replace("-", "$-$")
+    claim(cg[(1e-4, "5-20 au")]["allowed"] and cg[(1e-4, "10-100 au")]["allowed"]
+          and not any(c["allowed"] for c in FG if c["alpha"] >= 3e-4),
+          "Upper Sco allows the FRIED v2 rates only with alpha = 1e-4 and initial radii up to about 100 au")
+
     # ------------------------------------------------------------------ design curves (disc_design.py)
     DS = load("results_disc_design.json")
     sp = {(r["J"], r["rho"], r["sigma_age"]): r for r in DS["spurious"]}
