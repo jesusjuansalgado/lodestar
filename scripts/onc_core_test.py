@@ -4,6 +4,8 @@ Disk occurrence beyond age in the cores of the ONC and NGC 2024 (plan: docs/onc_
     python scripts/onc_core_test.py inputs   Getman et al. (2014b) table -> data/ref_getman2014b.ecsv (no analysis)
     python scripts/onc_core_test.py power    simulated labels only -> data/results_onc_core_power.json
     python scripts/onc_core_test.py test     P1, P2 and the secondary tests -> data/results_onc_core.json
+    python scripts/onc_core_test.py dario    the addendum: the same tests with the HR-diagram ages of Da Rio et al. (2012)
+                                             -> data/results_onc_core_dario.json
 """
 import io
 import json
@@ -202,5 +204,59 @@ def test():
     log("wrote data/results_onc_core.json")
 
 
+def dario_table():
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    r = requests.get(VIZ, params={"-source": "J/ApJ/748/14/table3", "-out": "RAJ2000,DEJ2000,M1,l_logA1,logA1,M2,logA2",
+                                  "-out.max": "5000"}, timeout=300)
+    r.raise_for_status()
+    rows = [l.split("\t") for l in r.text.splitlines() if l and not l.startswith("#")]
+    hdr = [h.strip() for h in rows[0]]
+    body = [x for x in rows[3:] if len(x) == len(hdr)]
+    col = {h: [x[i].strip() for x in body] for i, h in enumerate(hdr)}
+
+    def f(v):
+        try:
+            return float(v)
+        except ValueError:
+            return np.nan
+    c = SkyCoord(col["RAJ2000"], col["DEJ2000"], unit=(u.hourangle, u.deg))
+    return c, {k: np.array([f(v) for v in col[k]]) for k in ("M1", "logA1", "M2", "logA2")}, np.array([v != "" for v in col["l_logA1"]])
+
+
+def dario():
+    from astropy.coordinates import SkyCoord
+    import astropy.units as u
+    rng = np.random.default_rng(11)
+    t, y, X, clus = sample(["ONC"])
+    cd, D, lim = dario_table()
+    idx, d2, _ = SkyCoord(np.asarray(t["ra"]) * u.deg, np.asarray(t["dec"]) * u.deg).match_to_catalog_sky(cd)
+    m = (d2.arcsec < 1.0) & np.isfinite(D["logA1"][idx]) & ~lim[idx] & (D["M1"][idx] > 0)
+    out = {"n_matched": int(m.sum())}
+    yy, cc = y[m], clus[m]
+    base = {k: v[m] for k, v in X.items()}
+    sets = {"B98": dict(age=D["logA1"][idx][m], LX=np.log10(D["M1"][idx][m]), R=base["R"]),
+            "DM98": dict(age=D["logA2"][idx][m], LX=np.log10(np.clip(D["M2"][idx][m], 1e-3, None)), R=base["R"]),
+            "AgeJX, same stars": dict(age=base["age"], LX=base["LX"], R=base["R"])}
+    out["rho_ageJX_B98"] = float(spearmanr(base["age"], D["logA1"][idx][m]).statistic)
+    for name, Xs in sets.items():
+        ok = np.all([np.isfinite(v) for v in Xs.values()], axis=0)
+        Xo = {k: v[ok] for k, v in Xs.items()}
+        r = dict(n=int(ok.sum()), n_disk=int(yy[ok].sum()), rho_age_R=float(spearmanr(Xo["age"], Xo["R"]).statistic))
+        r["P1"] = cv_gain(Xo, yy[ok], cc[ok], ["age", "LX"], "R", rng)
+        r["P2"] = cv_gain(Xo, yy[ok], cc[ok], ["R", "LX"], "age", rng)
+        r["odds_per_dex"] = odds_per_dex(Xo, yy[ok], cc[ok], ["age", "LX", "R"], "R", rng)
+        r["age_odds_per_dex"] = odds_per_dex(Xo, yy[ok], cc[ok], ["age", "LX", "R"], "age", rng, n_boot=500)
+        r["reading"] = reading(r["odds_per_dex"], r["P1"])
+        out[name] = r
+        log(f"{name}: {r['n']} stars ({r['n_disk']} disks); rho(age, R) {r['rho_age_R']:+.2f}; P1 {r['P1']['delta']:+.2f} +- "
+            f"{r['P1']['se']:.2f}, odds per dex of R {r['odds_per_dex'][0]:.2f} [{r['odds_per_dex'][1]:.2f}, {r['odds_per_dex'][2]:.2f}]; "
+            f"P2 {r['P2']['delta']:+.2f} +- {r['P2']['se']:.2f}, age odds per dex {r['age_odds_per_dex'][0]:.2f} "
+            f"[{r['age_odds_per_dex'][1]:.2f}, {r['age_odds_per_dex'][2]:.2f}] -> {r['reading']}")
+    log(f"Spearman AgeJX vs B98 age: {out['rho_ageJX_B98']:+.2f} ({out['n_matched']} matched)")
+    (DATA / "results_onc_core_dario.json").write_text(json.dumps(out, indent=1))
+    log("wrote data/results_onc_core_dario.json")
+
+
 if __name__ == "__main__":
-    {"inputs": inputs, "power": power, "test": test}[sys.argv[1]]()
+    {"inputs": inputs, "power": power, "test": test, "dario": dario}[sys.argv[1]]()
