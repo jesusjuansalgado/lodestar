@@ -174,6 +174,7 @@ Run in this order from `scripts/`; each writes a JSON file in `data/`.
 | 43 | `onc_core_test.py dario` | addendum to the ONC-core plan, committed before it was run: the same test with the HR-diagram ages of Da Rio et al. (2012) | the X-ray and HR ages do not correlate (ρ = −0.06); with HR ages the distance adds nothing (+0.4 ± 2.1; 0.37 [0.13, 1.23] per dex); neither age scale gives more disks at younger ages |
 | 44 | `disc_standard_density.py` | made after the tests: the region-wide odds with the projected density within the 10th nearest member and the absolute density in place of Λ\* | Sco-Cen 1.78 and 1.82 (both significant); Orion 0.84 [0.60, 1.16] and 0.80 [0.58, 1.04], same direction, consistent with 1; Upper Sco and Taurus consistent with 1 |
 | 45 | `disc_multiplicity.py` | made after the tests: Holm and Benjamini–Hochberg corrections over the 27 primary tests specified in advance | 13 with p < 0.05, 7 after Holm, 11 after Benjamini–Hochberg; the Orion and accretion age tests pass Benjamini–Hochberg (and Holm with the normal approximation) but not Holm with their permutation p |
+| 46 | `disc_abs_density_gain.py` | made after the tests: does the absolute density (log n_abs) improve the predictions for Sco-Cen subgroups left out of the fit, as Λ\* was judged in S3? | no: ΔlnL = −4.0 ± 4.3 [−24.6, +13.2], better for 15 of 29 subgroups, although its coefficient fitted to all subgroups is 1.45 [1.19, 1.78] per dex; Λ\* on the same stars reproduces S3 (−5.6 ± 4.2) |
 | — | `disc_aa_numbers.py` | the macros, tables and checked claims added for the A&A version | `data/numbers_disc_aa.tex`, `data/tab_disc_*.tex` |
 | — | `disc_aa_figures.py` | the figures added for the A&A version (age scales, Sco-Cen predictions, age agreement) | `figures/disc_*.pdf` |
 | — | `disc_paper_numbers.py` | the paper's macros and checked claims | `data/numbers_disc.tex` |
@@ -274,6 +275,7 @@ python onc_core_test.py inputs && python onc_core_test.py power && python onc_co
 python accretion_test.py inputs && python accretion_test.py test
 python onc_core_test.py dario
 python disc_standard_density.py && python disc_multiplicity.py
+python disc_abs_density_gain.py
 python disc_aa_numbers.py       # -> data/numbers_disc_aa.tex and tables, fails if a claim no longer holds
 python disc_figures.py
 python disc_aa_figures.py

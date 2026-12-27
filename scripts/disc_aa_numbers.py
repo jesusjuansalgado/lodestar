@@ -470,6 +470,18 @@ def main():
           "with the standard density measures the Sco-Cen trend stays positive and significant, and Orion's stays below 1 "
           "but its interval includes 1")
 
+    # ------------------------------------------------------------------ absolute density for left-out subgroups (disc_abs_density_gain.py)
+    AG = load("results_disc_abs_density_gain.json")
+    ag = AG["n_abs_per_dex"]
+    m["AgAbsGain"], m["AgAbsGainSe"] = f"{ag['delta']:+.1f}".replace("+-", "-"), f"{ag['se']:.1f}"
+    m["AgAbsGainLo"], m["AgAbsGainHi"] = f"{ag['boot_ci'][0]:+.1f}", f"{ag['boot_ci'][1]:+.1f}"
+    m["AgAbsBetter"], m["AgAbsNg"] = str(ag["groups_better"]), str(ag["n_groups"])
+    claim(ag["boot_ci"][0] < 0 < ag["boot_ci"][1] and abs(ag["delta"]) < 2 * ag["se"]
+          and abs(ag["odds_per_unit_full_fit"][0] - PL["Sco-Cen"]["n_abs"]["odds_per_dex"][0]) < 0.01
+          and abs(AG["lambda_same_stars"]["delta"] - load("results_scocen_discs.json")["S3"]["delta"]) < 0.01,
+          "in Sco-Cen the absolute density, like Lambda*, does not improve the predictions for subgroups left out of the fit, "
+          "although its coefficient fitted to all subgroups is positive")
+
     # ------------------------------------------------------------------ multiple testing (disc_multiplicity.py)
     MT = load("results_disc_multiplicity.json")
     tt = {t["test"]: t for t in MT["tests"]}
