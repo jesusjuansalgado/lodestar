@@ -1,0 +1,12 @@
+{
+  "title": "LODESTAR: code and data products for a study of protoplanetary disks, stellar density and subgroup ages in Orion, Sco-Cen and Taurus",
+  "upload_type": "software",
+  "description": "Analysis code (LODESTAR) and data products behind every number, table and figure of a study of whether the local stellar density adds information on protoplanetary disk occurrence beyond the ages of the subgroups of young associations (Sco-Cen, Orion and Taurus, with Gaia DR4). The code archive contains the scripts, the result files, the number macros checked against the results, the figures and the analysis plans committed before each test. The data archive contains the cached catalogues and data products; see docs/disc_archive.md for how to reproduce the paper and for the sources and terms of use of third-party data.",
+  "creators": [{"name": "Salgado, Jesus", "affiliation": "SKA Observatory"}],
+  "license": "MIT",
+  "keywords": ["protoplanetary disks", "young stellar associations", "Gaia DR4", "stellar density", "stellar ages", "reproducibility"],
+  "related_identifiers": [
+    {"identifier": "arXiv:2612.18684", "relation": "isSupplementTo", "scheme": "arxiv"},
+    {"identifier": "arXiv:2612.08373", "relation": "references", "scheme": "arxiv"}
+  ]
+}

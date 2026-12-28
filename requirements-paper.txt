@@ -1,0 +1,8 @@
+# package versions used for the disk paper (Python 3.13); scripts/reproduce_disc_paper.py
+numpy==2.5.3
+scipy==1.18.1
+astropy==8.0.3
+matplotlib==3.11.2
+requests==2.34.2
+pillow==13.0.0.post1
+galpy==1.12.2

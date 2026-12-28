@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or its data products, please cite it and the accompanying paper."
+title: "LODESTAR: Local Density Excess Statistic with Astrometric Resampling"
+authors:
+  - family-names: Salgado
+    given-names: Jesus
+    affiliation: SKA Observatory
+license: MIT
+repository-code: "https://github.com/jesusjuansalgado/lodestar"
+keywords:
+  - astronomy
+  - star formation
+  - protoplanetary disks
+  - Gaia
+  - statistics
+references:
+  - type: article
+    authors:
+      - family-names: Salgado
+        given-names: Jesus
+    title: "When stellar density traces age: Protoplanetary discs in Orion, Sco-Cen and Taurus"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.18684"

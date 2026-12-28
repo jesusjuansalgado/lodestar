@@ -224,6 +224,11 @@ composition).
 
 ## Reproducing
 
+The numbers, tables and figures of the paper can be checked in minutes from the result files
+with `python reproduce_disc_paper.py` (in `scripts/`), which needs the cached data products of
+the archive; [`disc_archive.md`](disc_archive.md) describes the archive. The full sequence
+of analyses is below (`python reproduce_disc_paper.py full` runs it).
+
 ```bash
 cd scripts
 python disc_environment.py      # needs network access to the Gaia archives (see the README on DR4 access)

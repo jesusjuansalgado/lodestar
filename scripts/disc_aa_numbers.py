@@ -564,7 +564,8 @@ def main():
     # ------------------------------------------------------------------ write
     m["NClaimsAA"] = str(len(claims))
     old = (Path(os.environ.get("LODESTAR_PAPER", ROOT.parent / "lodestar-paper")) / "disc-aa" / "numbers.tex")
-    existing = set(re.findall(r"\\newcommand\{\\(\w+)\}", old.read_text())) if old.exists() else set()
+    base = old if old.exists() else DATA / "numbers_disc.tex"
+    existing = set(re.findall(r"\\newcommand\{\\(\w+)\}", base.read_text())) if base.exists() else set()
     clash = sorted(set(m) & existing)
     if clash:
         raise SystemExit(f"macro names already used in numbers.tex: {clash}")
