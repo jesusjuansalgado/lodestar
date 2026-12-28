@@ -15,6 +15,7 @@ Both are built by `scripts/make_disc_archive.py LABEL` from a clean working tree
 ```bash
 tar xzf lodestar-LABEL-code.tar.gz && cd lodestar-LABEL
 tar xzf ../lodestar-LABEL-data.tar.gz            # files land in data/
+sha256sum -c --quiet data/SHA256SUMS
 pip install -r requirements-paper.txt && pip install -e .
 cd scripts
 python reproduce_disc_paper.py                   # minutes
